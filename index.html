@@ -1336,7 +1336,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59s — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59t — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>تصفير الشهر</h2><span class="hint">مسح كل الفواتير والصور</span></div>
@@ -2698,14 +2698,20 @@ function renderStatementCanvas(rows, share, pageNo, pageCount, totals, cumRows, 
       { size: HEAD, weight: '700', align: 'center', max: cw - px(1.2) }));
   });
 
-  /* الصفوف */
+  /* الصفوف — الصفحة دايمًا PAGE صف مرقّم، والزيادة فاضية بنفس ترقيم ونسبة الصفوف اللي قبلها */
   let ry = tableTop + headH;
-  rows.forEach(r => {
+  const blankFrom = rows.length ? (rows[rows.length - 1].no + 1) : 1;
+  const pageRows = [];
+  rows.forEach(r => pageRows.push({ row: r, blank: false }));
+  for(let i = rows.length; i < PAGE; i++) pageRows.push({ row: { no: blankFrom + (i - rows.length) }, blank: true });
+  pageRows.forEach(pr => {
     let rightEdge = x0;
     COLS.forEach((c, i) => {
       const cw = px(colW[i]);
-      const txt = cellText(r, c.k);
       const isName = (c.k === 'name');
+      const txt = pr.blank
+        ? (c.k === 'no' ? String(pr.row.no) : (c.k === 'share' ? pct(share) : ''))
+        : cellText(pr.row, c.k);
       drawText(ctx, txt, isName ? px(rightEdge) - px(1.8) : px(rightEdge - colW[i] / 2), ry + rowH / 2,
         { size: CELL, weight: isName ? '700' : '600', align: isName ? 'right' : 'center', max: cw - px(2) });
       rightEdge -= colW[i];
@@ -2713,7 +2719,7 @@ function renderStatementCanvas(rows, share, pageNo, pageCount, totals, cumRows, 
     ry += rowH;
   });
 
-  const totalsTop = tableTop + headH + rows.length * rowH;
+  const totalsTop = tableTop + headH + PAGE * rowH;
   const wide = colW.slice(0, 4).reduce((a, b) => a + b, 0);
   const fromNo = rows[0].no, toNo = rows[rows.length - 1].no;
   const cumSums = isLast ? totals : sumRows(cumRows && cumRows.length ? cumRows : rows);
@@ -2752,7 +2758,7 @@ function renderStatementCanvas(rows, share, pageNo, pageCount, totals, cumRows, 
   const bottom = ry;
   const yLines = [tableTop, tableTop + headH];
   let yy = tableTop + headH;
-  rows.forEach(() => { yy += rowH; yLines.push(yy); });
+  for(let i = 0; i < PAGE; i++){ yy += rowH; yLines.push(yy); }
   yLines.push(yy + rowH);
   yLines.push(yy + rowH * 2);
   yLines.forEach(ly => line(ctx, px(x0 - tableW), ly, px(x0), ly));
@@ -5722,17 +5728,28 @@ async function cardCanvas(page){
   const ctx = cv.getContext('2d');
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
   try{ await Promise.all(page.cells.map(c => loadCardImg(c.img.url))); }catch(e){}
+  /* نفس ترويسة صفحات الكشف بالظبط: نفس الهوامش، نفس الخط، ونفس سطر العنوان */
+  const m = headerMeta();
+  const padX = px(5);
+  let hy = px(7);
+  [m.line1, m.line2, m.line3].forEach(t => {
+    drawText(ctx, t, W - padX, hy, { size: 8.6, weight: '700', align: 'right', max: W - padX * 2 });
+    hy += px(5.6);
+  });
+  drawText(ctx, 'كارنيهات العملاء — صفحة ' + page.pageNo + ' من ' + page.pageCount, W - padX, hy + px(1),
+    { size: 8.6, weight: '800', align: 'right', max: W - padX * 2 });
+  const headBottom = hy + px(7);
   const n = page.cells.length;
   const cols = n === 1 ? 1 : 2;
   const rows = Math.ceil(n / cols);
-  const pad = Math.round(9 * MM2PX);
+  const pad = padX;
   const gap = Math.round(4 * MM2PX);
   const cw = (W - pad * 2 - gap * (cols - 1)) / cols;
-  const chh = (H - pad * 2 - gap * (rows - 1)) / rows;
+  const chh = (H - headBottom - pad - gap * (rows - 1)) / rows;
   page.cells.forEach((cell, i) => {
     const col = i % cols, row = Math.floor(i / cols);
     const x = W - pad - cw - col * (cw + gap);
-    const y = pad + row * (chh + gap);
+    const y = headBottom + row * (chh + gap);
     ctx.save();
     ctx.strokeStyle = '#dde4ec'; ctx.lineWidth = 2;
     ctx.strokeRect(x, y, cw, chh);
