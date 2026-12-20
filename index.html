@@ -49,14 +49,14 @@ input,select{font-family:inherit;font-size:16px}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;border:0;background:transparent;color:rgba(255,255,255,.82);padding:9px 8px;border-radius:11px 11px 0 0;
   font-size:13px;font-weight:600;white-space:nowrap;transition:background .15s,color .15s}
-@media (max-width:430px){ .tabs{gap:1px} .tab{padding:7px 2px;font-size:11px;gap:2px} .tab .ti{width:12px;height:12px} }
+@media (max-width:430px){ .tabs{gap:0;margin-top:8px} .tab{padding:9px 1px;font-size:11.6px;gap:2px} .tab .ti{width:13.5px;height:13.5px} }
 /* ألوان التابات: أخضر البرنامج + أزرق + نبيتي + موف */
-.tab[data-tab="entry"]{--tbg:#a9e8cd;--tink:#0b4f3f;--tc:#17b98c}
-.tab[data-tab="stmt"]{--tbg:#bcd8f7;--tink:#10457d;--tc:#2f7fd0}
-.tab[data-tab="stats"]{--tbg:#e0cdf0;--tink:#55256b;--tc:#8b57b0}
-.tab[data-tab="print"]{--tbg:#f2c3ca;--tink:#6b1220;--tc:#a3243b}
-.tab[data-tab="customers"]{--tbg:#a9e8cd;--tink:#0b4f3f;--tc:#17b98c}
-.tab[data-tab="data"]{--tbg:#bcd8f7;--tink:#10457d;--tc:#2f7fd0}
+.tab[data-tab="entry"]{--tbg:#8fd9b8;--tink:#073c31;--tc:#17b98c}
+.tab[data-tab="stmt"]{--tbg:#a2c6f1;--tink:#0a3360;--tc:#2f7fd0}
+.tab[data-tab="stats"]{--tbg:#d1b4e7;--tink:#41174e;--tc:#8b57b0}
+.tab[data-tab="print"]{--tbg:#e8a7b2;--tink:#530d18;--tc:#a3243b}
+.tab[data-tab="customers"]{--tbg:#8fd9b8;--tink:#073c31;--tc:#17b98c}
+.tab[data-tab="data"]{--tbg:#a2c6f1;--tink:#0a3360;--tc:#2f7fd0}
 .tab{background:var(--tbg);color:var(--tink);font-weight:700;text-shadow:none;box-shadow:0 1px 0 rgba(0,0,0,.10);display:inline-flex;align-items:center;gap:3px}
 .tab .ti{width:14px;height:14px;flex:0 0 auto;display:block;opacity:.95}
 .tab.on{background:#fff;color:var(--brand-dark);box-shadow:inset 0 -3px 0 var(--tc)}
@@ -659,6 +659,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 .gprog .pt{font-size:11.5px;color:var(--muted);margin-top:6px;text-align:center}
 .pwrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 0;
   border-top:1px solid var(--line);margin-top:12px;font-size:13px;color:#3d4a5c;font-weight:600}
+#data-tabs .stab[data-dtab="guard"]{--stbg:#ffd9a8;--stsoft:#fff8ec;--stink:#7a4300;--stline:#d98b1e}
 #data-tabs .stab[data-dtab="pass"]{--stbg:#ffd9a8;--stsoft:#fff8ec;--stink:#7a4300;--stline:#d98b1e}
 
 </style>
@@ -779,17 +780,14 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
             </div>
           </div>
 
-          <label class="field">
-            <span>الاسم</span>
-            <select id="f-name"></select>
-          </label>
-
           <div class="field">
-            <span>رقم الأداء</span>
+            <span>الاسم ورقم الأداء</span>
             <div class="coderow">
-              <button type="button" class="codepick" id="f-code-pick" title="اختار من الأرقام">☰</button>
-              <input id="f-code" inputmode="numeric" placeholder="مثال: 12345" enterkeyhint="done">
+              <button type="button" class="codepick" id="f-code-pick" title="اختار الاسم والرقم">☰</button>
+              <input id="f-combined" placeholder="مثال: 12345 - اسم العميل" autocomplete="off">
             </div>
+            <input id="f-code" type="hidden">
+            <select id="f-name" hidden></select>
           </div>
 
           <div id="name-add" hidden style="margin:-6px 0 12px"></div>
@@ -1001,6 +999,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
         </div>
         <div class="dtrow dtrow2">
           <button class="stab" type="button" data-dtab="install">تثبيت البرنامج</button>
+          <button class="stab" type="button" data-dtab="guard">حالة البيانات</button>
         </div>
         <div class="dlabel">الأمان</div>
         <div class="dtrow dtrow2">
@@ -1216,27 +1215,6 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
           <div class="actions"><button type="submit" class="btn primary">حفظ الإعدادات</button></div>
         </form>
       </div>
-      <div class="card">
-        <div class="card-head"><h2>حالة البيانات</h2></div>
-        <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59g — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، حزمة التثبيت</p>
-      </div>
-      <div class="card">
-        <div class="card-head"><h2>تصفير الشهر</h2><span class="hint">مسح كل الفواتير والصور</span></div>
-        <p class="hint" style="margin-bottom:10px">بيمسح كل الفواتير اللي سجلتها وكل صورها ويرجع البرنامج زي أول مرة.
-          <b>العملاء وإعدادات الكشف بيفضلوا زي ما هما.</b> مفيش رجوع بعد المسح — خد نسخة احتياطية الأول لو مش متأكد.</p>
-        <button class="btn sm danger" id="btn-reset-all" type="button">مسح كل البيانات</button>
-        <div id="reset-box" hidden style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fdf6f6">
-          <p class="hint" style="margin:0 0 8px">اكتب كلمة «<b id="reset-word-lbl">مسح</b>» في الخانة دي عشان نتأكد إنك قاصد.</p>
-          <label class="field"><span>الكلمة</span>
-            <input id="reset-word" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
-          </label>
-          <div class="actions" style="margin-top:10px">
-            <button class="btn sm danger" id="btn-reset-go" type="button" disabled>امسح خلاص</button>
-            <button class="btn sm" id="btn-reset-cancel" type="button">إلغاء</button>
-          </div>
-        </div>
-      </div>
       </div>
 
       <div class="dsub" id="dsub-photos" hidden>
@@ -1294,6 +1272,30 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       </div>
       </div>
 
+      <div class="dsub" id="dsub-guard" hidden>
+      <div class="card">
+        <div class="card-head"><h2>حالة البيانات</h2></div>
+        <div id="storage-info" class="hint"></div>
+        <p class="hint" style="margin-top:10px">الإصدار 59k — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، حزمة التثبيت</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>تصفير الشهر</h2><span class="hint">مسح كل الفواتير والصور</span></div>
+        <p class="hint" style="margin-bottom:10px">بيمسح كل الفواتير اللي سجلتها وكل صورها ويرجع البرنامج زي أول مرة.
+          <b>العملاء وإعدادات الكشف بيفضلوا زي ما هما.</b> مفيش رجوع بعد المسح — خد نسخة احتياطية الأول لو مش متأكد.</p>
+        <button class="btn sm danger" id="btn-reset-all" type="button">مسح كل البيانات</button>
+        <div id="reset-box" hidden style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fdf6f6">
+          <p class="hint" style="margin:0 0 8px">اكتب كلمة «<b id="reset-word-lbl">مسح</b>» في الخانة دي عشان نتأكد إنك قاصد.</p>
+          <label class="field"><span>الكلمة</span>
+            <input id="reset-word" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+          </label>
+          <div class="actions" style="margin-top:10px">
+            <button class="btn sm danger" id="btn-reset-go" type="button" disabled>امسح خلاص</button>
+            <button class="btn sm" id="btn-reset-cancel" type="button">إلغاء</button>
+          </div>
+        </div>
+      </div>
+      </div>
+
     </section>
     </section>
   </main>
@@ -1314,10 +1316,10 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 
 <div class="sheet-wrap" id="code-sheet" hidden>
   <div class="sheet-bg" data-close="1"></div>
-  <div class="sheet" role="dialog" aria-modal="true" aria-label="أرقام الأداء">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="الاسم ورقم الأداء">
     <div class="sheet-head">
       <div>
-        <h3>أرقام الأداء</h3>
+        <h3>الاسم ورقم الأداء</h3>
         <p class="hint" id="code-sub"></p>
       </div>
       <button class="iconbtn" data-close="1" title="إغلاق">✕</button>
@@ -1585,7 +1587,7 @@ function toast(msg, kind, action){
 }
 
 /* ---------------- router ---------------- */
-const DATA_TABS = ['ref','cards','photos','io','backup','settings','install','pass'];
+const DATA_TABS = ['ref','cards','photos','io','backup','settings','install','guard','pass'];
 const IO_TABS = ['in','out'];
 function setDataTab(name, keepScroll){
   if(DATA_TABS.indexOf(name) < 0) name = 'io';
@@ -1645,6 +1647,19 @@ function nameOptions(share){
     .sort((a, b) => a.name.localeCompare(b.name, 'ar') || a.code.localeCompare(b.code));
 }
 
+function parseCombined(v){
+  v = String(v || '').trim();
+  const m = v.match(/^([0-9\u0660-\u0669]{3,})\s*[-–—:]?\s*(.*)$/);
+  if(m) return { code: normCode(m[1]), name: (m[2] || '').trim() };
+  return { code: '', name: v };
+}
+
+function syncCombined(code, name){
+  const el = $('#f-combined');
+  if(!el) return;
+  el.value = code ? (String(code) + ' - ' + String(name || '')) : String(name || '');
+}
+
 function pickedCustomer(){
   const sel = $('#f-name');
   const id = sel ? sel.value : '';
@@ -1669,6 +1684,11 @@ function renderNameBox(){
   if(byCode.length) pick = byCode[0].id;
   else if(keep && list.some(c => c.id === keep)) pick = keep;
   sel.value = pick;
+  const txt = $('#f-combined');
+  if(txt && pick && !String(txt.value || '').trim()){
+    const hit = list.find(x => x.id === pick);
+    if(hit) syncCombined(hit.code, hit.name);
+  }
 
   if(add){
     if(code && !byCode.length){
@@ -1900,10 +1920,10 @@ function openCodePicker(){
     return da - db || (Number(a.code) - Number(b.code));
   });
   const sub = $('#code-sub');
-  if(sub) sub.textContent = rows.length + ' رقم' + (cur ? ' — الأقرب لـ' + cur : '');
+  if(sub) sub.textContent = rows.length + ' عميل' + (cur ? ' — الأقرب لـ' + cur : '');
   const list = $('#code-list');
   if(!list) return;
-  list.innerHTML = rows.map(c => '<button type="button" class="coderow2" data-code="' + esc(c.code) + '">' +
+  list.innerHTML = rows.map(c => '<button type="button" class="coderow2" data-code="' + esc(c.code) + '" data-name="' + esc(c.name) + '">' +
     '<span class="cn">' + esc(c.code) + '</span>' +
     '<span class="nm">' + esc(c.name) + '</span>' +
     '<span class="sh">' + pct(c.share) + '</span></button>').join('');
@@ -1911,9 +1931,15 @@ function openCodePicker(){
   $$('#code-list [data-code]').forEach(b => {
     b.onclick = () => {
       const code = b.dataset.code;
+      const nm = b.dataset.name || '';
       if(inp){ inp.value = code; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      syncCombined(code, nm);
+      const selEl = $('#f-name');
+      if(selEl){ const hit = nameOptions(ui.entryShare).find(x => x.code === code && x.name === nm); selEl.value = hit ? hit.id : ''; }
       ui.lastCode = Number(code);
       closeCodePicker();
+      renderNameBox();
+      renderCalc();
     };
   });
   $('#code-sheet').hidden = false;
@@ -1929,6 +1955,7 @@ function startEdit(id){
   ui.nameSelId = null;
   go('entry');
   $('#f-code').value = inv.code;
+  syncCombined(inv.code, inv.name);
   $('#f-date').value = dateToInput(inv.date);
   $('#f-total').value = inv.total;
   $('#f-local').value = inv.local;
@@ -1943,6 +1970,7 @@ function resetEntryForm(){
   ui.nameSelId = null;
   $('#f-date').value = dateToInput(todayISO());
   $('#f-code').value = '';
+  const fcReset = $('#f-combined'); if(fcReset) fcReset.value = '';
   $('#f-total').value = '';
   $('#f-local').value = '';
   entryPhotosClear();
@@ -1953,7 +1981,7 @@ async function submitEntry(e){
   if(e) e.preventDefault();
   const code = normCode($('#f-code').value);
   const share = ui.entryShare;
-  if(!code){ toast('اكتب رقم الأداء الأول', 'err'); $('#f-code').focus(); return; }
+  if(!code){ toast('اكتب رقم الأداء الأول', 'err'); { const fcEl = $('#f-combined') || $('#f-code'); if(fcEl) fcEl.focus(); } return; }
   const list = customersFor(code, share);
   if(!list.length){ toast('رقم الأداء مش موجود في بيانات العملاء — ضيف العميل الأول', 'err'); renderNameBox(); return; }
   const selCust = pickedCustomer();
@@ -5805,6 +5833,26 @@ function bind(){
   if(fdate){
     fdate.addEventListener('input', renderCalc);
     fdate.addEventListener('blur', () => { const iso = inputToISO(fdate.value); if(iso) fdate.value = dateToInput(iso); renderCalc(); });
+  }
+  const fcomb = $('#f-combined');
+  if(fcomb){
+    fcomb.addEventListener('input', () => {
+      const p = parseCombined(fcomb.value);
+      const list = nameOptions(ui.entryShare);
+      let hit = p.code ? (list.find(x => x.code === p.code) || null) : null;
+      if(!hit && p.name) hit = list.find(x => x.name.trim() === p.name) || null;
+      const codeEl = $('#f-code'), selEl = $('#f-name');
+      if(codeEl) codeEl.value = p.code || (hit ? hit.code : '');
+      if(selEl) selEl.value = hit ? hit.id : '';
+      renderCalc();
+    });
+    fcomb.addEventListener('blur', () => {
+      const p = parseCombined(fcomb.value);
+      const list = nameOptions(ui.entryShare);
+      let hit = p.code ? (list.find(x => x.code === p.code) || null) : null;
+      if(!hit && p.name) hit = list.find(x => x.name.trim() === p.name) || null;
+      if(hit) syncCombined(hit.code, hit.name);
+    });
   }
   const fname = $('#f-name');
   if(fname) fname.addEventListener('change', () => {
