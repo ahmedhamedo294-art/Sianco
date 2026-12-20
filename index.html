@@ -1004,9 +1004,10 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="dsub" id="ct-card" hidden>
         <div class="card">
           <div class="card-head"><h2>صورة الكارنيه</h2><span class="hint">لأي عميل متضاف</span></div>
-          <label class="field"><span>العميل</span>
-            <select id="cc-cust"></select>
-          </label>
+          <div class="field"><span>العميل</span>
+            <input id="cc-cust-inp" type="text" readonly placeholder="مثال: اسم العميل - 12345" autocomplete="off" inputmode="none">
+            <select id="cc-cust" hidden></select>
+          </div>
           <div class="actions">
             <button type="button" class="btn sm primary" id="cc-cam">صوّر الكارنيه</button>
             <button type="button" class="btn sm" id="cc-lib">من الصور</button>
@@ -1329,7 +1330,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59o — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59p — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>تصفير الشهر</h2><span class="hint">مسح كل الفواتير والصور</span></div>
@@ -2021,16 +2022,17 @@ function closeCodePicker(){
 }
 
 function openCodePicker(mode){
-  ui.codePickMode = mode === 'card' ? 'card' : 'entry';
+  ui.codePickMode = (mode === 'card' || mode === 'cc') ? mode : 'entry';
   const cardMode = ui.codePickMode === 'card';
+  const ccMode = ui.codePickMode === 'cc';
   const inp = $('#f-code');
-  const cur = cardMode ? 0 : (Number(pasteDigits((inp && inp.value) || '').replace(/\D/g, '')) || ui.lastCode || 0);
+  const cur = (cardMode || ccMode) ? 0 : (Number(pasteDigits((inp && inp.value) || '').replace(/\D/g, '')) || ui.lastCode || 0);
   const seen = {}, rows = [];
   state.customers.forEach(c => {
-    if(cardMode){ rows.push(c); return; }          /* الكارنيهات: كل العملاء، ممكن اتنين بنفس الرقم */
+    if(cardMode || ccMode){ rows.push(c); return; }   /* الكارنيهات: كل العملاء، ممكن اتنين بنفس الرقم */
     const k = String(c.code); if(seen[k]) return; seen[k] = 1; rows.push(c);
   });
-  if(cardMode){
+  if(cardMode || ccMode){
     rows.sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar') || (Number(a.code) - Number(b.code)));
   } else {
     rows.sort((a, b) => {
@@ -2039,9 +2041,9 @@ function openCodePicker(mode){
     });
   }
   const h3 = $('#code-sheet .sheet-head h3');
-  if(h3) h3.textContent = cardMode ? 'اختار العميل' : 'الاسم ورقم الأداء';
+  if(h3) h3.textContent = (cardMode || ccMode) ? 'اختار العميل' : 'الاسم ورقم الأداء';
   const sub = $('#code-sub');
-  if(sub) sub.textContent = rows.length + ' عميل' + (!cardMode && cur ? ' — الأقرب لـ' + cur : '');
+  if(sub) sub.textContent = rows.length + ' عميل' + (!cardMode && !ccMode && cur ? ' — الأقرب لـ' + cur : '');
   const list = $('#code-list');
   if(!list) return;
   list.innerHTML = rows.map(c => '<button type="button" class="coderow2" data-code="' + esc(c.code) + '" data-name="' + esc(c.name) + '" data-id="' + esc(c.id) + '">' +
@@ -2056,6 +2058,13 @@ function openCodePicker(mode){
         const csel = $('#card-cust'); if(csel) csel.value = ui.cardCust;
         closeCodePicker();
         renderCardsTab();
+        return;
+      }
+      if(ui.codePickMode === 'cc'){
+        ui.ccCust = b.dataset.id || '';
+        const csel2 = $('#cc-cust'); if(csel2) csel2.value = ui.ccCust;
+        closeCodePicker();
+        renderCustCardTab();
         return;
       }
       const code = b.dataset.code;
@@ -5810,6 +5819,11 @@ function renderCustCardTab(){
     list.map(c => '<option value="' + esc(c.id) + '">' + esc(c.name) + ' — ' + esc(c.code) + ' (' + pct(c.share) + ')</option>').join('');
   sel.value = (cur && list.some(c => c.id === cur)) ? cur : (ui.ccCust || '');
   ui.ccCust = sel.value;
+  const cinp = $('#cc-cust-inp');
+  if(cinp){
+    const picked = list.find(c => c.id === ui.ccCust);
+    cinp.value = picked ? (picked.name + ' - ' + picked.code) : '';
+  }
 
   const box = $('#cc-list');
   if(!box) return;
@@ -5831,6 +5845,7 @@ function renderCustCardTab(){
   $$('#cc-list [data-ccgo]').forEach(b => b.onclick = () => {
     $('#cc-cust').value = b.dataset.ccgo;
     ui.ccCust = b.dataset.ccgo;
+    renderCustCardTab();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     try{ $('#cc-cam').focus(); }catch(e){}
   });
@@ -6459,6 +6474,8 @@ function bind(){
   $$('#cust-tabs [data-ctab]').forEach(b => b.onclick = () => setCustTab(b.dataset.ctab));
   const ccCust = $('#cc-cust');
   if(ccCust) ccCust.onchange = () => { ui.ccCust = ccCust.value; };
+  const ccInp = $('#cc-cust-inp');
+  if(ccInp){ ccInp.onclick = () => openCodePicker('cc'); ccInp.onfocus = () => openCodePicker('cc'); }
   const ccPick = () => {
     if(!ui.ccCust){ toast('اختار العميل الأول', 'err'); return false; }
     return true;
