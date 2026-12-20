@@ -49,7 +49,7 @@ input,select{font-family:inherit;font-size:16px}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;border:0;background:transparent;color:rgba(255,255,255,.82);padding:9px 8px;border-radius:11px 11px 0 0;
   font-size:13px;font-weight:600;white-space:nowrap;transition:background .15s,color .15s}
-@media (max-width:430px){ .tabs{gap:0;margin-top:8px} .tab{padding:9px 1px;font-size:11.6px;gap:2px} .tab .ti{width:13.5px;height:13.5px} }
+@media (max-width:430px){ .tabs{gap:3px;margin-top:8px;padding:0 2px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity} .tab{padding:11px 9px;font-size:13px;gap:3px;scroll-snap-align:center} .tab .ti{width:15px;height:15px} }
 /* ألوان التابات: أخضر البرنامج + أزرق + نبيتي + موف */
 .tab[data-tab="entry"]{--tbg:#8fd9b8;--tink:#073c31;--tc:#17b98c}
 .tab[data-tab="stmt"]{--tbg:#a2c6f1;--tink:#0a3360;--tc:#2f7fd0}
@@ -118,6 +118,20 @@ main{padding-top:14px}
 .nvlive.done .nv-item.bad .lbl,.nvlive.done .nv-item.bad .mark{color:var(--muted);font-weight:400}
 .nvlive .nv-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:1px 0}
 .nvlive .nv-row.bad{color:#b42318;font-weight:700}
+
+/* ---------- notes picker + photo tiles ---------- */
+.nvlive .nvpick{margin-top:10px;border-top:1px dashed #cdd2f4;padding-top:8px}
+.nvlive .nvp-h{font-size:12px;font-weight:800;color:#2a2f8f;margin-bottom:6px}
+.nvlive .nvp-empty{font-size:12px;color:var(--muted)}
+.nvlive .nvp-row{display:flex;width:100%;align-items:center;gap:8px;padding:7px 9px;border:1px solid #e3e6f7;border-radius:9px;background:#fff;margin-bottom:5px;font-size:12px}
+.nvlive .nvp-row.on{border-color:#17b98c;background:#eefaf4}
+.nvlive .nvp-code{font-weight:800;font-variant-numeric:tabular-nums;min-width:56px}
+.nvlive .nvp-name{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.nvlive .nvp-date{color:var(--muted);font-size:11px}
+.twotile{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tilebtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:86px;
+  border:1.5px solid var(--line);border-radius:14px;background:#f6f8f7;color:var(--brand-dark);font-weight:800;font-size:14px}
+.tilebtn .tic{font-size:24px;line-height:1}
 
 /* ---------- name box ---------- */
 .namebox{margin:2px 0 14px;padding:11px 13px;border-radius:var(--r-sm);background:#f6f8fa;border:1.5px dashed var(--line);
@@ -257,6 +271,16 @@ table.pv tr.warn td{background:#fff7e6}
 .codepick{flex:0 0 46px;border:1.5px solid var(--line);background:#f6f8f7;border-radius:10px;font-size:17px;
   line-height:1;color:var(--ink);font-family:inherit}
 .codelist{max-height:62vh;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+.pickbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:right;
+  padding:11px 12px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:#fbfcfd;color:var(--ink);
+  font-family:inherit;font-weight:600;font-size:14px}
+.pickbtn .ph{color:#a3adba;font-weight:500}
+.pickbtn .ar{color:var(--brand-dark);font-size:15px;line-height:1}
+.pvchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pvbox{background:#eef1f5;border:1px solid var(--line);border-radius:12px;padding:8px;overflow:hidden}
+.pvbox img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 2px 8px rgba(16,24,40,.12);background:#fff}
+.pvnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.pvnav .btn[disabled]{opacity:.45}
 .coderow2{display:flex;width:100%;align-items:center;gap:10px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);
   background:#fff;font-family:inherit;font-size:13px;text-align:right;color:var(--ink)}
 .coderow2:last-child{border-bottom:0}
@@ -726,6 +750,10 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 
       <div class="card modebox" id="mode-photo" hidden>
         <div class="card-head" style="margin-bottom:6px"><h2>صور الفواتير</h2><span class="hint" id="pp-count"></span></div>
+        <div class="twotile">
+          <button type="button" class="tilebtn" id="tile-photo"><span class="tic">📷</span><span class="ttl">التصوير</span></button>
+          <button type="button" class="tilebtn" id="tile-paste"><span class="tic">📋</span><span class="ttl">اللصق</span></button>
+        </div>
         <p class="hint" id="pp-note" style="margin-bottom:8px">اختار صور الفواتير كلها مرة واحدة. صورتين لكل فاتورة بالترتيب: أول صورتين لأول فاتورة، واللي بعدهم للتانية. الترتيب بيتبع وقت التصوير.</p>
         <div id="pp-main">
         <div class="actions">
@@ -849,13 +877,6 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
         </div>
       </div>
 
-      <div class="card" id="recent-card">
-        <div class="card-head"><h2>فواتير معلقة</h2><span class="hint" id="recent-count"></span></div>
-        <div class="actions" id="pend-all-row" style="margin:0 0 10px" hidden>
-          <button type="button" class="btn sm" id="pend-all">علّم الكل تم التأكد</button>
-        </div>
-        <div id="recent-list"></div>
-      </div>
     </section>
 
     <!-- ============ STATEMENTS ============ -->
@@ -884,6 +905,17 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       </div>
 
       <div class="dsub" id="pt-stmt">
+        <div class="card" id="pv-card">
+          <div class="card-head"><h2>معاينة الكشف</h2><span class="hint" id="pv-hint"></span></div>
+          <div class="pvchips" id="pv-chips"></div>
+          <div class="pvbox" id="pv-box"></div>
+          <div class="pvnav">
+            <button type="button" class="btn sm" id="pv-prev">السابق</button>
+            <span class="hint" id="pv-page-lbl" style="margin:0"></span>
+            <button type="button" class="btn sm" id="pv-next">التالي</button>
+          </div>
+          <p class="hint" style="margin-top:8px">دي صورة الكشف زي ما هيطلع في الطباعة بالظبط — تشوفها قبل ما تطبع.</p>
+        </div>
         <p class="hint" style="margin:0 0 10px">كل صفحة لوحدها: طباعة أو PDF أو إكسل. و«الكشف كله» بيطلع كل صفحاته مع بعض.</p>
         <p class="hint" id="print-ios-note" style="margin:0 0 10px">على الآيفون «طباعة» بتجهّز نفس ملف الـPDF وتفتح ورقة المشاركة — اطبع منه أو احفظه في الملفات. الطباعة من المتصفح نفسه بتطلع بمقاس غلط وبهيدر سفاري.</p>
         <div id="print-body"></div>
@@ -892,17 +924,22 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="dsub" id="pt-cards" hidden>
         <div class="card">
           <div class="card-head"><h2>طباعة الكارنيهات</h2><span class="hint" id="pc-progress"></span></div>
-          <div class="pbar"><i id="pc-bar" style="width:0"></i></div>
-          <div class="actions" style="margin-top:12px">
+          <div class="pbar" id="pc-barwrap"><i id="pc-bar" style="width:0"></i></div>
+          <div class="empty" id="pc-empty" hidden style="margin:6px 0 0">
+            <b>مفيش كارنيهات متصوّرة لسه</b>
+            الكارنيهات صور بتصوّرها إنت. من تاب <b>البيانات</b> ← «الكارنيهات والبطايق»: اختار العميل، وبعدين «صوّر الكارنيه» أو «من الصور» أو «من الملفات». أول ما تضيف صورة، زراير الطباعة تظهر هنا.
+            <div style="margin-top:10px"><button type="button" class="btn sm primary" id="pc-go-cards">روح للكارنيهات</button></div>
+          </div>
+          <div class="actions" id="pc-actions" style="margin-top:12px" hidden>
             <button type="button" class="btn primary wide" id="pc-print-missing">اطبع اللي ما اتطبعش</button>
             <button type="button" class="btn wide" id="pc-print-all">اطبع الكل</button>
           </div>
-          <div class="legend">
+          <div class="legend" id="pc-legend">
             <span><em class="dn">✓</em>اتطبع</span>
             <span><em class="nd"></em>ما اتطبعش</span>
           </div>
           <p class="hint" style="margin-top:10px">الطباعة بتطلع صور الكارنيهات بس (مش الأسماء)، مقسّمة 10% و20% و30% زي قايمة الأسماء، وبعدد الصور اللي مختاره في تاب البيانات ← الكارنيهات والبطايق. اللي اتطبع بيتعلّم عليه، فالمرة الجاية تقدر تطبع اللي ناقص بس.</p>
-          <div class="actions" style="margin-top:10px">
+          <div class="actions" id="pc-pdfrow" style="margin-top:10px" hidden>
             <button type="button" class="btn sm" id="pc-pdf-all">PDF للكل</button>
             <button type="button" class="btn sm" id="pc-pdf-missing">PDF للي ما اتطبعش</button>
           </div>
@@ -1071,9 +1108,10 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
           <button type="button" class="btn sm" id="card-lib">من الصور</button>
           <button type="button" class="btn sm" id="card-file">من الملفات</button>
         </div>
-        <label class="field" style="margin-top:12px"><span>العميل</span>
-          <select id="card-cust"></select>
-        </label>
+        <div class="field" style="margin-top:12px"><span>العميل</span>
+          <input id="card-cust-inp" type="text" readonly placeholder="مثال: 12345 - اسم العميل" autocomplete="off" inputmode="none">
+          <select id="card-cust" hidden></select>
+        </div>
         <div class="field"><span>نوع الصورة</span>
           <div class="seg" id="card-slot">
             <button type="button" class="on" data-slot="one">كارنيه عادي</button>
@@ -1276,7 +1314,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59k — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59m — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>تصفير الشهر</h2><span class="hint">مسح كل الفواتير والصور</span></div>
@@ -1394,7 +1432,7 @@ const META_DEFAULT = {
 let state = null;
 const ui = { tab:'entry', share:0.1, entryShare:0.1, dtab:'io', iotab:'in', editId:null, custEditId:null, custQuery:'',
   photoInvoiceId:null, sheetPhotos:{}, photoCounts:{}, sheetUrls:[],
-  entryPhotos:[], sheetDocs:[], nameSelId:null, refTab:'local', refQ:'', cardPage:10, custTab:'data' };
+  entryPhotos:[], sheetDocs:[], nameSelId:null, refTab:'local', refQ:'', cardPage:10, custTab:'data', codePickMode:'entry', pvShare:0, pvPage:0 };
 
 /* ---------------- helpers ---------------- */
 const $  = (s, r) => (r||document).querySelector(s);
@@ -1727,6 +1765,25 @@ function addCustomerInline(){
   renderData();
 }
 
+function notesPickerList(){
+  try{
+    return (state.invoices || []).slice()
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+      .slice(0, 8);
+  }catch(e){ return []; }
+}
+
+function pickerHTML(){
+  const list = notesPickerList();
+  if(!list.length) return '<div class="nvpick"><div class="nvp-h">اختار فاتورة من تحت</div><div class="nvp-empty">مفيش فواتير محفوظة لسه</div></div>';
+  const cur = ui.notesInv || ui.editId || '';
+  return '<div class="nvpick"><div class="nvp-h">اختار فاتورة من تحت</div>' +
+    list.map(inv => '<button type="button" class="nvp-row' + (inv.id === cur ? ' on' : '') + '" data-nvpick="' + esc(inv.id) + '">' +
+      '<span class="nvp-code">' + esc(inv.code || '') + '</span>' +
+      '<span class="nvp-name">' + esc(inv.name || '') + '</span>' +
+      '<span class="nvp-date">' + esc(dateToInput(inv.date || '')) + '</span></button>').join('') + '</div>';
+}
+
 function renderNotes(){
   const box = $('#notes-live');
   if(!box) return;
@@ -1739,26 +1796,36 @@ function renderNotes(){
   const name = cust ? cust.name : '';
   const share = ui.entryShare;
   const iso = (dateEl && inputToISO(dateEl.value)) || todayISO();
-  const inv = ui.editId ? state.invoices.find(i => i.id === ui.editId) : null;
+  const notesId = ui.notesInv || ui.editId || '';
+  const inv = notesId ? state.invoices.find(i => i.id === notesId) : null;
   const f = (inv && inv.flags) ? inv.flags : {};
-  const row = (label, val, bad) => '<tr class="' + (bad ? 'bad' : 'ok') + '"><th>' + label + '</th><td>' +
-    (bad ? '' : '✓ ') + esc(val) + '</td></tr>';
+  const row = (label, val, bad) => {
+    const dash = String(val || '').indexOf('—') === 0;
+    return '<tr class="' + (bad ? 'bad' : 'ok') + '"><th>' + label + '</th><td>' +
+      (bad || dash ? '' : '✓ ') + esc(val) + '</td></tr>';
+  };
   const rows = [];
-  rows.push(row('اسم الشخص', name || '—', !name));
-  rows.push(row('رقم الأداء', code || '—', !code));
+  const dispName = inv ? (inv.name || '') : name;
+  const dispCode = inv ? (inv.code || '') : code;
+  rows.push(row('اسم الشخص', dispName || '—', !dispName));
+  rows.push(row('رقم الأداء', dispCode || '—', !dispCode));
   rows.push(row('نسبة التحمل', pct(share), false));
   rows.push(row('التاريخ', dateToInput(iso), false));
-  if(inv){
-    rows.push(row('مطابقة الأصناف للتذكرة', f.items ? 'يجب مراجعته' : 'تم التأكيد', !!f.items));
-    rows.push(row('تعديل بالقلم بدون ختم', f.pen ? 'يجب مراجعته' : 'تم التأكيد', !!f.pen));
-    rows.push(row('مطابقة المحلي والمستورد بالجدول المرجعي', f.ref ? 'يجب مراجعته' : 'تم التأكيد', !!f.ref));
-  }
+  const chk = (flag) => inv ? (flag ? 'يجب مراجعته' : 'تم التأكيد') : '— مش فاتورة محفوظة';
+  const chkBad = (flag) => inv ? !!flag : false;
+  rows.push(row('مطابقة الأصناف للتذكرة', chk(f.items), chkBad(f.items)));
+  rows.push(row('تعديل بالقلم بدون ختم', chk(f.pen), chkBad(f.pen)));
+  rows.push(row('مطابقة المحلي والمستورد بالجدول المرجعي', chk(f.ref), chkBad(f.ref)));
   const note = (inv && inv.note) ? String(inv.note) : '';
   box.innerHTML =
     '<div class="nv-h"><b>' + (inv ? ('فاتورة · ' + esc(inv.name || 'بدون اسم') + ' · ' + esc(inv.code || '')) : 'الفاتورة الجديدة') +
       '</b><span>' + (inv && inv.review === 'ok' ? '✓ تم التأكد' : 'راجعها قبل الحفظ') + '</span></div>' +
     '<table class="nvtab"><tbody>' + rows.join('') + '</tbody></table>' +
-    (note ? '<div class="nv-other"><span class="tri">⚠</span><span><b>ملاحظات أخرى:</b> ' + esc(note) + '</span></div>' : '');
+    (note ? '<div class="nv-other"><span class="tri">⚠</span><span><b>ملاحظات أخرى:</b> ' + esc(note) + '</span></div>' : '') +
+    pickerHTML();
+  $$('#notes-live [data-nvpick]').forEach(b => {
+    b.onclick = () => { ui.notesInv = b.dataset.nvpick; renderNotes(); };
+  });
 }
 
 function renderCalc(){
@@ -1794,6 +1861,9 @@ function renderCalc(){
 }
 
 function renderRecent(){
+  /* كارت «فواتير معلقة» اتشال من شاشة كتابة الفاتورة — الدالة بتفضل عشان أي نداء قديم */
+  const gone = $('#recent-list');
+  if(!gone) return;
   const pend = state.invoices.filter(i => reviewOf(i) !== 'ok').sort((a, b) => (b.seq || 0) - (a.seq || 0));
   const list = pend.slice(0, 30);
   const box = $('#recent-list');
@@ -1853,10 +1923,10 @@ function photoModeInit(){
       photos: [], attachExtra: false };
     const cnt = $('#pp-count'), note = $('#pp-note');
     if(pend.length){
-      if(cnt) cnt.textContent = pend.length + ' فاتورة معلقة';
-      if(note) note.textContent = 'الصور هتتوزع على الفواتير المعلقة بالترتيب: صورتين لكل فاتورة، والأحدث الأول. الترتيب بيتبع وقت التصوير.';
+      if(cnt) cnt.textContent = pend.length + ' فاتورة هتتوزع عليها الصور';
+      if(note) note.textContent = 'الصور هتتوزع على الفواتير اللي لسه ما اتأكدتش بالترتيب: صورتين لكل فاتورة، والأحدث الأول. الترتيب بيتبع وقت التصوير.';
     }else{
-      if(note) note.textContent = 'مفيش فواتير معلقة دلوقتي — الصور اللي هتصوّرها بتتخزن «مستنية»، وأول ما تضيف فاتورة جديدة هيتعلقوا بيها (صورتين لكل فاتورة بالترتيب).';
+      if(note) note.textContent = 'مفيش فواتير مستنية صور دلوقتي — الصور اللي هتصوّرها بتتخزن «مستنية»، وأول ما تضيف فاتورة جديدة هتتربط بيها (صورتين لكل فاتورة بالترتيب).';
       queuePhotosLoad().then(recs => {
         if(!PHOTO_BATCH || PHOTO_BATCH.invs.length) return;
         PHOTO_BATCH.photos = recs.map(r => ({ tid: uid(), recKey: r.key, blob: r.blob, bytes: r.bytes || 0,
@@ -1865,7 +1935,7 @@ function photoModeInit(){
         ppaint();
       });
     }
-    if(cnt && pend.length) cnt.textContent = pend.length + ' فاتورة معلقة';
+    if(cnt && pend.length) cnt.textContent = pend.length + ' فاتورة هتتوزع عليها الصور';
   }
   if(empty) empty.hidden = true;
   if(main) main.hidden = false;
@@ -1910,26 +1980,44 @@ function closeCodePicker(){
   document.body.style.overflow = '';
 }
 
-function openCodePicker(){
+function openCodePicker(mode){
+  ui.codePickMode = mode === 'card' ? 'card' : 'entry';
+  const cardMode = ui.codePickMode === 'card';
   const inp = $('#f-code');
-  const cur = Number(pasteDigits((inp && inp.value) || '').replace(/\D/g, '')) || ui.lastCode || 0;
+  const cur = cardMode ? 0 : (Number(pasteDigits((inp && inp.value) || '').replace(/\D/g, '')) || ui.lastCode || 0);
   const seen = {}, rows = [];
-  state.customers.forEach(c => { const k = String(c.code); if(seen[k]) return; seen[k] = 1; rows.push(c); });
-  rows.sort((a, b) => {
-    const da = Math.abs(Number(a.code) - cur), db = Math.abs(Number(b.code) - cur);
-    return da - db || (Number(a.code) - Number(b.code));
+  state.customers.forEach(c => {
+    if(cardMode){ rows.push(c); return; }          /* الكارنيهات: كل العملاء، ممكن اتنين بنفس الرقم */
+    const k = String(c.code); if(seen[k]) return; seen[k] = 1; rows.push(c);
   });
+  if(cardMode){
+    rows.sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar') || (Number(a.code) - Number(b.code)));
+  } else {
+    rows.sort((a, b) => {
+      const da = Math.abs(Number(a.code) - cur), db = Math.abs(Number(b.code) - cur);
+      return da - db || (Number(a.code) - Number(b.code));
+    });
+  }
+  const h3 = $('#code-sheet .sheet-head h3');
+  if(h3) h3.textContent = cardMode ? 'اختار العميل' : 'الاسم ورقم الأداء';
   const sub = $('#code-sub');
-  if(sub) sub.textContent = rows.length + ' عميل' + (cur ? ' — الأقرب لـ' + cur : '');
+  if(sub) sub.textContent = rows.length + ' عميل' + (!cardMode && cur ? ' — الأقرب لـ' + cur : '');
   const list = $('#code-list');
   if(!list) return;
-  list.innerHTML = rows.map(c => '<button type="button" class="coderow2" data-code="' + esc(c.code) + '" data-name="' + esc(c.name) + '">' +
+  list.innerHTML = rows.map(c => '<button type="button" class="coderow2" data-code="' + esc(c.code) + '" data-name="' + esc(c.name) + '" data-id="' + esc(c.id) + '">' +
     '<span class="cn">' + esc(c.code) + '</span>' +
     '<span class="nm">' + esc(c.name) + '</span>' +
     '<span class="sh">' + pct(c.share) + '</span></button>').join('');
   list.scrollTop = 0;
   $$('#code-list [data-code]').forEach(b => {
     b.onclick = () => {
+      if(ui.codePickMode === 'card'){
+        ui.cardCust = b.dataset.id || '';
+        const csel = $('#card-cust'); if(csel) csel.value = ui.cardCust;
+        closeCodePicker();
+        renderCardsTab();
+        return;
+      }
       const code = b.dataset.code;
       const nm = b.dataset.name || '';
       if(inp){ inp.value = code; inp.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -3173,6 +3261,46 @@ function renderPrint(){
     '</div></div>';
   const box = $('#print-body');
   if(box) box.innerHTML = html;
+  renderStmtPreview();
+}
+
+/* ===== معاينة الكشف قبل الطباعة =====
+   نفس صورة الصفحة اللي بتطلع في الـPDF والطباعة، معروضة تحت التاب فوق زراير الطباعة. */
+const pvCache = {};
+function pvShares(){ return SHARES.filter(sh => statement(sh).rows.length); }
+function renderStmtPreview(){
+  const chips = $('#pv-chips'), box = $('#pv-box'), lbl = $('#pv-page-lbl'), hint = $('#pv-hint');
+  if(!chips || !box) return;
+  const list = pvShares();
+  if(!list.length){
+    chips.innerHTML = ''; box.innerHTML = '<div class="empty" style="margin:0"><b>مفيش فواتير</b>ضيف فاتورة الأول.</div>';
+    if(lbl) lbl.textContent = ''; if(hint) hint.textContent = '';
+    const pr = $('#pv-prev'), nx = $('#pv-next');
+    if(pr) pr.disabled = true; if(nx) nx.disabled = true;
+    return;
+  }
+  if(!list.some(sh => sameShare(sh, ui.pvShare))){ ui.pvShare = list[0]; ui.pvPage = 0; }
+  chips.innerHTML = list.map(sh => '<button type="button" class="stab' + (sameShare(sh, ui.pvShare) ? ' on' : '') +
+    '" data-pvsh="' + sh + '">' + pct(sh) + '</button>').join('');
+  $$('#pv-chips [data-pvsh]').forEach(b => b.onclick = () => { ui.pvShare = Number(b.dataset.pvsh); ui.pvPage = 0; renderStmtPreview(); });
+  const ps = pagesOfShare(ui.pvShare);
+  if(!ps.length){ box.innerHTML = '<div class="empty" style="margin:0"><b>مفيش صفحات</b></div>'; return; }
+  if(!(ui.pvPage >= 0) || ui.pvPage >= ps.length) ui.pvPage = 0;
+  const p = ps[ui.pvPage];
+  const key = 's' + ui.pvShare + '·p' + p.pageNo + '·' + p.from + '-' + p.to + '·' + Math.round(p.pageSums.net * 100);
+  let url = pvCache[key];
+  if(url === undefined){
+    try{ url = pageCanvas(p).toDataURL('image/jpeg', 0.85); }catch(e){ url = ''; }
+    pvCache[key] = url;
+  }
+  box.innerHTML = url
+    ? '<img src="' + url + '" alt="معاينة كشف ' + pct(ui.pvShare) + ' صفحة ' + p.pageNo + '">'
+    : '<div class="empty" style="margin:0"><b>المعاينة مش ظاهرة</b>الطباعة والـPDF شغالين عادي.</div>';
+  if(lbl) lbl.textContent = 'صفحة ' + (ui.pvPage + 1) + ' من ' + ps.length + ' · ' + rngLbl(p.from, p.to);
+  if(hint) hint.textContent = statement(ui.pvShare).rows.length + ' فاتورة · ' + pct(ui.pvShare);
+  const pr = $('#pv-prev'), nx = $('#pv-next');
+  if(pr) pr.disabled = ui.pvPage === 0;
+  if(nx) nx.disabled = ui.pvPage >= ps.length - 1;
 }
 
 /* ==================================================================
@@ -5375,6 +5503,11 @@ function renderCardsTab(){
     list.map(c => '<option value="' + esc(c.id) + '">' + esc(c.name) + ' — ' + esc(c.code) + ' (' + pct(c.share) + ')</option>').join('');
   cust.value = (cur && list.some(c => c.id === cur)) ? cur : (ui.cardCust || '');
   ui.cardCust = cust.value;
+  const cinp = $('#card-cust-inp');
+  if(cinp){
+    const selC = list.find(c => c.id === ui.cardCust);
+    cinp.value = selC ? (selC.code + ' - ' + selC.name) : '';
+  }
   $$('#card-slot [data-slot]').forEach(b => b.classList.toggle('on', b.dataset.slot === (ui.cardSlot || 'one')));
 
   const chips = $('#card-chips');
@@ -5586,6 +5719,13 @@ function renderPrintCards(){
   if(bda) bda.disabled = !total;
   const bar = $('#pc-bar');
   if(bar) bar.style.width = pctv + '%';
+  const has = total > 0;
+  const acts = $('#pc-actions'); if(acts) acts.hidden = !has;
+  const pdfrow = $('#pc-pdfrow'); if(pdfrow) pdfrow.hidden = !has;
+  const barwrap = $('#pc-barwrap'); if(barwrap) barwrap.hidden = !has;
+  const emptyEl = $('#pc-empty'); if(emptyEl) emptyEl.hidden = has;
+  const leg = $('#pc-legend'); if(leg) leg.hidden = !has;
+  if(pr) pr.hidden = !has;
   const n = $('#print-cards-n');
   if(n) n.textContent = String(total);
   const hint = $('#pc-pages-hint');
@@ -5917,6 +6057,13 @@ function bind(){
   if(ppCancel) ppCancel.onclick = () => { pphotosClose(); };
   const ppBox = $('#ppanel'); if(ppBox) ppBox.onclick = ppHandle;
   $$('#entry-modes [data-mode]').forEach(b => { b.onclick = () => setEntryMode(b.dataset.mode); });
+  const tilePhoto = $('#tile-photo');
+  if(tilePhoto) tilePhoto.onclick = () => { const b = $('#pp-cam-btn'); if(b) b.click(); };
+  const tilePaste = $('#tile-paste');
+  if(tilePaste) tilePaste.onclick = () => {
+    const pc = $('#paste-card');
+    if(pc){ pc.hidden = false; try{ pc.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){ pc.scrollIntoView(); } }
+  };
   const codePick = $('#f-code-pick');
   if(codePick) codePick.onclick = openCodePicker;
   const codeSheet = $('#code-sheet');
@@ -6106,6 +6253,11 @@ function bind(){
   /* ---------- الكارنيهات ---------- */
   const cardCust = $('#card-cust');
   if(cardCust) cardCust.onchange = () => { ui.cardCust = cardCust.value; };
+  const cardCustInp = $('#card-cust-inp');
+  if(cardCustInp){
+    cardCustInp.onclick = () => openCodePicker('card');
+    cardCustInp.onfocus = () => openCodePicker('card');
+  }
   $$('#card-slot [data-slot]').forEach(b => b.onclick = () => { ui.cardSlot = b.dataset.slot; renderCardsTab(); });
   const pickCust = () => {
     if(!ui.cardCust){ toast('اختار العميل الأول', 'err'); const c = $('#card-cust'); if(c) c.focus(); return false; }
@@ -6158,6 +6310,10 @@ function bind(){
 
   /* ---------- الطباعة: كارنيهات ---------- */
   $$('#print-tabs [data-ptab]').forEach(b => b.onclick = () => setPrintTab(b.dataset.ptab));
+  const pvPrev = $('#pv-prev'); if(pvPrev) pvPrev.onclick = () => { if(ui.pvPage > 0){ ui.pvPage--; renderStmtPreview(); } };
+  const pvNext = $('#pv-next'); if(pvNext) pvNext.onclick = () => { const ps = pagesOfShare(ui.pvShare); if(ui.pvPage < ps.length - 1){ ui.pvPage++; renderStmtPreview(); } };
+  const goCards = $('#pc-go-cards');
+  if(goCards) goCards.onclick = () => { go('data'); setDataTab('cards'); };
   const pm = $('#pc-print-missing');
   if(pm) pm.onclick = () => cardsPrint(true);
   const pa = $('#pc-print-all');
