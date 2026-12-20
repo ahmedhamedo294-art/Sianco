@@ -49,7 +49,7 @@ input,select{font-family:inherit;font-size:16px}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;border:0;background:transparent;color:rgba(255,255,255,.82);padding:9px 8px;border-radius:11px 11px 0 0;
   font-size:13px;font-weight:600;white-space:nowrap;transition:background .15s,color .15s}
-@media (max-width:430px){ .tabs{gap:3px;margin-top:8px;padding:0 2px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity} .tab{padding:11px 9px;font-size:13px;gap:3px;scroll-snap-align:center} .tab .ti{width:15px;height:15px} }
+@media (max-width:430px){ .tabs{gap:1px;margin-top:8px;padding:0 1px} .tab{padding:11px 2px;font-size:12px;gap:1px;justify-content:center} .tab .ti{width:11px;height:11px} }
 /* ألوان التابات: أخضر البرنامج + أزرق + نبيتي + موف */
 .tab[data-tab="entry"]{--tbg:#8fd9b8;--tink:#073c31;--tc:#17b98c}
 .tab[data-tab="stmt"]{--tbg:#a2c6f1;--tink:#0a3360;--tc:#2f7fd0}
@@ -567,7 +567,8 @@ table.stmt td.act{white-space:nowrap;padding:5px 4px}
   font-family:inherit;font-size:13.5px;font-weight:600;background:#fff;text-align:right}
 .rfbody{flex:1 1 auto;overflow:auto;padding:0 14px calc(20px + env(safe-area-inset-bottom))}
 .rfletter{font-size:11.5px;font-weight:800;color:var(--brand-dark);background:var(--brand-soft);
-  border-radius:8px;padding:4px 10px;margin:10px 0 6px;display:inline-block;min-width:26px;text-align:center}
+  border-radius:8px;padding:4px 10px;margin:10px auto 6px 0;display:block;width:fit-content;
+  min-width:26px;text-align:center;direction:ltr}
 .rfrow{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px;
   font-size:13.5px;font-weight:600;direction:ltr;text-align:left}
 .rfempty{text-align:center;color:var(--muted);font-size:13px;padding:28px 10px}
@@ -702,9 +703,9 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
     </div>
     <nav class="tabs" id="tabs">
       <button class="tab" data-tab="entry"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12.5h6"/></svg><span>فاتورة</span></button>
-      <button class="tab" data-tab="stmt"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6h10.5M9.5 12h10.5M9.5 18h10.5"/><path d="M4.6 6h.01M4.6 12h.01M4.6 18h.01"/></svg><span>الكشوفات</span></button>
+      <button class="tab" data-tab="stmt"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6h10.5M9.5 12h10.5M9.5 18h10.5"/><path d="M4.6 6h.01M4.6 12h.01M4.6 18h.01"/></svg><span>كشوفات</span></button>
       <button class="tab" data-tab="stats"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="13" width="4" height="8" rx="1.2" fill="currentColor"/><rect x="10" y="8" width="4" height="13" rx="1.2" fill="currentColor"/><rect x="16" y="3" width="4" height="18" rx="1.2" fill="currentColor"/></svg><span>إحصائيات</span></button>
-      <button class="tab" data-tab="print"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 14h10v6H7z"/></svg><span>الطباعة</span></button>
+      <button class="tab" data-tab="print"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 14h10v6H7z"/></svg><span>طباعة</span></button>
       <button class="tab" data-tab="customers">العملاء</button>
       <button class="tab" data-tab="data"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 16v-3.5M12 16V9.5M16 16v-5"/></svg><span>البيانات</span></button>
     </nav>
@@ -756,11 +757,6 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
         </div>
         <p class="hint" id="pp-note" style="margin-bottom:8px">اختار صور الفواتير كلها مرة واحدة. صورتين لكل فاتورة بالترتيب: أول صورتين لأول فاتورة، واللي بعدهم للتانية. الترتيب بيتبع وقت التصوير.</p>
         <div id="pp-main">
-        <div class="actions">
-          <button type="button" class="btn sm primary" id="pp-cam-btn">صوّر الفواتير بالكاميرا</button>
-          <button type="button" class="btn sm" id="pp-add">اختار من الصور</button>
-          <button type="button" class="btn sm" id="pp-skip">بعدين</button>
-        </div>
         <p class="hint" id="pp-camhint" style="margin:8px 0 0">الكاميرا بتصوّر صورة واحدة كل مرة — صوّر شاشة الكمبيوتر والتذكرة ورا بعض، وكل صورة بتتضاف لنفس التوزيع.</p>
         <input type="file" id="pp-cam" accept="image/*" capture="environment" hidden>
         <input type="file" id="pp-file" accept="image/*" multiple hidden>
@@ -812,7 +808,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
             <span>الاسم ورقم الأداء</span>
             <div class="coderow">
               <button type="button" class="codepick" id="f-code-pick" title="اختار الاسم والرقم">☰</button>
-              <input id="f-combined" placeholder="مثال: 12345 - اسم العميل" autocomplete="off">
+              <input id="f-combined" placeholder="مثال: اسم العميل - 12345" autocomplete="off">
             </div>
             <input id="f-code" type="hidden">
             <select id="f-name" hidden></select>
@@ -924,6 +920,15 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="dsub" id="pt-cards" hidden>
         <div class="card">
           <div class="card-head"><h2>طباعة الكارنيهات</h2><span class="hint" id="pc-progress"></span></div>
+          <div id="cpv-wrap" hidden>
+            <div class="pvbox" id="cpv-box"></div>
+            <div class="pvnav">
+              <button type="button" class="btn sm" id="cpv-prev">السابق</button>
+              <span class="hint" id="cpv-page" style="margin:0"></span>
+              <button type="button" class="btn sm" id="cpv-next">التالي</button>
+            </div>
+            <p class="hint" id="cpv-hint" style="margin:8px 0 0"></p>
+          </div>
           <div class="pbar" id="pc-barwrap"><i id="pc-bar" style="width:0"></i></div>
           <div class="empty" id="pc-empty" hidden style="margin:6px 0 0">
             <b>مفيش كارنيهات متصوّرة لسه</b>
@@ -1144,6 +1149,16 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
         <p class="hint" style="margin-top:10px">الصور بتتخزن في البرنامج نفسه (IndexedDB) — بتفضل موجودة لو قفلت البرنامج أو اتعمل تحديث للنسخة، وبتنزل مع النسخة الاحتياطية.</p>
         <p class="hint" style="margin-top:7px">الطباعة في تاب <b>الطباعة</b> ← «كارنيهات العملاء».</p>
       </div>
+
+      <div class="card">
+        <div class="card-head"><h2>استيراد كارنيهات</h2><span class="hint" id="ci-hint"></span></div>
+        <p class="hint" style="margin-bottom:10px">ملف واحد (zip) فيه صور الكارنيهات وملف <b>cards.json</b> بأرقام الأداء. الصور بتتضاف للموجود — <b>مش</b> بتمسح فواتير ولا عملاء ولا إعدادات، وبتتخزن مشفّرة زي باقي الصور.</p>
+        <div class="actions">
+          <button type="button" class="btn sm primary" id="ci-pick">اختار ملف الكارنيهات</button>
+        </div>
+        <input type="file" id="ci-file" accept=".zip,application/zip" class="fileinput">
+        <div id="ci-log" hidden style="margin-top:12px"></div>
+      </div>
       </div>
 
       <div class="dsub" id="dsub-io">
@@ -1314,7 +1329,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59m — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59o — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>تصفير الشهر</h2><span class="hint">مسح كل الفواتير والصور</span></div>
@@ -1363,6 +1378,23 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <button class="iconbtn" data-close="1" title="إغلاق">✕</button>
     </div>
     <div id="code-list" class="codelist"></div>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="pp-src-sheet" hidden>
+  <div class="sheet-bg" data-close="1"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="صور الفواتير">
+    <div class="sheet-head">
+      <div>
+        <h3>هات الصور منين؟</h3>
+        <p class="hint">اختار المصدر، وبعد كده الصور بتتوزّع على الفواتير بالترتيب.</p>
+      </div>
+      <button class="iconbtn" data-close="1" title="إغلاق">✕</button>
+    </div>
+    <div class="actions" style="display:grid;gap:8px;margin:0">
+      <button type="button" class="btn primary wide" id="pp-src-cam">📷 الكاميرا</button>
+      <button type="button" class="btn wide" id="pp-src-lib">🖼️ من الصور أو الملفات</button>
+    </div>
   </div>
 </div>
 
@@ -1432,7 +1464,7 @@ const META_DEFAULT = {
 let state = null;
 const ui = { tab:'entry', share:0.1, entryShare:0.1, dtab:'io', iotab:'in', editId:null, custEditId:null, custQuery:'',
   photoInvoiceId:null, sheetPhotos:{}, photoCounts:{}, sheetUrls:[],
-  entryPhotos:[], sheetDocs:[], nameSelId:null, refTab:'local', refQ:'', cardPage:10, custTab:'data', codePickMode:'entry', pvShare:0, pvPage:0 };
+  entryPhotos:[], sheetDocs:[], nameSelId:null, refTab:'local', refQ:'', cardPage:10, custTab:'data', codePickMode:'entry', pvShare:0, pvPage:0, cpvIdx:0 };
 
 /* ---------------- helpers ---------------- */
 const $  = (s, r) => (r||document).querySelector(s);
@@ -1687,15 +1719,23 @@ function nameOptions(share){
 
 function parseCombined(v){
   v = String(v || '').trim();
-  const m = v.match(/^([0-9\u0660-\u0669]{3,})\s*[-–—:]?\s*(.*)$/);
+  /* رقم الأول — للتوافق مع اللي بيتكتب رقم لوحده أو بالطريقة القديمة */
+  let m = v.match(/^([0-9\u0660-\u0669]{3,})\s*[-–—:]?\s*(.*)$/);
   if(m) return { code: normCode(m[1]), name: (m[2] || '').trim() };
+  /* الاسم الأول وبعده الرقم — «اسم العميل - 12345» */
+  m = v.match(/^(.*?)\s*[-–—:]\s*([0-9\u0660-\u0669]{3,})\s*$/);
+  if(m) return { code: normCode(m[2]), name: m[1].trim() };
+  /* اسم وبعده رقم بمسافة بس */
+  m = v.match(/^(.*\D)\s+([0-9\u0660-\u0669]{3,})\s*$/);
+  if(m) return { code: normCode(m[2]), name: m[1].trim() };
   return { code: '', name: v };
 }
 
 function syncCombined(code, name){
   const el = $('#f-combined');
   if(!el) return;
-  el.value = code ? (String(code) + ' - ' + String(name || '')) : String(name || '');
+  const nm = String(name || '').trim();
+  el.value = (nm && code) ? (nm + ' - ' + String(code)) : (code ? String(code) : nm);
 }
 
 function pickedCustomer(){
@@ -3863,12 +3903,13 @@ function store(mode){ return dbOpen().then(db => db.transaction(STORE, mode).obj
 function reqp(r){ return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 
 async function photoPut(rec){
-  const st = await store('readwrite');
+  /* التشفير قبل فتح الترانزاكشن — أي await جوه ترانزاكشن IndexedDB بيقفله */
   let out = rec;
   if(rec && rec.blob && SKEY && !rec.enc){
     const e = await encBlob(rec.blob, SKEY);
     out = Object.assign({}, rec, { blob: e.ct, enc: 1, iv: e.iv, mime: e.mime });
   }
+  const st = await store('readwrite');
   return reqp(st.put(out));
 }
 async function photoAllRaw(){ const st = await store('readonly'); return reqp(st.getAll()); }
@@ -5455,8 +5496,14 @@ function cardsPages(){
   const out = [];
   const per = Math.max(1, Math.min(10, ui.cardPage || 10));
   SHARES.forEach(sh => {
+    /* نفس ترتيب الكشف: أول ظهور لرقم الأداء في صفوف الكشف، والباقي بعدهم بالاسم */
+    const order = {}; let oi = 0;
+    try{
+      statement(sh).rows.forEach(r => { const k = String(r.inv.code); if(order[k] === undefined) order[k] = oi++; });
+    }catch(e){}
+    const rank = c => (order[String(c.code)] === undefined ? 1e6 : order[String(c.code)]);
     const custs = state.customers.filter(c => sameShare(c.share, sh) && cardsOf(c.id).length)
-      .slice().sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+      .slice().sort((a, b) => rank(a) - rank(b) || String(a.name).localeCompare(String(b.name), 'ar'));
     let cells = [];
     custs.forEach(c => cardsOf(c.id).forEach(img => cells.push({ cust: c, img: img })));
     const pages = [];
@@ -5551,6 +5598,94 @@ async function cardAddFiles(files, custId, slot){
   }
   await cardsRefresh();
   if(n) toast('اتحفظت ' + n + ' صورة للعميل', 'ok');
+}
+
+/* ===== استيراد كارنيهات من ملف (دمج، مش استبدال) ===== */
+function cardTokens(v){ return String(v || '').split(/[\s\/]+/).filter(w => w.length > 2); }
+function cardNorm(v){
+  return String(v || '')
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/[\u0649\u06CC]/g, '\u064A')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function pickCustomerForCard(c, used){
+  const code = String(c.code || '');
+  const cands = state.customers.filter(x => String(x.code) === code);
+  if(!cands.length) return null;
+  const hint = cardNorm(c.customer_hint);
+  const shareHint = Number(c.customer_share) || 0;
+  /* 1) الاسم اللي في الملف مطابق تمامًا (بعد التطبيع) */
+  if(hint){
+    const exact = cands.filter(x => cardNorm(x.name) === hint && !used[x.id]);
+    if(exact.length === 1) return exact[0];
+    if(exact.length > 1){
+      const byShare = exact.find(x => sameShare(x.share, shareHint));
+      return byShare || exact[0];
+    }
+  }
+  /* 2) مطابقة الكلمات */
+  const free = cands.filter(x => !used[x.id]);
+  const pool = free.length ? free : cands;
+  if(pool.length === 1) return pool[0];
+  const hintT = new Set(cardTokens(cardNorm(c.customer_hint)).concat(cardTokens(cardNorm(c.beneficiary))).concat(cardTokens(cardNorm(c.name))));
+  let best = null, bn = 0;
+  pool.forEach(x => {
+    const n = cardTokens(cardNorm(x.name)).filter(w => hintT.has(w)).length;
+    if(n > bn){ bn = n; best = x; }
+  });
+  if(best) return best;
+  if(shareHint){
+    const byShare = pool.find(x => sameShare(x.share, shareHint));
+    if(byShare) return byShare;
+  }
+  return pool[0];
+}
+async function importCardsZip(file){
+  const log = $('#ci-log');
+  const show = html => { if(log){ log.hidden = false; log.innerHTML = html; } };
+  try{
+    show('<p class="hint">جاري قراءة الملف…</p>');
+    const u8 = new Uint8Array(await file.arrayBuffer());
+    if(!(u8[0] === 0x50 && u8[1] === 0x4b)){ show('<p class="hint" style="color:#b42318">الملف مش zip.</p>'); toast('اختار ملف zip', 'err'); return; }
+    const entries = await unzipEntries(u8);
+    const manE = entries.find(e => /(^|\/)cards\.json$/i.test(e.name));
+    if(!manE){ show('<p class="hint" style="color:#b42318">الملف مش فيه cards.json.</p>'); return; }
+    const parsed = JSON.parse(new TextDecoder().decode(manE.data));
+    const list = Array.isArray(parsed) ? parsed : (parsed.cards || []);
+    if(!list.length){ show('<p class="hint" style="color:#b42318">cards.json فاضي.</p>'); return; }
+    const byName = {};
+    entries.forEach(e => { byName[e.name.split('/').pop()] = e; });
+    const used = {};
+    let added = 0, dup = 0; const skipped = [];
+    for(const c of list){
+      const e = byName[c.file];
+      if(!e){ skipped.push({ code: c.code, why: 'الصورة مش في الملف' }); continue; }
+      const hit = pickCustomerForCard(c, used);
+      if(!hit){ skipped.push({ code: c.code, why: 'مفيش عميل بالرقم ده' }); continue; }
+      if(CARDS.some(x => x.custId === hit.id && x.slot === 'one')){ dup++; used[hit.id] = 1; continue; }
+      try{
+        const blob = new Blob([e.data], { type: 'image/jpeg' });
+        const f = new File([blob], c.file, { type: 'image/jpeg' });
+        await cardSave(hit.id, 'one', f);
+        used[hit.id] = 1;
+        added++;
+      }catch(err){ skipped.push({ code: c.code, why: 'الصورة ما اتحفظتش' }); }
+    }
+    await cardsRefresh();
+    const rows = list.filter(c => byName[c.file]);
+    show('<p class="hint" style="color:#0f6b5f;font-weight:700">اتضاف ' + added + ' كارنيه' +
+      (dup ? ' · ' + dup + ' كانوا موجودين' : '') +
+      (skipped.length ? ' · ' + skipped.length + ' اتخطوا' : '') + '</p>' +
+      (skipped.length ? '<ul class="hint" style="margin:6px 18px 0">' + skipped.map(x => '<li>' + esc(x.code) + ' — ' + esc(x.why) + '</li>').join('') + '</ul>' : '') +
+      '<p class="hint" style="margin-top:8px">من ' + rows.length + ' صورة في الملف.</p>');
+    const h = $('#ci-hint'); if(h) h.textContent = added + ' كارنيه مستورد';
+    toast(added ? 'اتضاف ' + added + ' كارنيه' : 'مفيش صور جديدة', added ? 'ok' : 'err');
+  }catch(err){
+    show('<p class="hint" style="color:#b42318">مش قادر أقرا الملف — جرّب تاني.</p>');
+  }
 }
 
 /* ==================================================================
@@ -5732,6 +5867,34 @@ function renderPrintCards(){
   if(hint) hint.textContent = total ? (total + ' صورة · ' + pages.length + ' صفحة') : '';
   const body = $('#print-cards-body');
   if(body) body.innerHTML = cardsGridHtml(pages);
+  renderCardsPreview();
+}
+
+/* ===== معاينة الكارنيهات قبل الطباعة ===== */
+const cpvCache = {};
+async function renderCardsPreview(){
+  const wrap = $('#cpv-wrap'), box = $('#cpv-box'), lbl = $('#cpv-page'), hint = $('#cpv-hint');
+  if(!wrap || !box) return;
+  const pages = cardsPages();
+  if(!pages.length){ wrap.hidden = true; return; }
+  wrap.hidden = false;
+  if(!(ui.cpvIdx >= 0) || ui.cpvIdx >= pages.length) ui.cpvIdx = 0;
+  const p = pages[ui.cpvIdx];
+  const key = 'p' + ui.cpvIdx + '·' + p.share + '·' + p.pageNo + '·' + p.cells.map(c => c.img.key).join(',');
+  let url = cpvCache[key];
+  if(url === undefined){
+    try{ const cv = await cardCanvas(p); url = cv.toDataURL('image/jpeg', 0.85); }catch(e){ url = ''; }
+    cpvCache[key] = url;
+  }
+  if(box.innerHTML.indexOf('data:image') < 0 || !box.querySelector('img[src="' + url + '"]')){
+    box.innerHTML = url ? '<img src="' + url + '" alt="معاينة الكارنيهات">'
+      : '<div class="empty" style="margin:0"><b>المعاينة مش ظاهرة</b>الطباعة والـPDF شغالين عادي.</div>';
+  }
+  if(lbl) lbl.textContent = 'صفحة ' + (ui.cpvIdx + 1) + ' من ' + pages.length;
+  if(hint) hint.textContent = p.cells.length + ' كارنيه · ' + pct(p.share) + ' — بنفس ترتيب الكشف';
+  const pr = $('#cpv-prev'), nx = $('#cpv-next');
+  if(pr) pr.disabled = ui.cpvIdx === 0;
+  if(nx) nx.disabled = ui.cpvIdx >= pages.length - 1;
 }
 
 /* ---------------- تصدير القائمة المرجعية ---------------- */
@@ -6035,17 +6198,15 @@ function bind(){
   };
   const ppAdd = $('#pp-add'), ppFile = $('#pp-file'), ppSkip = $('#pp-skip'),
         ppSave = $('#pp-save'), ppCancel = $('#pp-cancel'), ppList = $('#pp-list');
-  const ppCamBtn = $('#pp-cam-btn'), ppCamInp = $('#pp-cam');
-  if(ppCamBtn && ppCamInp){
-    ppCamBtn.onclick = () => { try{ ppCamInp.click(); }catch(e){ toast('مش قادر أفتح الكاميرا — جرّب من سفاري', 'err'); } };
+  const ppCamInp = $('#pp-cam');
+  if(ppCamInp){
     ppCamInp.onchange = e => {
       const fs = Array.from(e.target.files || []);
       e.target.value = '';
       if(fs.length) pphotosAdd(fs);
     };
   }
-  if(ppAdd && ppFile){
-    ppAdd.onclick = () => { try{ ppFile.click(); }catch(e){ toast('مش قادر أفتح الصور — جرّب من سفاري', 'err'); } };
+  if(ppFile){
     ppFile.onchange = e => {
       const fs = Array.from(e.target.files || []);
       e.target.value = '';
@@ -6058,7 +6219,27 @@ function bind(){
   const ppBox = $('#ppanel'); if(ppBox) ppBox.onclick = ppHandle;
   $$('#entry-modes [data-mode]').forEach(b => { b.onclick = () => setEntryMode(b.dataset.mode); });
   const tilePhoto = $('#tile-photo');
-  if(tilePhoto) tilePhoto.onclick = () => { const b = $('#pp-cam-btn'); if(b) b.click(); };
+  const ppSrcSheet = $('#pp-src-sheet');
+  const closeSrcSheet = () => { if(ppSrcSheet) ppSrcSheet.hidden = true; document.body.style.overflow = ''; };
+  if(tilePhoto) tilePhoto.onclick = () => {
+    if(!ppSrcSheet){ const b = $('#pp-cam-btn'); if(b) b.click(); return; }
+    ppSrcSheet.hidden = false;
+    document.body.style.overflow = 'hidden';
+  };
+  if(ppSrcSheet){
+    ppSrcSheet.querySelectorAll('[data-close]').forEach(el => { el.onclick = closeSrcSheet; });
+    const srcCam = $('#pp-src-cam'), srcLib = $('#pp-src-lib');
+    if(srcCam) srcCam.onclick = () => {
+      closeSrcSheet();
+      const inp = $('#pp-cam');
+      if(inp){ try{ inp.click(); }catch(e){ toast('مش قادر أفتح الكاميرا — جرّب من سفاري', 'err'); } }
+    };
+    if(srcLib) srcLib.onclick = () => {
+      closeSrcSheet();
+      const inp = $('#pp-file');
+      if(inp){ try{ inp.click(); }catch(e){ toast('مش قادر أفتح الصور — جرّب من سفاري', 'err'); } }
+    };
+  }
   const tilePaste = $('#tile-paste');
   if(tilePaste) tilePaste.onclick = () => {
     const pc = $('#paste-card');
@@ -6312,6 +6493,10 @@ function bind(){
   $$('#print-tabs [data-ptab]').forEach(b => b.onclick = () => setPrintTab(b.dataset.ptab));
   const pvPrev = $('#pv-prev'); if(pvPrev) pvPrev.onclick = () => { if(ui.pvPage > 0){ ui.pvPage--; renderStmtPreview(); } };
   const pvNext = $('#pv-next'); if(pvNext) pvNext.onclick = () => { const ps = pagesOfShare(ui.pvShare); if(ui.pvPage < ps.length - 1){ ui.pvPage++; renderStmtPreview(); } };
+  const cpvPrev = $('#cpv-prev'); if(cpvPrev) cpvPrev.onclick = () => { if(ui.cpvIdx > 0){ ui.cpvIdx--; renderCardsPreview(); } };
+  const cpvNext = $('#cpv-next'); if(cpvNext) cpvNext.onclick = () => { const n = cardsPages().length; if(ui.cpvIdx < n - 1){ ui.cpvIdx++; renderCardsPreview(); } };
+  const ciPick = $('#ci-pick'); if(ciPick) ciPick.onclick = () => { const f = $('#ci-file'); if(f) f.click(); };
+  const ciFile = $('#ci-file'); if(ciFile) ciFile.onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if(f) importCardsZip(f); };
   const goCards = $('#pc-go-cards');
   if(goCards) goCards.onclick = () => { go('data'); setDataTab('cards'); };
   const pm = $('#pc-print-missing');
