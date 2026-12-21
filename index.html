@@ -593,12 +593,15 @@ table.stmt td.act{white-space:nowrap;padding:5px 4px}
   align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#8b97a6;overflow:hidden}
 .pgcell .pvi img{width:100%;height:100%;object-fit:cover;display:block}
 .edlist{max-height:54vh;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#fff}
-.edrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.edrow{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .edrow:last-child{border-bottom:0}
-.edrow .who{flex:1;min-width:0}
-.edrow .who b{display:block;font-size:13.5px;color:#1d2a3a;font-weight:700}
-.edrow .who span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.edrow .who{min-width:0}
+.edrow .who b{display:block;font-size:13.5px;color:#1d2a3a;font-weight:700;line-height:1.35}
+.edrow .who span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
 .edrow .amt{font-weight:800;color:#0f6b5f;font-size:13px;white-space:nowrap}
+.edrow .acts{display:flex;flex-direction:column;gap:6px}
+.edrow .acts .btn{width:100%;padding:7px 10px;font-size:12.5px;min-width:56px}
+.edrow .who em.no{display:inline-block;min-width:20px;margin-left:6px;padding:0 5px;border-radius:6px;background:#eef1f5;color:#5b6a80;font-size:11px;font-weight:700;font-style:normal;text-align:center;vertical-align:1px}
 #stmt-body{max-height:62vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 #stmt-body .stmt thead th{position:sticky;top:0;background:#fff;z-index:2}
 #stmt-body.view-only .act{display:none}
@@ -704,6 +707,10 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 
 </style>
 <style>
+.c2row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.c2row .side{width:calc(50% - 4px);border:1px solid var(--line);border-radius:8px;background:#fff;object-fit:contain;display:block}
+.c2row .side.ph{border-style:dashed;background:#f6f8fa;height:60px}
+.c2row.one .side{width:100%}
 .cqrow{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff;cursor:pointer}
 .cqrow.off{opacity:.5;background:#f6f8fa}
 .cqrow input{width:20px;height:20px;flex:0 0 auto;accent-color:#0f6b5f}
@@ -1052,7 +1059,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 
       <div class="dsub" id="ct-add">
       <div class="card">
-        <div class="card-head"><h2>إضافة عميل جديد</h2><span class="hint">رقم الأداء + الاسم + نسبة التحمل</span></div>
+        <div class="card-head"><h2 id="cust-form-title">إضافة عميل جديد</h2><span class="hint">رقم الأداء + الاسم + نسبة التحمل</span></div>
         <form id="cust-form" autocomplete="off" novalidate>
           <div class="grid2">
             <label class="field"><span>رقم الأداء</span><input id="c-code" inputmode="numeric" placeholder="مثال: 12345"></label>
@@ -1220,9 +1227,9 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
         <input type="file" id="card-file-in" accept="image/*" multiple class="pickinput">
         <p class="hint" style="margin-top:9px">لو البطاقة ليها وش وضهر: الوش على اليمين والضهر على الشمال. والكارنيهات العادية بتترتب جنب بعض.</p>
         <div class="field" style="margin:12px 0 0">
-          <span>عدد الصور في الصفحة</span>
-          <div class="numchips" id="card-chips"></div>
-          <div class="hint" style="margin-top:7px">من 1 لـ10 في الصفحة — أكتر من 10 مش هينفع عشان المساحة.</div>
+          <span>عدد النسخ</span>
+          <div class="numchips" id="card-copies"></div>
+          <div class="hint" style="margin-top:7px">الصفحة فيها 5 صفوف. كل صف كارنيه واحد: الوش على اليمين والضهر على الشمال، وكل نسخة تحت اللي قبلها.</div>
         </div>
       </div>
 
@@ -1231,6 +1238,9 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
         <div id="cards-page"></div>
         <div class="actions" style="margin:14px 0 0">
           <button type="button" class="btn primary wide" id="cards-print-btn">اطبع الكارنيهات</button>
+        </div>
+        <div class="actions" style="margin:8px 0 0">
+          <button type="button" class="btn wide" id="cards-pdf-btn">PDF</button>
         </div>
         <p class="hint" id="cards-print-hint" style="margin:8px 0 0"></p>
       </div>
@@ -1425,7 +1435,15 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59z3 — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59z5 — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
+        <p class="hint" style="margin-bottom:10px">بيعدّ الصفوف اللي في المخزن نفسه، والصفوف اللي بتتقرا وتتفك تشفيرها، ويوري أي صف مش قادر يتقرا.</p>
+        <div id="card-health" class="hint">…</div>
+        <div class="actions" style="margin-top:10px">
+          <button type="button" class="btn sm" id="card-health-run">افحص تاني</button>
+        </div>
       </div>
       <div class="card">
         <div class="card-head"><h2>تصفير الشهر</h2><span class="hint">مسح كل الفواتير والصور</span></div>
@@ -1638,7 +1656,7 @@ const META_DEFAULT = {
 let state = null;
 const ui = { tab:'entry', share:0.1, entryShare:0.1, dtab:'io', iotab:'in', editId:null, custEditId:null, custQuery:'',
   photoInvoiceId:null, sheetPhotos:{}, photoCounts:{}, sheetUrls:[],
-  entryPhotos:[], sheetDocs:[], nameSelId:null, refTab:'local', refQ:'', cardPage:10, custTab:'data', codePickMode:'entry', pvShare:0, pvPage:0, cpvIdx:0, pasteOpen:false };
+  entryPhotos:[], sheetDocs:[], nameSelId:null, refTab:'local', refQ:'', cardPage:10, custTab:'data', codePickMode:'entry', pvShare:0, pvPage:0, cpvIdx:0, pasteOpen:false, cardCopies:1 };
 
 /* ---------------- helpers ---------------- */
 const $  = (s, r) => (r||document).querySelector(s);
@@ -1842,6 +1860,7 @@ function setDataTab(name, keepScroll){
   $$('#view-data .dsub').forEach(d => { d.hidden = d.id !== 'dsub-' + name; });
   $$('#data-tabs .stab').forEach(b => b.classList.toggle('on', b.dataset.dtab === name));
   if(name === 'io' && typeof refreshBundleFname === 'function') refreshBundleFname();
+  if(name === 'guard' && typeof renderCardHealth === 'function') renderCardHealth();
   if(!keepScroll) window.scrollTo(0, 0);
 }
 function refreshBundleFname(){
@@ -2497,26 +2516,68 @@ function renderEditList(){
   const q = String(($('#ed-q') || {}).value || '').trim();
   const ql = q.replace(/[٠-٩]/g, ch => String('٠١٢٣٤٥٦٧٨٩'.indexOf(ch)));
   const sh = ui.edShare || 'all';
+  /* الترتيب هنا = ترتيب كشف الإكسل بالحرف: نسبة التحمل (10 بعدها 20 بعدها 30)، وبعدين التاريخ
+     من القديم للجديد، ولو نفس اليوم بالترتيب اللي اتسجلت بيه. رقم الصف هو رقم الفاتورة في الكشف. */
+  const noOf = {}, rankOf = {};
+  SHARES.forEach((sv, si) => {
+    statement(sv).rows.forEach(r => { noOf[r.inv.id] = r.no; rankOf[r.inv.id] = si; });
+  });
   const list = state.invoices.filter(i => {
     if(sh !== 'all' && !sameShare(i.share, Number(sh))) return false;
     if(!q) return true;
     const hay = [i.name, i.code, fmtDate(i.date), dateToInput(i.date), i.date, String(i.total), String(i.local)].join(' ');
     return hay.indexOf(q) >= 0 || hay.indexOf(ql) >= 0;
-  }).sort((a, b) => String(b.date).localeCompare(String(a.date)) || ((b.seq || 0) - (a.seq || 0)));
+  }).sort((a, b) => {
+    const ra = rankOf[a.id] == null ? 99 : rankOf[a.id], rb = rankOf[b.id] == null ? 99 : rankOf[b.id];
+    if(ra !== rb) return ra - rb;
+    const da = String(a.date || ''), db = String(b.date || '');
+    if(da !== db) return da < db ? -1 : 1;
+    return (a.seq || 0) - (b.seq || 0);
+  });
   const h = $('#ed-hint');
-  if(h) h.textContent = list.length + ' فاتورة' + (q ? ' · نتيجة البحث' : '');
+  if(h) h.textContent = list.length + ' فاتورة' + (q ? ' · نتيجة البحث' : '') + (q || sh !== 'all' ? '' : ' — بنفس ترتيب الكشف');
   if(!list.length){
     box.innerHTML = '<div class="empty" style="margin:0;border:0"><b>مفيش فواتير بالكلمة دي</b>جرّب اسم تاني أو رقم أداء أو تاريخ.</div>';
     return;
   }
   box.innerHTML = list.map(i => {
     const d = calc(i);
+    const no = noOf[i.id];
     return '<div class="edrow">' +
-      '<div class="who"><b>' + esc(i.name) + '</b><span>' + esc(i.code) + ' · ' + fmtDate(i.date) + ' · ' + pct(i.share) + '</span></div>' +
+      '<div class="who"><b>' + (no ? '<em class="no">' + no + '</em>' : '') + esc(i.name) + '</b>' +
+      '<span>' + esc(i.code) + ' · ' + fmtDate(i.date) + ' · ' + pct(i.share) + '</span></div>' +
       '<div class="amt">' + fmt(d.net) + '</div>' +
-      '<button class="btn sm" type="button" data-editinv="' + esc(i.id) + '">تعديل</button></div>';
+      '<div class="acts">' +
+      '<button class="btn sm" type="button" data-editinv="' + esc(i.id) + '">تعديل</button>' +
+      '<button class="btn sm danger" type="button" data-delinv="' + esc(i.id) + '">حذف</button></div></div>';
   }).join('');
   $$('#ed-list [data-editinv]').forEach(b => b.onclick = () => startEdit(b.dataset.editinv));
+  $$('#ed-list [data-delinv]').forEach(b => b.onclick = () => askDeleteInvoice(b.dataset.delinv));
+}
+
+/* حذف فاتورة واحدة: شيت تأكيد بيسمّي الفاتورة قبل أي مسح. */
+function askDeleteInvoice(id){
+  const inv = state.invoices.find(x => x.id === id);
+  if(!inv) return;
+  const d = calc(inv);
+  let no = null;
+  SHARES.forEach(sv => {
+    if(!sameShare(sv, inv.share)) return;
+    statement(sv).rows.forEach(r => { if(r.inv.id === inv.id) no = r.no; });
+  });
+  askConfirm({
+    title: 'حذف فاتورة',
+    sub: 'الفاتورة هتتشال من كشف ' + pct(inv.share) + ' والأرقام بعده هتتزحزح. فيه «تراجع» بعد الحذف لو غيرت رأيك.',
+    rows: [
+      ['العميل', inv.name + ' · ' + inv.code],
+      ['التاريخ', fmtDate(inv.date) + (no ? ' · رقم ' + no + ' في الكشف' : '')],
+      ['الصافي', fmt(d.net)],
+      ['الكشف', 'كشف ' + pct(inv.share)]
+    ],
+    ok: 'احذف الفاتورة',
+    danger: true,
+    onOk: () => { if(ui.editId === id) ui.editId = null; deleteInvoice(id); }
+  });
 }
 
 function renderStmt(){
@@ -2654,13 +2715,18 @@ function editCustomer(id){
   const c = state.customers.find(x => x.id === id);
   if(!c) return;
   ui.custEditId = id;
-  $('#c-code').value = c.code;
-  $('#c-name').value = c.name;
-  $('#c-share').value = String(c.share);
-  $('#c-save').textContent = 'حفظ التعديل';
-  $('#c-cancel').hidden = false;
-  $('#c-name').focus();
+  setCustTab('add');                 /* الفورم في تاب «إضافة عميل» — لازم نروحله */
+  const code = $('#c-code'), name = $('#c-name'), share = $('#c-share');
+  if(code) code.value = c.code;
+  if(name) name.value = c.name;
+  if(share) share.value = String(c.share);
+  const sv = $('#c-save'); if(sv) sv.textContent = 'حفظ التعديل';
+  const tt = $('#cust-form-title'); if(tt) tt.textContent = 'تعديل عميل';
+  const cc = $('#c-cancel'); if(cc) cc.hidden = false;
+  const hint = $('#c-card-hint');
+  if(hint) hint.textContent = 'بتعدّل العميل: ' + c.name + ' — غيّر اللي تحبه واضغط «حفظ التعديل»، وهيسألك تأكيد قبل ما يتكتب.';
   window.scrollTo({ top:0, behavior:'smooth' });
+  setTimeout(() => { try{ if(name) name.focus(); }catch(e){} }, 120);
 }
 
 function resetCustForm(){
@@ -2669,6 +2735,7 @@ function resetCustForm(){
   $('#c-name').value = '';
   $('#c-save').textContent = 'إضافة العميل';
   $('#c-cancel').hidden = true;
+  const tt2 = $('#cust-form-title'); if(tt2) tt2.textContent = 'إضافة عميل جديد';
 }
 
 function submitCustomer(e){
@@ -2783,7 +2850,7 @@ function renderData(){
 
 function saveMeta(e){
   if(e) e.preventDefault();
-  state.meta = {
+  const next = {
     pharmacy: $('#m-pharmacy').value.trim() || META_DEFAULT.pharmacy,
     address: $('#m-address').value.trim(),
     phone: $('#m-phone').value.trim(),
@@ -2792,8 +2859,24 @@ function saveMeta(e){
     period: $('#m-period').value.trim(),
     taxCard: $('#m-taxcard').value.trim()
   };
-  save();
-  toast('تم حفظ إعدادات الكشف', 'ok');
+  const labels = { pharmacy:'الصيدلية', address:'العنوان', phone:'التليفون', check:'يستخرج الشيك باسم',
+                   company:'مطالبة شركة', period:'عن شهر', taxCard:'الرقم الضريبي' };
+  const cur = state.meta || {};
+  const rows = [];
+  Object.keys(labels).forEach(k => {
+    const a = String(cur[k] == null ? '' : cur[k]).trim();
+    const b = String(next[k] == null ? '' : next[k]).trim();
+    if(a !== b) rows.push([labels[k], 'من «' + (a || 'فاضي') + '» لـ «' + (b || 'فاضي') + '»']);
+  });
+  const commit = () => { state.meta = next; save(); toast('تم حفظ إعدادات الكشف', 'ok'); render(); };
+  if(!rows.length){ save(); toast('مفيش تغيير في إعدادات الكشف', 'ok'); return; }
+  askConfirm({
+    title: 'تأكيد حفظ إعدادات الكشف',
+    sub: 'التغييرات دي هتتحفظ على إعدادات الكشف. مش هيتكتب حاجة قبل ما تأكّد.',
+    rows: rows,
+    ok: 'احفظ التعديل',
+    onOk: commit
+  });
 }
 
 /* ==================================================================
@@ -5886,82 +5969,120 @@ async function traySaveFiles(files){
   await cardsRefresh();
   return n;
 }
-function traySeq(){
+function trayPairs(){
+  /* كل كارنيه: وش + ضهر (أو صورة واحدة لو عادي) — بالترتيب اللي اتضافوا بيه */
   const all = trayCards();
-  const ones = all.filter(c => (c.cslot || 'one') === 'one');
-  const rest = all.filter(c => (c.cslot || 'one') !== 'one');
-  const used = {}, pairs = [];
-  for(let i = 0; i < rest.length; i++){
-    const c = rest[i];
-    if(used[c.slot]) continue;
-    if(c.cslot === 'front'){
-      let j = -1;
-      for(let k = i + 1; k < rest.length; k++){ if(!used[rest[k].slot] && rest[k].cslot === 'back'){ j = k; break; } }
-      used[c.slot] = 1;
-      if(j >= 0){ used[rest[j].slot] = 1; pairs.push([c, rest[j]]); } else pairs.push([c]);
+  const cards = [];
+  let pending = null;
+  all.forEach(c => {
+    const slot = c.cslot || 'one';
+    if(slot === 'front'){
+      if(pending) cards.push({ front: pending, back: null });
+      pending = c;
+    } else if(slot === 'back'){
+      if(pending){ cards.push({ front: pending, back: c }); pending = null; }
+      else cards.push({ front: null, back: c });
     } else {
-      let j = -1;
-      for(let k = 0; k < i; k++){ if(!used[rest[k].slot] && rest[k].cslot === 'front'){ j = k; break; } }
-      used[c.slot] = 1;
-      if(j >= 0){ used[rest[j].slot] = 1; pairs.push([rest[j], c]); } else pairs.push([c]);
+      cards.push({ front: null, back: null, single: c });
     }
-  }
-  const seq = [];
-  ones.forEach(c => seq.push({ img: c, key: 't::' + c.slot, ord: 0, cslot: 'one' }));
-  pairs.forEach(pr => pr.forEach(c => seq.push({ img: c, key: 't::' + c.slot, ord: 0, cslot: c.cslot })));
-  seq.forEach((x, i) => { x.ord = i + 1; });
-  return seq;
+  });
+  if(pending) cards.push({ front: pending, back: null });
+  return cards;
 }
-function trayPages(){
-  const per = Math.max(1, Math.min(10, ui.cardPage || 10));
-  const seq = traySeq();
-  const chunks = [];
-  let cur = [];
-  for(let i = 0; i < seq.length; i++){
-    const c = seq[i];
-    const pairStarts = c.cslot === 'front' && seq[i + 1] && seq[i + 1].cslot === 'back';
-    if(cur.length === per - 1 && pairStarts){ chunks.push(cur); cur = []; }
-    cur.push(c);
-    if(cur.length === per){ chunks.push(cur); cur = []; }
-  }
-  if(cur.length) chunks.push(cur);
-  return chunks.map((cells, i) => ({ share: '', pageNo: i + 1, pageCount: chunks.length, per: per, cells: cells }));
+
+function trayRows(){
+  const copies = Math.max(1, Math.min(5, ui.cardCopies || 1));
+  const rows = [];
+  trayPairs().forEach(card => {
+    for(let k = 1; k <= copies; k++) rows.push({ card: card, copy: k });
+  });
+  return rows;
 }
-function trayCellHtml(c){
-  const lab = c.cslot === 'front' ? 'وش' : (c.cslot === 'back' ? 'ضهر' : '');
-  return '<div class="pgcell todo">' +
-    '<span class="ordn">' + c.ord + '</span>' +
-    '<div class="pvi"><img src="' + c.img.url + '" alt=""></div>' +
-    (lab ? '<div class="pvn">' + lab + '</div>' : '') + '</div>';
+
+function trayPagesRows(){
+  const ROWS_PER_PAGE = 5;
+  const rows = trayRows();
+  const pages = [];
+  for(let i = 0; i < rows.length; i += ROWS_PER_PAGE) pages.push(rows.slice(i, i + ROWS_PER_PAGE));
+  return pages.map((r, i) => ({ pageNo: i + 1, pageCount: pages.length, rows: r }));
 }
+
+function trayRowHtml(r){
+  const f = r.card.front, b = r.card.back, s = r.card.single;
+  const img = (c, cls) => c ? '<img class="' + cls + '" src="' + c.url + '" alt="">' : '<span class="' + cls + ' ph"></span>';
+  if(s) return '<div class="c2row one">' + img(s, 'side') + '</div>';
+  /* في RTL: أول عنصر بيظهر يمين — فالوش الأول والضهر بعده */
+  return '<div class="c2row">' + img(f, 'side') + img(b, 'side') + '</div>';
+}
+
 function trayGridHtml(pages){
-  if(!pages.length) return '<div class="empty"><b>مفيش كارنيهات هنا لسه</b>صوّر الكارنيه أو اختار صوره من المعرض أو من الملفات — الصور بتظهر هنا بترتيب ما تضيفها، وتطبعها على طول.</div>';
-  const all = pages.reduce((a, p) => a.concat(p.cells), []);
-  const per = pages[0].per || (ui.cardPage || 10);
-  let html = '<div class="pggrp"><span class="pgt">' + all.length + ' كارنيه</span>' +
-    '<span class="pgs">' + pages.length + ' صفحة · ' + per + ' في الصفحة</span></div>';
+  if(!pages.length) return '<div class="empty"><b>مفيش كارنيهات هنا لسه</b>صوّر الكارنيه أو اختار صوره من المعرض أو من الملفات — الوش الأول وبعده الضهر، والصور بتظهر هنا بترتيبها.</div>';
+  const totalRows = pages.reduce((a, p) => a + p.rows.length, 0);
+  let html = '<div class="pggrp"><span class="pgt">' + totalRows + ' كارنيه</span>' +
+    '<span class="pgs">' + pages.length + ' صفحة · 5 صفوف في الصفحة · ' + (ui.cardCopies || 1) + ' نسخة</span></div>';
   pages.forEach(p => {
     html += '<div class="pgblk"><div class="pgh"><b>صفحة ' + p.pageNo + ' من ' + p.pageCount + '</b></div>' +
-      '<div class="pggrid">' + p.cells.map(trayCellHtml).join('') + '</div></div>';
+      p.rows.map(trayRowHtml).join('') + '</div>';
   });
   return html;
 }
 
-/* ترتيب ملف العملاء زي ما اتحمّل من الإكسل: ترتيب الإضافة/الاستيراد، مش ترتيب نسب الكشف.
-   كل عميل = كارنيه واحد في مكانه، ورا بعض من غير تقسيم بنسب. */
-const CARDS_KEEP_EMPTY = false; /* العميل اللي ملهوش صورة بيتشال من الطباعة — الباقي بيتزحزح ورا بعضه */
-
-function cardsRowKey(row){
-  const inv = row.inv || {};
-  return 'r::' + (inv.id || (inv.code + '|' + inv.date + '|' + (inv.seq || 0)));
+async function cardRowsCanvas(page){
+  const W = Math.round(210 * MM2PX), H = Math.round(297 * MM2PX);
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+  const imgs = [];
+  page.rows.forEach(r => { [r.card.front, r.card.back, r.card.single].forEach(c => { if(c && c.url) imgs.push(c.url); }); });
+  try{ await Promise.all(imgs.map(u => loadCardImg(u))); }catch(e){}
+  const pad = px(8);
+  const gap = Math.round(3 * MM2PX);
+  const n = page.rows.length || 1;
+  const rowH = (H - pad * 2 - gap * (n - 1)) / n;
+  const RATIO = 85.6 / 54;
+  page.rows.forEach((r, i) => {
+    const y = pad + i * (rowH + gap);
+    const halves = r.card.single ? 1 : 2;
+    const halfW = (W - pad * 2 - gap * (halves - 1)) / halves;
+    const draw = (c, x) => {
+      if(!c || !c.url) return;
+      const im = CARD_IMGS[c.url];
+      if(!im) return;
+      let w = halfW, hh = w / RATIO;
+      if(hh > rowH){ hh = rowH; w = hh * RATIO; }
+      ctx.drawImage(im, x + (halfW - w) / 2, y + (rowH - hh) / 2, w, hh);
+    };
+    if(r.card.single){
+      draw(r.card.single, pad);
+    } else {
+      /* الوش يمين، الضهر شمال */
+      draw(r.card.front, W - pad - halfW);
+      draw(r.card.back, pad);
+    }
+  });
+  return cv;
 }
-function custOfInv(inv){
-  return state.customers.find(c => c.code === String(inv.code) && sameShare(c.share, inv.share))
-    || state.customers.find(c => c.code === String(inv.code)) || null;
+
+async function trayPrintNow(forcePdf){
+  const pages = trayPagesRows();
+  if(!pages.length){ toast('مفيش كارنيهات هنا تتطبع', 'err'); return; }
+  const name = 'كارنيهات-' + todayISO() + '.pdf';
+  if(forcePdf || isIOS()){
+    const cvs = [];
+    for(const p of pages) cvs.push({ cv: await cardRowsCanvas(p), wMm: 210, hMm: 297 });
+    return exportPdfCanvases(cvs, name, 'اطبع من قائمة المشاركة');
+  }
+  try{
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    const urls = [];
+    for(const p of pages) urls.push((await cardRowsCanvas(p)).toDataURL('image/jpeg', 0.92));
+    fillPrintRoot(urls);
+    setPrintOrientation('portrait');
+    doPrint();
+  }catch(e){ toast('مش قادر أجهّز الطباعة — استخدم PDF', 'err'); }
 }
 
-/* صف صف زي الكشوفات: كل صف فاتورة ليه كارنيه صاحبه، بترتيب 10% ثم 20% ثم 30% زي ما الكشف بيطبع.
-   العميل اللي ليه صفّين بيطلع كارنيهه مرتين، واللي ملهوش صورة صفه بيتشال والباقي بيتزحزح. */
 function cardsSeqRaw(mode){
   if(mode === 'new'){
     /* اللي اتضاف من التاب ده بس — بترتيب ظهوره في الكشوفات */
@@ -6071,18 +6192,20 @@ function renderCardsTab(){
   }
   $$('#card-slot [data-slot]').forEach(b => b.classList.toggle('on', b.dataset.slot === (ui.cardSlot || 'one')));
 
-  const chips = $('#card-chips');
+  const chips = $('#card-copies');
   if(chips && !chips.children.length){
-    chips.innerHTML = [1,2,3,4,5,6,7,8,9,10].map(n => '<button type="button" data-n="' + n + '">' + n + '</button>').join('');
-    $$('#card-chips [data-n]').forEach(b => b.onclick = () => { ui.cardPage = Number(b.dataset.n); renderCardsTab(); });
+    chips.innerHTML = [1,2,3,4,5].map(n => '<button type="button" data-nc="' + n + '">' + n + '</button>').join('');
+    $$('#card-copies [data-nc]').forEach(b => b.onclick = () => { ui.cardCopies = Number(b.dataset.nc); renderCardsTab(); });
   }
-  if(chips) $$('#card-chips [data-n]').forEach(b => b.classList.toggle('on', Number(b.dataset.n) === (ui.cardPage || 10)));
+  if(chips) $$('#card-copies [data-nc]').forEach(b => b.classList.toggle('on', Number(b.dataset.nc) === (ui.cardCopies || 1)));
   const pbtn = $('#cards-print-btn');
   if(pbtn){
-    pbtn.onclick = () => cardsPrintView();
-    pbtn.disabled = !trayPages().length;
+    pbtn.onclick = () => trayPrintNow(false);
+    pbtn.disabled = !trayRows().length;
+    const pdfb = $('#cards-pdf-btn');
+    if(pdfb){ pdfb.onclick = () => trayPrintNow(true); pdfb.disabled = !trayRows().length; }
     const ph2 = $('#cards-print-hint');
-    if(ph2) ph2.textContent = 'بيطبع اللي في المعاينة بنفس الترتيب — من غير أي كتابة على الكارنيه.';
+    if(ph2) ph2.textContent = 'بيطبع اللي في المعاينة: كل كارنيه الوش يمين والضهر شمال، وكل نسخة تحت اللي قبلها — من غير أي كتابة على الكارنيه.';
   }
 
   const cnt = cardCount();
@@ -6092,11 +6215,23 @@ function renderCardsTab(){
   if(sh2) sh2.textContent = cnt.photos ? (cnt.photos + ' صورة · ' + bytesAr(cardsTotalBytes())) : 'مفيش صور لسه';
 
   const mode = 'tray';
-  const pages = trayPages();
+  const pages = trayPagesRows();
   const ph = $('#cards-page-hint');
-  if(ph) ph.textContent = pages.length ? (pages.length + ' صفحة · ' + (ui.cardPage || 10) + ' في الصفحة') : '';
+  if(ph) ph.textContent = pages.length ? (pages.length + ' صفحة · 5 صفوف في الصفحة') : '';
   const box = $('#cards-page');
   if(box) box.innerHTML = trayGridHtml(pages);
+}
+
+
+/* ===== دوال مستعادة ===== */
+function cardsRowKey(row){
+  const inv = row.inv || {};
+  return 'r::' + (inv.id || (inv.code + '|' + inv.date + '|' + (inv.seq || 0)));
+}
+
+function custOfInv(inv){
+  return state.customers.find(c => c.code === String(inv.code) && sameShare(c.share, inv.share))
+    || state.customers.find(c => c.code === String(inv.code)) || null;
 }
 
 async function cardsRefresh(){
@@ -6518,9 +6653,7 @@ function cardsPrint(onlyMissing){ return cardsWarn(() => cardsPrintNow(onlyMissi
 
 /* زرار الطباعة اللي تحت المعاينة — بيطبع اللي في المعاينة بالظبط */
 function cardsPrintView(){
-  const pages = trayPages();
-  if(!pages.length){ toast('مفيش كارنيهات هنا تتطبع', 'err'); return; }
-  return cardsPrintNow(false, pages);
+  return trayPrintNow(false);
 }
 function cardPdfAll(onlyMissing){ return cardsWarn(() => cardPdfAllNow(onlyMissing)); }
 
@@ -7347,7 +7480,8 @@ function bind(){
   ['#card-cam-in', '#card-lib-in', '#card-file-in'].forEach(sel => {
     const el = $(sel);
     if(el) el.onchange = async e => {
-      const fs = e.target.files; e.target.value = '';
+      const fs = Array.from(e.target.files || []);   /* لازم نقرا الملفات قبل ما نفضّي الـinput */
+      e.target.value = '';
       const n = await traySaveFiles(fs);
       if(n) toast(n === 1 ? 'اتضاف كارنيه' : ('اتضاف ' + n + ' كارنيه'), 'ok');
       else toast('الصورة ما اتحفظتش — جرّب تاني', 'err');
@@ -7372,7 +7506,7 @@ function bind(){
   if(ccFile) ccFile.onclick = () => { if(ccPick()) $('#cc-file-in').click(); };
   ['#cc-cam-in', '#cc-lib-in', '#cc-file-in'].forEach(sel => {
     const el = $(sel);
-    if(el) el.onchange = e => { const fs = e.target.files; e.target.value = ''; cardAddFiles(fs, ui.ccCust, 'one'); renderCustCardTab(); };
+    if(el) el.onchange = e => { const fs = Array.from(e.target.files || []); e.target.value = ''; cardAddFiles(fs, ui.ccCust, 'one'); renderCustCardTab(); };
   });
   const cCardCam = $('#c-card-cam');
   if(cCardCam) cCardCam.onclick = () => $('#c-card-cam-in').click();
@@ -7405,6 +7539,8 @@ function bind(){
     renderPrintCards();
   };
   const ciPick = $('#ci-pick'); if(ciPick) ciPick.onclick = () => { const f = $('#ci-file'); if(f) f.click(); };
+  const chRun = $('#card-health-run');
+  if(chRun) chRun.onclick = () => renderCardHealth();
   const ciFile = $('#ci-file'); if(ciFile) ciFile.onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if(f) importCardsZip(f); };
   const goCards = $('#pc-go-cards');
   if(goCards) goCards.onclick = () => { go('data'); setDataTab('cards'); };
@@ -7620,6 +7756,46 @@ function fillMigCounts(){
     const cards = (rows || []).filter(r => r && r.kind === 'card').length;
     set('mig-photos', cards + ' صورة');
   }).catch(() => set('mig-photos', '0 صورة'));
+}
+
+
+/* ===== فحص صور الكارنيهات: الخام مقابل اللي بيتقرا ===== */
+async function renderCardHealth(){
+  const box = $('#card-health'), hint = $('#card-health-hint');
+  if(!box) return;
+  box.textContent = '…';
+  let raw = [];
+  try{ raw = await photoAllRaw(); }catch(e){ box.textContent = 'مش قادر أقرا المخزن'; return; }
+  const cards = (raw || []).filter(r => r && r.kind === 'card');
+  const tray = cards.filter(r => r.custId === '__tray__');
+  const archive = cards.filter(r => r.custId !== '__tray__');
+  let okA = 0, badA = [], okT = 0, badT = [];
+  const custIds = {};
+  for(const r of archive){
+    const d = await decodePhotoRow(r);
+    if(d){ okA++; custIds[d.custId] = 1; }
+    else badA.push(r);
+  }
+  for(const r of tray){
+    const d = await decodePhotoRow(r);
+    if(d) okT++; else badT.push(r);
+  }
+  const custSet = {};
+  (state.customers || []).forEach(c => { custSet[c.id] = 1; });
+  const orphan = Object.keys(custIds).filter(id => !custSet[id]);
+  const rows = [
+    ['صور الكارنيهات في المخزن (خام)', String(cards.length)],
+    ['منهم أرشيف العملاء', String(archive.length)],
+    ['أرشيف العملاء اللي بيتقرا', String(okA)],
+    ['أرشيف العملاء اللي مش بيتقرا', String(badA.length)],
+    ['رفّ التاب (مش أرشيف)', String(tray.length) + ' — بيتقرا ' + okT + (badT.length ? ' · مش بيتقرا ' + badT.length : '')],
+    ['عملاء في البيانات', String((state.customers || []).length)],
+    ['عملاء ليهم صورة مقروءة', String(Object.keys(custIds).length)],
+    ['صور لعملاء مش موجودين في البيانات', String(orphan.length)]
+  ];
+  box.innerHTML = rows.map(r => '<div class="ovline" style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>').join('') +
+    (badA.length ? '<div class="warnbox" style="margin-top:10px">صفوف مش بتتقرا (مفاتيحها):<br>' + badA.slice(0, 20).map(r => esc(r.key)).join('<br>') + (badA.length > 20 ? '<br>…' : '') + '</div>' : '');
+  if(hint) hint.textContent = badA.length ? ('فيه ' + badA.length + ' صورة مش بتتقرا') : 'كل الصور بتتقرا';
 }
 
 function applyLockout(){
