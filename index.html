@@ -281,6 +281,8 @@ table.pv tr.warn td{background:#fff7e6}
 .pvchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .pvbox{background:#eef1f5;border:1px solid var(--line);border-radius:12px;padding:8px;overflow:hidden}
 .pvbox img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 2px 8px rgba(16,24,40,.12);background:#fff}
+.rangebar{display:flex;gap:8px;align-items:center}
+.rangebar input{flex:1 1 0;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;background:#fff;text-align:center}
 .pvnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .pvnav .btn[disabled]{opacity:.45}
 .coderow2{display:flex;width:100%;align-items:center;gap:10px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);
@@ -359,6 +361,7 @@ table.pv tr.warn td{background:#fff7e6}
 .psdocs:empty{display:none}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .trio .btn{width:100%;padding:11px 6px;font-size:13px;white-space:nowrap}
+.trio.trio3 .btn{white-space:normal;font-size:12px;line-height:1.35;padding:10px 4px;text-align:center}
 .plist{display:flex;flex-direction:column;gap:8px}
 .prow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   background:#f6f8f7;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
@@ -412,6 +415,10 @@ table.stmt td.act{white-space:nowrap;padding:5px 4px}
 .cust .n{flex:1;min-width:0;font-weight:600;font-size:13.5px;word-break:break-word}
 .cust .s{flex:0 0 auto;font-size:11.5px;font-weight:700;color:#5b6a80;background:#eef1f5;border-radius:999px;padding:2px 8px}
 .searchbar{position:relative;margin-bottom:12px}
+/* صندوق البحث بيفضل مثبّت تحت شريط التابات وهو بيسكرول */
+.sticksearch{position:sticky;top:var(--stick-top,0px);z-index:22;background:var(--card,#fff);
+  margin-left:-16px;margin-right:-16px;padding:9px 16px 9px;box-shadow:0 10px 14px -12px rgba(16,24,40,.5)}
+.searchbar.sticksearch{margin-bottom:8px;padding-bottom:10px}
 .searchbar input{width:100%;padding:11px 40px 11px 12px;border:1.5px solid var(--line);border-radius:11px;background:#fbfcfd;font-weight:600}
 .searchbar input:focus{outline:none;border-color:var(--brand);background:#fff}
 .searchbar .ic{position:absolute;inset-inline-end:13px;top:50%;transform:translateY(-50%);color:#9aa6b6;font-size:15px}
@@ -940,7 +947,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="dsub" id="st-edit" hidden>
         <div class="card">
           <div class="card-head"><h2>تعديل فواتير</h2><span class="hint" id="ed-hint"></span></div>
-          <label class="field"><span>ابحث عن الفاتورة</span>
+          <label class="field sticksearch"><span>ابحث عن الفاتورة</span>
             <input id="ed-q" placeholder="اسم العميل أو رقم الأداء أو التاريخ أو المبلغ" autocomplete="off">
           </label>
           <div class="seg" id="ed-share" style="margin-top:10px">
@@ -974,17 +981,36 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="dsub" id="pt-stmt">
         <div class="card" id="pv-card">
           <div class="card-head"><h2>معاينة الكشف</h2><span class="hint" id="pv-hint"></span></div>
-          <div class="pvchips" id="pv-chips"></div>
           <div class="pvbox" id="pv-box"></div>
           <div class="pvnav">
             <button type="button" class="btn sm" id="pv-prev">السابق</button>
             <span class="hint" id="pv-page-lbl" style="margin:0"></span>
             <button type="button" class="btn sm" id="pv-next">التالي</button>
           </div>
-          <p class="hint" style="margin-top:8px">دي صورة الكشف زي ما هيطلع في الطباعة بالظبط — تشوفها قبل ما تطبع.</p>
+          <div class="trio trio3" style="margin:12px 0 0">
+            <button type="button" class="btn primary" id="pv-print">اطبع الصفحة دي</button>
+            <button type="button" class="btn" id="pv-pdf">PDF للصفحة</button>
+            <button type="button" class="btn" id="pv-xlsx">إكسل للصفحة</button>
+          </div>
+          <p class="hint" style="margin-top:8px">دي صورة الصفحة زي ما هيطلع في الطباعة بالظبط — تشوفها قبل ما تطبع.</p>
         </div>
-        <p class="hint" style="margin:0 0 10px">كل صفحة لوحدها: طباعة أو PDF أو إكسل. و«الكشف كله» بيطلع كل صفحاته مع بعض.</p>
         <p class="hint" id="print-ios-note" style="margin:0 0 10px">على الآيفون «طباعة» بتجهّز نفس ملف الـPDF وتفتح ورقة المشاركة — اطبع منه أو احفظه في الملفات. الطباعة من المتصفح نفسه بتطلع بمقاس غلط وبهيدر سفاري.</p>
+        <div class="card" id="pv-all-card">
+          <div class="card-head"><h2>الملف كامل</h2><span class="hint" id="pv-all-hint"></span></div>
+          <div class="field" style="margin:0 0 10px">
+            <span>من صفحة … لصفحة …</span>
+            <div class="rangebar">
+              <input id="pv-from" type="number" inputmode="numeric" min="1" placeholder="من">
+              <input id="pv-to" type="number" inputmode="numeric" min="1" placeholder="لـ">
+            </div>
+            <div class="hint" style="margin-top:6px" id="pv-range-hint"></div>
+          </div>
+          <div class="trio trio3" style="margin:0">
+            <button type="button" class="btn primary" id="pv-print-all">طباعة الملف كامل</button>
+            <button type="button" class="btn" id="pv-xlsx-all">إكسل الملف كامل</button>
+            <button type="button" class="btn" id="pv-pdf-all">PDF الملف كامل</button>
+          </div>
+        </div>
         <div id="print-body"></div>
       </div>
 
@@ -1101,7 +1127,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="dsub" id="ct-list" hidden>
       <div class="card">
         <div class="card-head"><h2>بيانات العملاء</h2><span class="hint" id="cust-count"></span></div>
-        <div class="searchbar">
+        <div class="searchbar sticksearch">
           <input id="cust-search" placeholder="ابحث بالاسم أو رقم الأداء">
           <span class="ic">⌕</span>
         </div>
@@ -1435,7 +1461,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59z7 — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59z8 — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1881,6 +1907,14 @@ function setIoTab(name, keepScroll){
   if(name === 'out' && typeof refreshBundleFname === 'function') refreshBundleFname();
   if(!keepScroll) window.scrollTo(0, 0);
 }
+function syncStickTop(){
+  const tb = document.querySelector('.topbar');
+  const h = tb ? tb.getBoundingClientRect().height : 0;
+  document.documentElement.style.setProperty('--stick-top', Math.round(h) + 'px');
+}
+window.addEventListener('resize', syncStickTop);
+window.addEventListener('orientationchange', syncStickTop);
+
 function go(tab, opts){
   ui.tab = tab;
   if(opts && opts.share) ui.share = opts.share;
@@ -1892,6 +1926,7 @@ function go(tab, opts){
   if(location.hash !== hash) history.replaceState(null, '', hash);
   window.scrollTo(0, 0);
   render();
+  syncStickTop();
 }
 function routeFromHash(){
   const h = (location.hash || '').replace(/^#\/?/, '');
@@ -3563,6 +3598,7 @@ function printKeyOf(kind, share, idx){ return kind + '|' + (share == null ? '' :
 
 function printCanvases(kind, share, idx){
   if(kind === 'tafqit') return [{ cv: renderTafqitCanvas(), wMm: 210, hMm: 297 }];
+  if(kind === 'range') return canvasesForPages(PV_RANGE_PAGES || []);
   if(kind === 'page'){
     const ps = pagesOfShare(share);
     const p = ps[idx];
@@ -3615,6 +3651,7 @@ function schedulePrepare(kind, share, idx){
    فبنطلع نفس ملف الـPDF الصح ونسلّمه من ورقة المشاركة بدل الطباعة من المتصفح. */
 function printPdfName(kind, share, idx){
   if(kind === 'tafqit') return 'ورقة-التفقيط.pdf';
+  if(kind === 'range') return 'كشوفات-صيانكو-' + (PV_RANGE_TAG || 'كل') + '.pdf';
   if(kind === 'all') return 'كشوفات-صيانكو-كل.pdf';
   if(kind === 'page'){
     const ps = pagesOfShare(share), p = ps[idx];
@@ -3673,44 +3710,12 @@ function printTafqit(){
 /* ===== تاب الطباعة ===== */
 function renderPrint(){
   const all = filePages();
-  let html = '';
-  SHARES.forEach(sh => {
-    const ps = all.filter(p => sameShare(p.share, sh));
-    const st = statement(sh);
-    if(!ps.length) return;
-    const shv = sh;
-    html += '<div class="card">' +
-      '<div class="card-head"><h2>كشف ' + pct(sh) + '</h2>' +
-        '<span class="hint">' + st.rows.length + ' فاتورة · ' + ps.length + ' صفحة</span></div>' +
-      '<div class="trio" style="margin:0 0 10px">' +
-        '<button class="btn primary" data-p="print" data-share="' + shv + '">طباعة الكشف</button>' +
-        '<button class="btn" data-p="pdf" data-share="' + shv + '">PDF للكشف</button>' +
-        '<button class="btn" data-p="xlsx" data-share="' + shv + '">إكسل للكشف</button>' +
-      '</div>' +
-      '<div class="plist">' + ps.map((p, i) =>
-        '<div class="prow">' +
-          '<div class="pt"><b>صفحة ' + p.pageNo + ' (' + rngLbl(p.from, p.to) + ')</b>' +
-            '<small>صافي الصفحة ' + fmt(p.pageSums.net) + '</small></div>' +
-          '<div class="pb">' +
-            '<button class="btn sm" data-p="print" data-share="' + shv + '" data-page="' + i + '">طباعة</button>' +
-            '<button class="btn sm" data-p="pdf" data-share="' + shv + '" data-page="' + i + '">PDF</button>' +
-            '<button class="btn sm" data-p="xlsx" data-share="' + shv + '" data-page="' + i + '">إكسل</button>' +
-          '</div>' +
-        '</div>').join('') + '</div>' +
-      '</div>';
-  });
-  if(all.length){
-    html += '<div class="card">' +
-      '<div class="card-head"><h2>كل الكشوفات</h2><span class="hint">' + all.length + ' صفحة</span></div>' +
-      '<div class="trio" style="margin:0">' +
-        '<button class="btn primary" data-p="print-all">طباعة الكل</button>' +
-        '<button class="btn" data-p="pdf-all">PDF الكل</button>' +
-        '<button class="btn" data-p="xlsx-all">إكسل الكل</button>' +
-      '</div></div>';
-  } else {
-    html += '<div class="card"><div class="empty"><b>مفيش فواتير</b>ضيف فاتورة من تاب «فاتورة» وهتلاقي الكشوفات هنا.</div></div>';
-  }
-  html += '<div class="card">' +
+  const cnt = $('#pv-all-hint');
+  if(cnt) cnt.textContent = all.length ? (all.length + ' صفحة') : '';
+  const pr = $('#pv-print-all'), xr = $('#pv-xlsx-all'), dr = $('#pv-pdf-all');
+  [pr, xr, dr].forEach(b => { if(b) b.disabled = !all.length; });
+  pvUpdateRangeHint();
+  const html = '<div class="card">' +
     '<div class="card-head"><h2>ورقة التفقيط</h2><span class="hint">صفحة واحدة</span></div>' +
     '<div class="stmt-tools" style="margin:0">' +
       '<button class="btn primary sm" data-p="print-tafqit">طباعة ورقة التفقيط</button>' +
@@ -3725,39 +3730,135 @@ function renderPrint(){
    نفس صورة الصفحة اللي بتطلع في الـPDF والطباعة، معروضة تحت التاب فوق زراير الطباعة. */
 const pvCache = {};
 function pvShares(){ return SHARES.filter(sh => statement(sh).rows.length); }
+/* صفحة واحدة من الملف كامل — الترقيم 1..N على كل الكشوفات بالترتيب اللي بيتصدّر بيه */
+function pvCurrentPage(){
+  const all = filePages();
+  return all[ui.pvPage] || null;
+}
+function pvShareIdx(p){
+  const ps = pagesOfShare(p.share);
+  return ps.findIndex(x => x.pageNo === p.pageNo);
+}
 function renderStmtPreview(){
-  const chips = $('#pv-chips'), box = $('#pv-box'), lbl = $('#pv-page-lbl'), hint = $('#pv-hint');
-  if(!chips || !box) return;
-  const list = pvShares();
-  if(!list.length){
-    chips.innerHTML = ''; box.innerHTML = '<div class="empty" style="margin:0"><b>مفيش فواتير</b>ضيف فاتورة الأول.</div>';
+  const box = $('#pv-box'), lbl = $('#pv-page-lbl'), hint = $('#pv-hint');
+  if(!box) return;
+  const all = filePages();
+  const pr = $('#pv-prev'), nx = $('#pv-next');
+  const pbtn = $('#pv-print'), dbtn = $('#pv-pdf'), xbtn = $('#pv-xlsx');
+  if(!all.length){
+    box.innerHTML = '<div class="empty" style="margin:0"><b>مفيش فواتير</b>ضيف فاتورة الأول.</div>';
     if(lbl) lbl.textContent = ''; if(hint) hint.textContent = '';
-    const pr = $('#pv-prev'), nx = $('#pv-next');
     if(pr) pr.disabled = true; if(nx) nx.disabled = true;
+    if(pbtn) pbtn.disabled = true; if(dbtn) dbtn.disabled = true; if(xbtn) xbtn.disabled = true;
     return;
   }
-  if(!list.some(sh => sameShare(sh, ui.pvShare))){ ui.pvShare = list[0]; ui.pvPage = 0; }
-  chips.innerHTML = list.map(sh => '<button type="button" class="stab' + (sameShare(sh, ui.pvShare) ? ' on' : '') +
-    '" data-pvsh="' + sh + '">' + pct(sh) + '</button>').join('');
-  $$('#pv-chips [data-pvsh]').forEach(b => b.onclick = () => { ui.pvShare = Number(b.dataset.pvsh); ui.pvPage = 0; renderStmtPreview(); });
-  const ps = pagesOfShare(ui.pvShare);
-  if(!ps.length){ box.innerHTML = '<div class="empty" style="margin:0"><b>مفيش صفحات</b></div>'; return; }
-  if(!(ui.pvPage >= 0) || ui.pvPage >= ps.length) ui.pvPage = 0;
-  const p = ps[ui.pvPage];
-  const key = 's' + ui.pvShare + '·p' + p.pageNo + '·' + p.from + '-' + p.to + '·' + Math.round(p.pageSums.net * 100);
+  if(!(ui.pvPage >= 0) || ui.pvPage >= all.length) ui.pvPage = 0;
+  const p = all[ui.pvPage];
+  const key = 's' + p.share + '·p' + p.pageNo + '·' + p.from + '-' + p.to + '·' + Math.round(p.pageSums.net * 100);
   let url = pvCache[key];
   if(url === undefined){
     try{ url = pageCanvas(p).toDataURL('image/jpeg', 0.85); }catch(e){ url = ''; }
     pvCache[key] = url;
   }
   box.innerHTML = url
-    ? '<img src="' + url + '" alt="معاينة كشف ' + pct(ui.pvShare) + ' صفحة ' + p.pageNo + '">'
+    ? '<img src="' + url + '" alt="معاينة الكشف صفحة ' + (ui.pvPage + 1) + '">'
     : '<div class="empty" style="margin:0"><b>المعاينة مش ظاهرة</b>الطباعة والـPDF شغالين عادي.</div>';
-  if(lbl) lbl.textContent = 'صفحة ' + (ui.pvPage + 1) + ' من ' + ps.length + ' · ' + rngLbl(p.from, p.to);
-  if(hint) hint.textContent = statement(ui.pvShare).rows.length + ' فاتورة · ' + pct(ui.pvShare);
-  const pr = $('#pv-prev'), nx = $('#pv-next');
+  if(lbl) lbl.textContent = 'صفحة ' + (ui.pvPage + 1) + ' من ' + all.length;
+  if(hint) hint.textContent = 'كشف ' + pct(p.share) + ' · فواتير ' + rngLbl(p.from, p.to) + ' · صافي الصفحة ' + fmt(p.pageSums.net);
   if(pr) pr.disabled = ui.pvPage === 0;
-  if(nx) nx.disabled = ui.pvPage >= ps.length - 1;
+  if(nx) nx.disabled = ui.pvPage >= all.length - 1;
+  if(pbtn) pbtn.disabled = false; if(dbtn) dbtn.disabled = false; if(xbtn) xbtn.disabled = false;
+}
+
+/* ===== الملف كامل: المدى والأزرار ===== */
+function slicePages(from, to){
+  const all = filePages();
+  const f = Math.max(1, Math.min(all.length, from || 1));
+  const t = Math.max(f, Math.min(all.length, to || all.length));
+  const sel = all.slice(f - 1, t);
+  const byShare = {};
+  sel.forEach(p => { const k = String(p.share); (byShare[k] = byShare[k] || []).push(p); });
+  const out = [];
+  let prior = [];
+  SHARES.forEach(sh => {
+    const ps = byShare[String(sh)];
+    if(!ps) return;
+    ps.forEach((p, i) => {
+      const cum = prior.concat(p.rows);
+      out.push(Object.assign({}, p, {
+        pageNo: i + 1, pageCount: ps.length,
+        pageSums: sumRows(p.rows),
+        cumSums: sumRows(cum),
+        cumLabel: 'الإجمالي التراكمي (' + rngLbl(1, prior.length + p.rows[p.rows.length - 1].no) + ')'
+      }));
+      prior = cum;
+    });
+  });
+  return out;
+}
+function pvRange(){
+  const all = filePages();
+  const fEl = $('#pv-from'), tEl = $('#pv-to');
+  let f = parseInt((fEl && fEl.value) || '', 10);
+  let t = parseInt((tEl && tEl.value) || '', 10);
+  if(!(f > 0)) f = 1;
+  if(!(t > 0)) t = all.length;
+  f = Math.max(1, Math.min(all.length, f));
+  t = Math.max(f, Math.min(all.length, t));
+  return { pages: slicePages(f, t), from: f, to: t, total: all.length };
+}
+function groupsFromPages(pages){
+  const out = [];
+  SHARES.forEach(sh => {
+    const ps = pages.filter(p => sameShare(p.share, sh));
+    if(ps.length) out.push({ name: 'كشف ' + pct(sh), meta: headerMeta(), pages: ps });
+  });
+  return out;
+}
+function pvRangeLabel(r){ return r.from === 1 && r.to === r.total ? ('كل الصفحات (' + r.total + ')') : ('صفحات ' + r.from + '–' + r.to + ' من ' + r.total); }
+function pvUpdateRangeHint(){
+  const el = $('#pv-range-hint');
+  if(!el) return;
+  const all = filePages();
+  if(!all.length){ el.textContent = ''; return; }
+  const r = pvRange();
+  el.textContent = pvRangeLabel(r) + ' · ' + r.pages.length + ' صفحة هتتطبع أو تتصدّر';
+}
+function pvPrintCurrent(){
+  const p = pvCurrentPage();
+  if(!p){ toast('مفيش صفحة', 'err'); return; }
+  printPage(p.share, pvShareIdx(p));
+}
+function pvPdfCurrent(){
+  const p = pvCurrentPage();
+  if(!p){ toast('مفيش صفحة', 'err'); return; }
+  exportPagePdf(p.share, pvShareIdx(p));
+}
+function pvXlsxCurrent(){
+  const p = pvCurrentPage();
+  if(!p){ toast('مفيش صفحة', 'err'); return; }
+  exportXlsxPage(p.share, pvShareIdx(p));
+}
+let PV_RANGE_PAGES = null, PV_RANGE_TAG = '';
+function pvPrintAll(){
+  const r = pvRange();
+  if(!r.pages.length){ toast('مفيش صفحات في المدى ده', 'err'); return; }
+  PV_RANGE_PAGES = r.pages;
+  PV_RANGE_TAG = r.from + '-' + r.to;
+  printNow('range', null, r.from + '-' + r.to);
+}
+async function pvPdfAll(){
+  const r = pvRange();
+  if(!r.pages.length){ toast('مفيش صفحات في المدى ده', 'err'); return; }
+  await exportPdfCanvases(canvasesForPages(r.pages), 'كشوفات-صيانكو-' + r.from + '-' + r.to + '.pdf', 'كشوفات صيانكو');
+}
+function pvXlsxAll(){
+  const r = pvRange();
+  if(!r.pages.length){ toast('مفيش صفحات في المدى ده', 'err'); return; }
+  const g = groupsFromPages(r.pages);
+  if(!g.length){ toast('مفيش فواتير تتصدّر', 'err'); return; }
+  download(xlsxBlob(g), 'كشوفات-صيانكو-' + r.from + '-' + r.to + '.xlsx');
+  toast('تم تصدير ملف Excel', 'ok');
 }
 
 /* ==================================================================
@@ -7651,7 +7752,14 @@ function bind(){
   /* ---------- الطباعة: كارنيهات ---------- */
   $$('#print-tabs [data-ptab]').forEach(b => b.onclick = () => setPrintTab(b.dataset.ptab));
   const pvPrev = $('#pv-prev'); if(pvPrev) pvPrev.onclick = () => { if(ui.pvPage > 0){ ui.pvPage--; renderStmtPreview(); } };
-  const pvNext = $('#pv-next'); if(pvNext) pvNext.onclick = () => { const ps = pagesOfShare(ui.pvShare); if(ui.pvPage < ps.length - 1){ ui.pvPage++; renderStmtPreview(); } };
+  const pvNext = $('#pv-next'); if(pvNext) pvNext.onclick = () => { const all = filePages(); if(ui.pvPage < all.length - 1){ ui.pvPage++; renderStmtPreview(); } };
+  const pvP = $('#pv-print'); if(pvP) pvP.onclick = pvPrintCurrent;
+  const pvD = $('#pv-pdf'); if(pvD) pvD.onclick = pvPdfCurrent;
+  const pvX = $('#pv-xlsx'); if(pvX) pvX.onclick = pvXlsxCurrent;
+  const pvPA = $('#pv-print-all'); if(pvPA) pvPA.onclick = pvPrintAll;
+  const pvDA = $('#pv-pdf-all'); if(pvDA) pvDA.onclick = pvPdfAll;
+  const pvXA = $('#pv-xlsx-all'); if(pvXA) pvXA.onclick = pvXlsxAll;
+  ['#pv-from', '#pv-to'].forEach(sel => { const el = $(sel); if(el){ el.oninput = pvUpdateRangeHint; el.onchange = pvUpdateRangeHint; } });
   const cpvPrev = $('#cpv-prev'); if(cpvPrev) cpvPrev.onclick = () => { if(ui.cpvIdx > 0){ ui.cpvIdx--; renderCardsPreview(); } };
   const cpvNext = $('#cpv-next'); if(cpvNext) cpvNext.onclick = () => { const n = cardsPages().length; if(ui.cpvIdx < n - 1){ ui.cpvIdx++; renderCardsPreview(); } };
   const cpvPrintPage = $('#cpv-print-page');
