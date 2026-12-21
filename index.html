@@ -1343,7 +1343,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59w — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59x — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>تصفير الشهر</h2><span class="hint">مسح كل الفواتير والصور</span></div>
@@ -1911,13 +1911,14 @@ function renderCalc(){
   const total = num($('#f-total').value);
   const local = num($('#f-local').value);
   const d = calc({ total, local, share });
-  const iso = inputToISO($('#f-date').value) || todayISO();
+  const dateRaw = String($('#f-date').value || '').trim();
+  const iso = inputToISO(dateRaw) || '';   /* التاريخ بيظهر في الملخص بس لما يكون مكتوب */
   const has = (total > 0 || local > 0);
   const row = (l, v, cls) => '<div class="sumrow ' + (cls || '') + '"><span>' + l + '</span><b>' + fmt(v) + '</b></div>';
   box.innerHTML =
     '<div class="sumhead">' +
       '<div class="who"><b>' + (name ? esc(name) : 'لسه مفيش اسم') + '</b>' +
-        '<span class="hint">رقم الأداء ' + (code ? esc(code) : '—') + ' · ' + dateToInput(iso) + '</span></div>' +
+        '<span class="hint">رقم الأداء ' + (code ? esc(code) : '—') + (iso ? ' · ' + dateToInput(iso) : '') + '</span></div>' +
       '<span class="chip">' + pct(share) + '</span>' +
     '</div>' +
     (has
@@ -2016,7 +2017,7 @@ function photoModeInit(){
 
 function renderEntry(){
   $$('#f-share button').forEach(b => b.classList.toggle('on', sameShare(b.dataset.share, ui.entryShare)));
-  if(!$('#f-date').value) $('#f-date').value = dateToInput(todayISO());
+  if(!$('#f-date').value && !ENTRY_NO_AUTO_DATE) $('#f-date').value = dateToInput(todayISO());
   $('#entry-title').textContent = ui.editId ? 'تعديل فاتورة' : 'إدخال فاتورة';
   $('#entry-mode').textContent = ui.editId ? 'تعديل' : 'جديدة';
   $('#btn-save').textContent = ui.editId ? 'حفظ التعديل' : 'حفظ الفاتورة';
@@ -2115,6 +2116,7 @@ function openCodePicker(mode){
 }
 
 function startEdit(id){
+  ENTRY_NO_AUTO_DATE = false;
   ui.notesInv = id;
   const inv = state.invoices.find(i => i.id === id);
   if(!inv) return;
@@ -2133,14 +2135,22 @@ function startEdit(id){
   setTimeout(() => { try{ $('#f-total').focus(); $('#f-total').select(); }catch(e){} }, 60);
 }
 
-function resetEntryForm(){
+let ENTRY_NO_AUTO_DATE = false;
+function resetEntryForm(blankDate){
+  /* تفريغ = كل حاجة المستخدم كتبها بتتشال: الاسم والرقم، التاريخ، الإجمالي، المحلي، والصور.
+     نسبة التحمل بتفضل زي ما هي. */
+  ENTRY_NO_AUTO_DATE = !!blankDate;
   ui.editId = null;
   ui.nameSelId = null;
-  $('#f-date').value = dateToInput(todayISO());
-  $('#f-code').value = '';
+  const sel = $('#f-name'); if(sel) sel.value = '';
+  const addBox = $('#name-add'); if(addBox){ addBox.hidden = true; addBox.innerHTML = ''; }
+  const dateEl = $('#f-date');
+  if(dateEl) dateEl.value = blankDate ? '' : dateToInput(todayISO());
+  const codeEl = $('#f-code'); if(codeEl) codeEl.value = '';
   const fcReset = $('#f-combined'); if(fcReset) fcReset.value = '';
-  $('#f-total').value = '';
-  $('#f-local').value = '';
+  const tEl = $('#f-total'); if(tEl) tEl.value = '';
+  const lEl = $('#f-local'); if(lEl) lEl.value = '';
+  const frv = $('#f-review'); if(frv){ frv.hidden = true; frv.innerHTML = ''; }
   entryPhotosClear();
   renderEntry();
 }
@@ -6322,7 +6332,7 @@ function bind(){
   if(rfq) rfq.addEventListener('input', () => { ui.refQ = rfq.value; renderRefSheet(); });
   $$('#rf-tabs [data-rftab]').forEach(b => b.onclick = () => { ui.refTab = b.dataset.rftab; renderRefSheet(); });
   $('#entry-form').addEventListener('submit', submitEntry);
-  $('#btn-reset').onclick = () => { resetEntryForm(); toast('تم تفريغ الفورم'); };
+  $('#btn-reset').onclick = () => { resetEntryForm(true); toast('تم تفريغ الفورم'); };
   $('#btn-cancel-edit').onclick = () => { const s = ui.entryShare; resetEntryForm(); go('stmt', { share:s }); };
 
   $('#cust-form').addEventListener('submit', submitCustomer);
