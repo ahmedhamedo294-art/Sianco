@@ -281,6 +281,10 @@ table.pv tr.warn td{background:#fff7e6}
 .pvchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .pvbox{background:#eef1f5;border:1px solid var(--line);border-radius:12px;padding:8px;overflow:hidden}
 .pvbox img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 2px 8px rgba(16,24,40,.12);background:#fff}
+.switchrow{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;background:#fbfcfd;cursor:pointer}
+.switchrow input{width:20px;height:20px;flex:0 0 auto;accent-color:var(--brand)}
+.switchrow span{font-size:13px;font-weight:600;color:#33415a;line-height:1.4}
+.switchrow input:checked ~ span{color:var(--brand-dark)}
 .rangebar{display:flex;gap:8px;align-items:center}
 .rangebar input{flex:1 1 0;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;background:#fff;text-align:center}
 .pvnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
@@ -715,8 +719,8 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 </style>
 <style>
 #cards-page{overflow-anchor:none}
-.cpage{display:flex;flex-direction:column;gap:6px;aspect-ratio:210/297;border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px}
-.cpage .c2row{display:flex;flex:1 1 0;min-height:0;gap:6px;margin:0;align-items:stretch}
+.cpage{display:flex;flex-direction:column;gap:4px;aspect-ratio:210/297;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px}
+.cpage .c2row{display:flex;flex:1 1 0;min-height:0;gap:4px;margin:0;align-items:stretch}
 .cslot{position:relative;flex:1 1 0;min-width:0;border:1px dashed #ccd6e0;border-radius:7px;background:#fafbfc;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
 .cslot.filled{border-style:solid;border-color:#e3e8ee;background:#fff}
 .cslot img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
@@ -1016,7 +1020,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 
       <div class="dsub" id="pt-cards" hidden>
         <div class="card">
-          <div class="card-head"><h2>طباعة الكارنيهات</h2><span class="hint" id="pc-progress"></span></div>
+          <div class="card-head"><h2>معاينة الكارنيهات</h2><span class="hint" id="pc-progress"></span></div>
           <div id="cpv-wrap" hidden>
             <div class="pvbox" id="cpv-box"></div>
             <div class="pvnav">
@@ -1025,42 +1029,40 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
               <button type="button" class="btn sm" id="cpv-next">التالي</button>
             </div>
             <div class="actions" style="margin:10px 0 0">
-              <button type="button" class="btn wide" id="cpv-print-page">اطبع الصفحة دي</button>
+              <button type="button" class="btn primary wide" id="cpv-print-page">اطبع الصفحة دي</button>
             </div>
+            <label class="switchrow" for="pc-duplex" style="margin-top:10px">
+              <input type="checkbox" id="pc-duplex">
+              <span><b>وش وضهر</b> — الصفحة تطلع ورا التانية على الوشين</span>
+            </label>
+            <p class="hint" id="pc-duplex-hint" style="margin:6px 0 0"></p>
             <p class="hint" id="cpv-hint" style="margin:8px 0 0"></p>
+          </div>
+          <div class="empty" id="pc-empty" hidden style="margin:6px 0 0">
+            <b>مفيش كارنيهات متصوّرة لسه</b>
+            الكارنيهات صور بتصوّرها إنت. من تاب <b>العملاء</b> ← «صورة الكارنيه»: اختار العميل، وبعدين «من المعرض» — أو استوردهم مرة واحدة من تاب <b>البيانات</b> ← «استيراد كارنيهات». أول ما تضيف صورة، المعاينة والأزرار تظهر هنا.
+            <div style="margin-top:10px"><button type="button" class="btn sm primary" id="pc-go-cards">روح للكارنيهات</button></div>
           </div>
           <div class="pbar" id="pc-barwrap"><i id="pc-bar" style="width:0"></i></div>
           <div class="field" style="margin:10px 0 0">
             <span>عدد الكارنيهات في الصفحة</span>
             <div class="numchips" id="pc-chips"></div>
-            <div class="hint" style="margin-top:7px">نفس الإعداد اللي في البيانات ← الكارنيهات والبطايق — بيتغيّر من هنا أو من هناك.</div>
-          </div>
-          <div class="empty" id="pc-empty" hidden style="margin:6px 0 0">
-            <b>مفيش كارنيهات متصوّرة لسه</b>
-            الكارنيهات صور بتصوّرها إنت. من تاب <b>العملاء</b> ← «صورة الكارنيه»: اختار العميل، وبعدين «صوّر الكارنيه» أو «من الصور» أو «من الملفات» — أو استوردهم مرة واحدة من تاب <b>البيانات</b> ← «استيراد كارنيهات». أول ما تضيف صورة، زراير الطباعة تظهر هنا.
-            <div style="margin-top:10px"><button type="button" class="btn sm primary" id="pc-go-cards">روح للكارنيهات</button></div>
-          </div>
-          <div class="actions" id="pc-actions" style="margin-top:12px" hidden>
-            <button type="button" class="btn primary wide" id="pc-print-missing">اطبع اللي ما اتطبعش</button>
-            <button type="button" class="btn wide" id="pc-print-all">اطبع الكل</button>
+            <div class="hint" style="margin-top:7px">نفس الإعداد اللي في البيانات ← بطايق — بيتغيّر من هنا أو من هناك.</div>
           </div>
           <div class="legend" id="pc-legend">
             <span><em class="dn">✓</em>اتطبع</span>
-            <span><em class="nd"></em>ما اتطبعش</span>
+            <span><em class="nd">•</em>ما اتطبعش</span>
           </div>
-          
-          <div class="actions" id="pc-pdfrow" style="margin-top:10px" hidden>
-            <button type="button" class="btn sm" id="pc-pdf-all">PDF للكل</button>
-            <button type="button" class="btn sm" id="pc-pdf-missing">PDF للي ما اتطبعش</button>
-          </div>
+          <p class="hint" style="margin-top:6px">ترتيب الكارنيهات زي الكشف بالظبط (10% ثم 20% ثم 30%، وكل صف فاتورة). العلامات دي في المعاينة بس — الورقة المطبوعة بتطلع فاضية.</p>
         </div>
         <div class="card">
-          <div class="card-head"><h2>الصفحات والتقسيم</h2><span class="hint" id="pc-pages-hint"></span></div>
-          <div class="pvchips" id="pc-view">
-            <button type="button" class="on" data-pcv="list">قائمة واحدة</button>
-            <button type="button" data-pcv="pages">مقسمة بصفحات</button>
+          <div class="card-head"><h2>الملف كامل</h2><span class="hint" id="pc-pages-hint"></span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0">
+            <button type="button" class="btn primary" id="pc-print-all">اطبع الكل</button>
+            <button type="button" class="btn" id="pc-pdf-all">PDF للكل</button>
+            <button type="button" class="btn" id="pc-print-missing">اطبع اللي ما اتطبعش</button>
+            <button type="button" class="btn" id="pc-pdf-missing">PDF للي ما اتطبعش</button>
           </div>
-          <div id="print-cards-body"></div>
         </div>
       </div>
       <div class="dsub" id="pt-queue" hidden>
@@ -1165,7 +1167,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
         <div class="dlabel">المحتوى والقوايم</div>
         <div class="dtrow">
           <button class="stab" type="button" data-dtab="ref">القائمة المرجعية</button>
-          <button class="stab" type="button" data-dtab="cards">الكارنيهات والبطايق</button>
+          <button class="stab" type="button" data-dtab="cards">بطايق</button>
           <button class="stab" type="button" data-dtab="photos">الصور <span class="n" id="dtab-photos-n">0</span></button>
         </div>
         <div class="dlabel">النسخ والنقل</div>
@@ -1242,7 +1244,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 
       <div class="dsub" id="dsub-cards" hidden>
       <div class="card">
-        <div class="card-head"><h2>الكارنيهات والبطايق</h2><span class="hint" id="cards-count"></span></div>
+        <div class="card-head"><h2>بطايق</h2><span class="hint" id="cards-count"></span></div>
         <div class="actions">
           <button type="button" class="btn primary wide" id="card-lib">من المعرض</button>
         </div>
@@ -1461,7 +1463,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59z8 — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59zc — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1682,7 +1684,7 @@ const META_DEFAULT = {
 let state = null;
 const ui = { tab:'entry', share:0.1, entryShare:0.1, dtab:'io', iotab:'in', editId:null, custEditId:null, custQuery:'',
   photoInvoiceId:null, sheetPhotos:{}, photoCounts:{}, sheetUrls:[],
-  entryPhotos:[], sheetDocs:[], nameSelId:null, refTab:'local', refQ:'', cardPage:10, custTab:'data', codePickMode:'entry', pvShare:0, pvPage:0, cpvIdx:0, pasteOpen:false, cardCopies:1 };
+  entryPhotos:[], sheetDocs:[], nameSelId:null, refTab:'local', refQ:'', cardPage:10, custTab:'data', codePickMode:'entry', pvShare:0, pvPage:0, cpvIdx:0, pasteOpen:false, cardCopies:1, cardDuplex:false };
 
 /* ---------------- helpers ---------------- */
 const $  = (s, r) => (r||document).querySelector(s);
@@ -6060,6 +6062,7 @@ const TRAY_ID = '__tray__';
 function trayCards(){
   return CARDS.filter(c => c.custId === TRAY_ID).sort((a, b) => (a.ts || 0) - (b.ts || 0));
 }
+let TRAY_SEQ = 0;
 async function traySaveFiles(files){
   const arr = Array.from(files || []).filter(Boolean);
   if(!arr.length) return 0;
@@ -6067,7 +6070,7 @@ async function traySaveFiles(files){
   for(const f of arr){
     try{
       const sh = await shrinkImage(f);
-      const slot = 't' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      const slot = 't' + Date.now() + '_' + Math.floor(Math.random() * 1e6) + '_' + (++TRAY_SEQ);
       await photoPut({ key: 'card::' + TRAY_ID + '::' + slot, invoiceId: 'card', kind: CARD_KIND, custId: TRAY_ID,
         slot: slot, src: 'tray', w: sh.cw, h: sh.ch, ts: Date.now(), bytes: sh.blob.size, blob: sh.blob });
       n++;
@@ -6084,8 +6087,16 @@ function trayLayout(){
   const rows = (Array.isArray(state.cardLayout) ? state.cardLayout : [])
     .map(r => (Array.isArray(r) ? [r[0] || null, r[1] || null] : [null, null]));
   const used = {};
+  /* صورة واحدة = مكان واحد: لو نفس المفتاح اتكرر في أكتر من مكان، المكان الأول بس بيفضل
+     (كده حذف صورة مستحيل يمسح أكتر من مكان مع بعض) */
   rows.forEach(r => { for(let i = 0; i < 2; i++){ if(r[i] && !byKey[r[i]]) r[i] = null; } });
-  rows.forEach(r => { for(let i = 0; i < 2; i++){ if(r[i]) used[r[i]] = 1; } });
+  rows.forEach(r => {
+    for(let i = 0; i < 2; i++){
+      const k = r[i];
+      if(!k) continue;
+      if(used[k]) r[i] = null; else used[k] = 1;
+    }
+  });
   cards.forEach(c => {
     if(used[c.key]) return;
     let done = false;
@@ -6129,8 +6140,9 @@ function trayRows(){
   return rows;
 }
 
+const TRAY_ROWS = 5;
 function trayPagesRows(){
-  const ROWS_PER_PAGE = 5;
+  const ROWS_PER_PAGE = TRAY_ROWS;
   const rows = trayRows();
   const pages = [];
   for(let i = 0; i < rows.length; i += ROWS_PER_PAGE) pages.push(rows.slice(i, i + ROWS_PER_PAGE));
@@ -6153,10 +6165,10 @@ function trayGridHtml(pages){
   const totalRows = pages.reduce((a, p) => a + p.rows.length, 0);
   const filled = pages.reduce((a, p) => a + p.rows.reduce((b, r) => b + (r.card.right ? 1 : 0) + (r.card.left ? 1 : 0), 0), 0);
   let html = '<div class="pggrp"><span class="pgt">' + filled + ' صورة في ' + totalRows + ' صف</span>' +
-    '<span class="pgs">' + list.length + ' صفحة · 5 صفوف × مكانين · ' + (ui.cardCopies || 1) + ' نسخة</span></div>';
+    '<span class="pgs">' + list.length + ' صفحة · ' + TRAY_ROWS + ' صفوف × مكانين · ' + (ui.cardCopies || 1) + ' نسخة</span></div>';
   list.forEach(p => {
-    const rows = p.rows.slice(0, 5);
-    while(rows.length < 5) rows.push({ card: { right: null, left: null } });
+    const rows = p.rows.slice(0, TRAY_ROWS);
+    while(rows.length < TRAY_ROWS) rows.push({ card: { right: null, left: null } });
     html += '<div class="pgblk"><div class="pgh"><b>صفحة ' + p.pageNo + ' من ' + list.length + '</b>' +
       '<span class="pc' + (p.rows.length ? '' : ' no') + '">' + (p.rows.length ? p.rows.length + ' صف' : 'فاضية') + '</span></div>' +
       '<div class="cpage">' + rows.map((r, i) => trayRowHtml(r, i)).join('') + '</div></div>';
@@ -6176,7 +6188,7 @@ async function cardRowsCanvas(page){
   const pad = px(8);
   const gap = Math.round(3 * MM2PX);
   /* الصفحة دايمًا 5 صفوف — الصفوف الفاضية بتفضل مكانها فاضي، فالكارنيه بيطلع في نفس مكانه في المعاينة */
-  const ROWS_PER_PAGE = 5;
+  const ROWS_PER_PAGE = (typeof TRAY_ROWS === 'number' ? TRAY_ROWS : 10);
   const rowH = (H - pad * 2 - gap * (ROWS_PER_PAGE - 1)) / ROWS_PER_PAGE;
   const RATIO = 85.6 / 54;
   page.rows.forEach((r, i) => {
@@ -6349,7 +6361,7 @@ function renderCardsTab(){
   const mode = 'tray';
   const pages = trayPagesRows();
   const ph = $('#cards-page-hint');
-  if(ph) ph.textContent = pages.length ? (pages.length + ' صفحة · 5 صفوف في الصفحة') : '';
+  if(ph) ph.textContent = pages.length ? (pages.length + ' صفحة · ' + TRAY_ROWS + ' صفوف في الصفحة') : '';
   const box = $('#cards-page');
   if(box){ box.innerHTML = trayGridHtml(pages); bindTrayDrag(); }
 }
@@ -6766,7 +6778,8 @@ function loadCardImg(url){
     im.src = url;
   });
 }
-async function cardCanvas(page){
+async function cardCanvas(page, opts){
+  opts = opts || {};
   const W = Math.round(210 * MM2PX), H = Math.round(297 * MM2PX);
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
@@ -6801,6 +6814,23 @@ async function cardCanvas(page){
       const sc = Math.min(cw / img.naturalWidth, chh / img.naturalHeight);
       const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
       ctx.drawImage(img, x + (cw - dw) / 2, y + (chh - dh) / 2, dw, dh);
+    }
+    /* علامة الاتطبع — في المعاينة بس، الورقة المطبوعة بتفضل فاضية */
+    if(opts.marks && cell.img){
+      const done = printedOf(cell.key);
+      const r = Math.max(10, Math.round(Math.min(cw, chh) * 0.11));
+      const cx = x + r + 6, cy = y + r + 6;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = done ? '#0f6b5f' : '#f0a020';
+      ctx.fill();
+      ctx.lineWidth = Math.max(2, r * 0.18);
+      ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold ' + Math.round(r * 1.25) + 'px Arial';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(done ? '✓' : '•', cx, cy + 1);
+      ctx.restore();
     }
     ctx.restore();
   });
@@ -6841,13 +6871,38 @@ function cardsWarn(proceed){
   if(ok) ok.onclick = () => { close(); CM_BYPASS = true; try{ proceed(); } finally { CM_BYPASS = false; } };
 }
 
-function cardPagesToPrint(onlyMissing){
-  const pages = cardsPages();
-  if(!onlyMissing) return pages;
-  const kept = pages.map(p => ({ share: '', pageNo: p.pageNo, pageCount: p.pageCount, per: p.per,
-    cells: p.cells.filter(c => c.img && !printedOf(c.key)) })).filter(p => p.cells.length);
-  return kept.map((p, i) => ({ share: '', pageNo: i + 1, pageCount: kept.length, per: p.per, cells: p.cells }));
+/* وش وضهر (طباعة على الوشين): كل صف بيطلع صفحتين —
+   صفحة الوش فيها أول صورة في الصف، والصفحة اللي بعدها فيها الصورة التانية
+   في نفس المكان بالظبط (نفس الخانة)، والطابعة هي اللي بتقلب الورقة وتظبط الوشين. */
+function cardsDuplexPages(pages){
+  const out = [];
+  pages.forEach(p => {
+    const fronts = p.cells.map(c => Object.assign({}, c, { img: null }));
+    const backs  = p.cells.map(c => Object.assign({}, c, { img: null }));
+    for(let r = 0; r * 2 + 1 < p.cells.length; r++){
+      const R = p.cells[r * 2], L = p.cells[r * 2 + 1];
+      const first = (R && R.img) ? R : ((L && L.img) ? L : null);
+      const second = (R && R.img && L && L.img) ? L : null;
+      /* نفس الخانة في الصفحتين: الصورة التانية بتترسم مكان الأولى بالظبط */
+      if(first) fronts[r * 2] = Object.assign({}, first);
+      if(second) backs[r * 2] = Object.assign({}, second);
+    }
+    out.push(Object.assign({}, p, { cells: fronts, duplex: 'front' }));
+    out.push(Object.assign({}, p, { cells: backs, duplex: 'back' }));
+  });
+  return out.map((p, i) => Object.assign({}, p, { pageNo: i + 1, pageCount: out.length }));
 }
+function cardsPagesForPrint(onlyMissing){
+  let pages = cardsPages();
+  if(onlyMissing){
+    const kept = pages.map(p => ({ share: '', pageNo: p.pageNo, pageCount: p.pageCount, per: p.per,
+      cells: p.cells.filter(c => c.img && !printedOf(c.key)) })).filter(p => p.cells.length);
+    pages = kept.map((p, i) => ({ share: '', pageNo: i + 1, pageCount: kept.length, per: p.per, cells: p.cells }));
+  }
+  if(ui.cardDuplex) pages = cardsDuplexPages(pages);
+  return pages;
+}
+function cardPagesToPrint(onlyMissing){ return cardsPagesForPrint(onlyMissing); }
 
 async function cardPrintPdf(pages, name){
   const canvases = [];
@@ -6994,7 +7049,7 @@ function renderCardQueue(){
   const list = $('#cq-list');
   if(!list) return;
   if(!all.length){
-    list.innerHTML = '<div class="empty"><b>مفيش كارنيهات لسه</b>ضيف صور الكارنيهات من العملاء ← «صورة الكارنيه» أو من البيانات ← «الكارنيهات والبطايق» أو «استيراد كارنيهات».</div>';
+    list.innerHTML = '<div class="empty"><b>مفيش كارنيهات لسه</b>ضيف صور الكارنيهات من العملاء ← «صورة الكارنيه» أو من البيانات ← «بطايق» أو «استيراد كارنيهات».</div>';
     return;
   }
   const rowHtml = c => {
@@ -7029,15 +7084,15 @@ function renderCardQueue(){
 }
 
 function renderPrintCards(){
-  const pages = cardsPages();
+  const pages = cardsPagesForPrint(false);
   const seq = cardsSeq();
   const total = seq.filter(x => x.img).length;
   const blanks = seq.length - total;
   const printed = seq.filter(x => x.img && printedOf(x.key)).length;
+  const miss = total - printed;
   const pctv = total ? Math.round(printed / total * 100) : 0;
   const pr = $('#pc-progress');
-  if(pr) pr.textContent = total ? ('هيتطبع ' + total + ' كارنيه على ' + pages.length + ' صفحة · اتطبع قبل كده ' + printed) : '';
-  const miss = total - printed;
+  if(pr) pr.textContent = total ? ('هيتطبع ' + total + ' كارنيه على ' + pages.length + ' صفحة · اتطبع قبل كده ' + printed + ' · فاضل ' + miss) : '';
   const bm = $('#pc-print-missing');
   if(bm){ bm.textContent = 'اطبع اللي ما اتطبعش' + (miss ? ' (' + miss + ')' : ''); bm.disabled = !miss; }
   const ba = $('#pc-print-all');
@@ -7058,7 +7113,17 @@ function renderPrintCards(){
   const n = $('#print-cards-n');
   if(n) n.textContent = String(total);
   const hint = $('#pc-pages-hint');
-  if(hint) hint.textContent = total ? (total + ' كارنيه · ' + pages.length + ' صفحة · ' + (pages[0].per || ui.cardPage || 10) + ' في الصفحة' + (blanks ? ' · ' + blanks + ' عميل من غير صورة' : '')) : '';
+  const pp = cardsPagesForPrint(false);
+  if(hint) hint.textContent = total ? (total + ' كارنيه · ' + pp.length + ' صفحة · ' + (pages[0].per || ui.cardPage || 10) + ' في الصفحة' + (ui.cardDuplex ? ' (وش وضهر)' : '') + (blanks ? ' · ' + blanks + ' عميل من غير صورة' : '')) : '';
+  const dupEl = $('#pc-duplex');
+  if(dupEl){
+    dupEl.checked = !!ui.cardDuplex;
+    dupEl.onchange = () => { ui.cardDuplex = !!dupEl.checked; ui.cpvIdx = 0; renderPrintCards(); };
+    const dh = $('#pc-duplex-hint');
+    if(dh) dh.textContent = ui.cardDuplex
+      ? 'كل صف بيطلع صفحتين: الوش في صفحة، والضهر في اللي بعدها في نفس المكان بالظبط. اطبع الملف على الوشين من الطابعة وهي بتقلب الورقة لوحدها وتظبط الاتنين.'
+      : 'مقفول: كل الكارنيهات بتطلع على صفحة واحدة ورا بعضها زي ما هي.';
+  }
   const pcChips = $('#pc-chips');
   if(pcChips){
     if(!pcChips.children.length){
@@ -7069,13 +7134,6 @@ function renderPrintCards(){
       b.onclick = () => { ui.cardPage = Number(b.dataset.pcn); renderPrintCards(); renderCardsTab(); };
     });
   }
-  const body = $('#print-cards-body');
-  const mode = ui.pcView === 'pages' ? 'pages' : 'list';
-  if(body) body.innerHTML = cardsGridHtml(pages, { mode: mode });
-  $$('#pc-view [data-pcv]').forEach(b => {
-    b.classList.toggle('on', b.dataset.pcv === mode);
-    b.onclick = () => { ui.pcView = b.dataset.pcv; renderPrintCards(); };
-  });
   renderCardsPreview();
 }
 
@@ -7084,15 +7142,16 @@ const cpvCache = {};
 async function renderCardsPreview(){
   const wrap = $('#cpv-wrap'), box = $('#cpv-box'), lbl = $('#cpv-page'), hint = $('#cpv-hint');
   if(!wrap || !box) return;
-  const pages = cardsPages();
+  const pages = cardsPagesForPrint(false);
   if(!pages.length){ wrap.hidden = true; return; }
   wrap.hidden = false;
   if(!(ui.cpvIdx >= 0) || ui.cpvIdx >= pages.length) ui.cpvIdx = 0;
   const p = pages[ui.cpvIdx];
-  const key = 'p' + ui.cpvIdx + '·' + p.share + '·' + p.pageNo + '·' + p.cells.map(c => c.img.key).join(',');
+  const printedN = p.cells.filter(c => c.img && printedOf(c.key)).length;
+  const key = 'p' + ui.cpvIdx + '·' + p.share + '·' + p.pageNo + '·' + printedN + '·' + p.cells.map(c => (c.img ? c.img.key : '-')).join(',') + (ui.cardDuplex ? '·d' + (p.duplex || '') : '');
   let url = cpvCache[key];
   if(url === undefined){
-    try{ const cv = await cardCanvas(p); url = cv.toDataURL('image/jpeg', 0.85); }catch(e){ url = ''; }
+    try{ const cv = await cardCanvas(p, { marks: true }); url = cv.toDataURL('image/jpeg', 0.85); }catch(e){ url = ''; }
     cpvCache[key] = url;
   }
   if(box.innerHTML.indexOf('data:image') < 0 || !box.querySelector('img[src="' + url + '"]')){
@@ -7104,7 +7163,8 @@ async function renderCardsPreview(){
     const ords = p.cells.map(c => c.ord).filter(Boolean);
     const filled = p.cells.filter(c => c.img).length;
     hint.textContent = filled + ' كارنيه في الصفحة · صف صف بترتيب الكشوفات (10% ثم 20% ثم 30%)' +
-      (ords.length ? ' · من ' + ords[0] + ' لـ ' + ords[ords.length - 1] : '');
+      (ords.length ? ' · من ' + ords[0] + ' لـ ' + ords[ords.length - 1] : '') +
+      (ui.cardDuplex ? ' · ' + (p.duplex === 'back' ? 'الصفحة دي ضهر' : 'الصفحة دي وش') : '');
   }
   const pr = $('#cpv-prev'), nx = $('#cpv-next');
   if(pr) pr.disabled = ui.cpvIdx === 0;
@@ -7761,10 +7821,10 @@ function bind(){
   const pvXA = $('#pv-xlsx-all'); if(pvXA) pvXA.onclick = pvXlsxAll;
   ['#pv-from', '#pv-to'].forEach(sel => { const el = $(sel); if(el){ el.oninput = pvUpdateRangeHint; el.onchange = pvUpdateRangeHint; } });
   const cpvPrev = $('#cpv-prev'); if(cpvPrev) cpvPrev.onclick = () => { if(ui.cpvIdx > 0){ ui.cpvIdx--; renderCardsPreview(); } };
-  const cpvNext = $('#cpv-next'); if(cpvNext) cpvNext.onclick = () => { const n = cardsPages().length; if(ui.cpvIdx < n - 1){ ui.cpvIdx++; renderCardsPreview(); } };
+  const cpvNext = $('#cpv-next'); if(cpvNext) cpvNext.onclick = () => { const n = cardsPagesForPrint(false).length; if(ui.cpvIdx < n - 1){ ui.cpvIdx++; renderCardsPreview(); } };
   const cpvPrintPage = $('#cpv-print-page');
   if(cpvPrintPage) cpvPrintPage.onclick = async () => {
-    const pages = cardsPages();
+    const pages = cardsPagesForPrint(false);
     const p = pages[ui.cpvIdx];
     if(!p || !p.cells.length){ toast('الصفحة دي مفيهاش كارنيهات', 'err'); return; }
     await cardsPrintNow(false, [p]);
