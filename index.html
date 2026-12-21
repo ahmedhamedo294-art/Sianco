@@ -1027,11 +1027,6 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
             <div class="actions" style="margin:10px 0 0">
               <button type="button" class="btn primary wide" id="cpv-print-page">اطبع الصفحة دي</button>
             </div>
-            <label class="switchrow" for="pc-duplex" style="margin-top:10px">
-              <input type="checkbox" id="pc-duplex">
-              <span><b>وش وضهر</b> — الصفحة تطلع ورا التانية على الوشين</span>
-            </label>
-            <p class="hint" id="pc-duplex-hint" style="margin:6px 0 0"></p>
             <p class="hint" id="cpv-hint" style="margin:8px 0 0"></p>
           </div>
           <div class="empty" id="pc-empty" hidden style="margin:6px 0 0">
@@ -1236,6 +1231,11 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>معاينة الصفحة</h2><span class="hint" id="cards-page-hint"></span></div>
         <div id="cards-page"></div>
+        <label class="switchrow" for="tray-duplex" style="margin:14px 0 0">
+          <input type="checkbox" id="tray-duplex">
+          <span><b>وش وضهر</b> — الوش في اليمين والضهر في الشمال في نفس الصف، والطباعة تطلع صفحتين ورا بعض</span>
+        </label>
+        <p class="hint" id="tray-duplex-hint" style="margin:6px 0 0"></p>
         <div class="actions" style="margin:14px 0 0">
           <button type="button" class="btn primary wide" id="cards-print-btn">اطبع الكارنيهات</button>
         </div>
@@ -1435,7 +1435,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59zd — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59ze — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1656,7 +1656,7 @@ const META_DEFAULT = {
 let state = null;
 const ui = { tab:'entry', share:0.1, entryShare:0.1, dtab:'io', iotab:'in', editId:null, custEditId:null, custQuery:'',
   photoInvoiceId:null, sheetPhotos:{}, photoCounts:{}, sheetUrls:[],
-  entryPhotos:[], sheetDocs:[], nameSelId:null, refTab:'local', refQ:'', cardPage:10, custTab:'data', codePickMode:'entry', pvShare:0, pvPage:0, cpvIdx:0, pasteOpen:false, cardCopies:1, cardDuplex:false };
+  entryPhotos:[], sheetDocs:[], nameSelId:null, refTab:'local', refQ:'', cardPage:10, custTab:'data', codePickMode:'entry', pvShare:0, pvPage:0, cpvIdx:0, pasteOpen:false, cardCopies:1, trayDuplex:false };
 
 /* ---------------- helpers ---------------- */
 const $  = (s, r) => (r||document).querySelector(s);
@@ -6181,9 +6181,24 @@ async function cardRowsCanvas(page){
   return cv;
 }
 
+/* وش وضهر في «بطايق»: الوش في مكان اليمين والضهر في مكان الشمال في نفس الصف.
+   مع الخيار ده كل صفحة بتطلع صفحتين ورا بعض: صفحة الوشين، وبعدها صفحة الضهور
+   في نفس المكان بالظبط (من غير قلب — الطابعة هي اللي بتقلب الورقة). */
+function trayDuplexPages(pages){
+  const out = [];
+  pages.forEach(p => {
+    const front = p.rows.map(r => ({ card: { right: (r.card && r.card.right) || null, left: null }, copy: r.copy }));
+    const back  = p.rows.map(r => ({ card: { right: (r.card && r.card.left) || null, left: null }, copy: r.copy }));
+    out.push({ pageNo: 0, pageCount: 0, rows: front, side: 'front' });
+    out.push({ pageNo: 0, pageCount: 0, rows: back, side: 'back' });
+  });
+  return out.map((p, i) => Object.assign({}, p, { pageNo: i + 1, pageCount: out.length }));
+}
+
 async function trayPrintNow(forcePdf){
-  const pages = trayPagesRows();
-  if(!pages.length){ toast('مفيش كارنيهات هنا تتطبع', 'err'); return; }
+  const base = trayPagesRows();
+  const pages = ui.trayDuplex ? trayDuplexPages(base) : base;
+  if(!base.length){ toast('مفيش كارنيهات هنا تتطبع', 'err'); return; }
   const name = 'كارنيهات-' + todayISO() + '.pdf';
   if(forcePdf || isIOS()){
     const cvs = [];
@@ -6225,7 +6240,7 @@ function cardsSeqRaw(mode){
       const c = custOfInv(r.inv);
       if(!c) return;
       const img = cardsOf(c.id)[0] || null;
-      if(!img) return;
+      /* كل صف في الكشف ليه خانة كارنيه — لو مفيش صورة لسه، الخانة بتفضل فاضية */
       seq.push({ cust: c, img: img, share: p.share, inv: r.inv, rowNo: r.no,
         ord: seq.length + 1, key: cardsRowKey(r) });
     });
@@ -6237,11 +6252,23 @@ function cardsSeqRaw(mode){
 function applyCardOrder(seq){
   const ord = Array.isArray(state.cardOrder) ? state.cardOrder : [];
   if(!ord.length || seq.length < 2) return seq;
-  const pos = {};
-  ord.forEach((k, i) => { if(!(k in pos)) pos[k] = i; });
-  return seq.map((c, i) => ({ c: c, i: i, p: (c.key in pos) ? pos[c.key] : 1e9 }))
-    .sort((a, b) => (a.p - b.p) || (a.i - b.i))
-    .map(x => x.c);
+  const rank = {};
+  ord.forEach((k, i) => { if(!(k in rank)) rank[k] = i; });
+  /* الكروت اللي اتظبطت يدوي بترتيبها، وأي كارنيه جديد (صف جديد) بيتحط
+     في نفس مكانه بين جيرانه في الكشف — مش في آخر الطابور */
+  const manual = seq.filter(c => c.key in rank).sort((a, b) => rank[a.key] - rank[b.key]);
+  const manualKeys = {};
+  manual.forEach(c => { manualKeys[c.key] = 1; });
+  const groups = [];
+  for(let i = 0; i <= manual.length; i++) groups.push([]);
+  let seen = 0;
+  seq.forEach(c => {
+    if(c.key in manualKeys){ seen++; return; }
+    groups[Math.min(seen, groups.length - 1)].push(c);
+  });
+  const out = [];
+  groups.forEach((g, i) => { g.forEach(c => out.push(c)); if(i < manual.length) out.push(manual[i]); });
+  return out;
 }
 function cardOrderKeys(){ return cardsSeqRaw().map(c => c.key); }
 /* تحريك كارنيه مكان واحد يمين (dir=-1) أو شمال (dir=+1) */
@@ -6263,7 +6290,7 @@ function askCardDelete(key){
   if(!c){ toast('الكارنيه مش موجود', 'err'); return; }
   askConfirm({
     title: 'حذف كارنيه',
-    sub: 'صورة الكارنيه هتتشال من البرنامج (ومن تاب «صورة الكارنيه» كمان). تقدر ترجّعها بـ«تراجع» بعد الحذف.',
+    sub: 'صورة الكارنيه هتتشال من البرنامج (ومن تاب «صورة الكارنيه» كمان). الخانة بتاعتها في الصفحة هتفضل فاضية لأن صف الكشف لسه موجود — ترجّعها في أي وقت بـ«تراجع» أو بصورة جديدة من العملاء.',
     rows: [['العميل', c.cust.name], ['رقم الأداء', String(c.inv ? c.inv.code : c.cust.code)], ['النسبة', pct(c.share)]],
     ok: 'احذف الكارنيه',
     danger: true,
@@ -6282,7 +6309,7 @@ async function deleteOneCard(key){
   save();
   try{ await photoDelete(photoKey); }catch(e){ toast('الصورة ما اتحذفتش — جرّب تاني', 'err'); return; }
   await cardsRefresh();
-  toast('اتشال الكارنيه', 'ok', {
+  toast('اتشالت صورة الكارنيه — خانته فضلت فاضية لأن صف الكشف لسه موجود', 'ok', {
     label: 'تراجع',
     fn: async () => {
       if(rec){ try{ await photoPut(rec); }catch(e){} }
@@ -6395,10 +6422,25 @@ function renderCardsTab(){
   const sh2 = $('#cards-save-hint');
   if(sh2) sh2.textContent = cnt.photos ? (cnt.photos + ' صورة · ' + bytesAr(cardsTotalBytes())) : 'مفيش صور لسه';
 
+  const td = $('#tray-duplex');
+  if(td){
+    td.checked = !!ui.trayDuplex;
+    td.onchange = () => { ui.trayDuplex = !!td.checked; renderCardsTab(); };
+    const ph2b = $('#cards-print-hint');
+    if(ph2b) ph2b.textContent = ui.trayDuplex
+      ? 'بيطبع صفحتين: الوشين وبعدهم الضهور في نفس الترتيب — من غير أي كتابة على الكارنيه.'
+      : 'بيطبع اللي في المعاينة بالظبط زي ما رتّبته — من غير أي كتابة على الكارنيه.';
+    const th = $('#tray-duplex-hint');
+    if(th) th.textContent = ui.trayDuplex
+      ? 'شغال: الصفحة بتطلع مرتين — مرة بالوشين (الصورة اليمين في كل صف)، ومرة بالضهور (الصورة الشمال) في نفس المكان بالظبط. اطبع على الوشين والطابعة تقلب الورقة لوحدها.'
+      : 'مقفول: كل الصور بتطلع زي ما هي مرتبة، من غير صفحات زيادة.';
+  }
   const mode = 'tray';
   const pages = trayPagesRows();
   const ph = $('#cards-page-hint');
-  if(ph) ph.textContent = pages.length ? (pages.length + ' صفحة · ' + TRAY_ROWS + ' صفوف في الصفحة') : '';
+  if(ph) ph.textContent = pages.length
+    ? (pages.length + ' صفحة · ' + TRAY_ROWS + ' صفوف في الصفحة' + (ui.trayDuplex ? ' · وش وضهر: ' + (pages.length * 2) + ' ورقة' : ''))
+    : '';
   const box = $('#cards-page');
   if(box){ box.innerHTML = trayGridHtml(pages); bindTrayDrag(); }
 }
@@ -6861,9 +6903,26 @@ async function cardCanvas(page, opts){
     const x = x0 + (cols - 1 - col) * (cw + gap);
     const y = y0 + row * (chh + gap);
     ctx.save();
+    const img = cell.img ? CARD_IMGS[cell.img.url] : null;
+    if(!cell.img){
+      /* خانة من غير صورة: المعاينة بس هي اللي بتوريها — الورقة المطبوعة بتطلع فاضية */
+      if(opts.marks){
+        ctx.save();
+        ctx.strokeStyle = '#e8b98a'; ctx.lineWidth = 2;
+        if(ctx.setLineDash) ctx.setLineDash([8, 7]);
+        ctx.strokeRect(x + 1, y + 1, cw - 2, chh - 2);
+        if(ctx.setLineDash) ctx.setLineDash([]);
+        ctx.fillStyle = '#b45309';
+        ctx.font = '700 ' + Math.round(Math.min(cw, chh) * 0.12) + 'px ' + PDF_FONT;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+        ctx.fillText('مفيش صورة', x + cw / 2, y + chh / 2);
+        ctx.restore();
+      }
+      ctx.restore();
+      return;
+    }
     ctx.strokeStyle = '#e3e8ef'; ctx.lineWidth = 2;
     ctx.strokeRect(x, y, cw, chh);
-    const img = cell.img ? CARD_IMGS[cell.img.url] : null;
     if(img && img.naturalWidth){
       const sc = Math.min(cw / img.naturalWidth, chh / img.naturalHeight);
       const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
@@ -6925,27 +6984,6 @@ function cardsWarn(proceed){
   if(ok) ok.onclick = () => { close(); CM_BYPASS = true; try{ proceed(); } finally { CM_BYPASS = false; } };
 }
 
-/* وش وضهر (طباعة على الوشين): كل صف بيطلع صفحتين —
-   صفحة الوش فيها أول صورة في الصف، والصفحة اللي بعدها فيها الصورة التانية
-   في نفس المكان بالظبط (نفس الخانة)، والطابعة هي اللي بتقلب الورقة وتظبط الوشين. */
-function cardsDuplexPages(pages){
-  const out = [];
-  pages.forEach(p => {
-    const fronts = p.cells.map(c => Object.assign({}, c, { img: null }));
-    const backs  = p.cells.map(c => Object.assign({}, c, { img: null }));
-    for(let r = 0; r * 2 + 1 < p.cells.length; r++){
-      const R = p.cells[r * 2], L = p.cells[r * 2 + 1];
-      const first = (R && R.img) ? R : ((L && L.img) ? L : null);
-      const second = (R && R.img && L && L.img) ? L : null;
-      /* نفس الخانة في الصفحتين: الصورة التانية بتترسم مكان الأولى بالظبط */
-      if(first) fronts[r * 2] = Object.assign({}, first);
-      if(second) backs[r * 2] = Object.assign({}, second);
-    }
-    out.push(Object.assign({}, p, { cells: fronts, duplex: 'front' }));
-    out.push(Object.assign({}, p, { cells: backs, duplex: 'back' }));
-  });
-  return out.map((p, i) => Object.assign({}, p, { pageNo: i + 1, pageCount: out.length }));
-}
 function cardsPagesForPrint(onlyMissing){
   let pages = cardsPages();
   if(onlyMissing){
@@ -6953,7 +6991,6 @@ function cardsPagesForPrint(onlyMissing){
       cells: p.cells.filter(c => c.img && !printedOf(c.key)) })).filter(p => p.cells.length);
     pages = kept.map((p, i) => ({ share: '', pageNo: i + 1, pageCount: kept.length, per: p.per, cells: p.cells }));
   }
-  if(ui.cardDuplex) pages = cardsDuplexPages(pages);
   return pages;
 }
 function cardPagesToPrint(onlyMissing){ return cardsPagesForPrint(onlyMissing); }
@@ -6966,7 +7003,7 @@ async function cardPrintPdf(pages, name){
 
 async function cardsPrintNow(onlyMissing, pagesOverride){
   const pages = pagesOverride || cardPagesToPrint(onlyMissing);
-  if(!pages.length){ toast(onlyMissing ? 'كل الكارنيهات اتطبعوا خلاص' : 'مفيش صور كارنيهات تتطبع', 'err'); return; }
+  if(!pages.length || !pages.some(p => p.cells.some(c => c.img))){ toast(onlyMissing ? 'كل الكارنيهات اتطبعوا خلاص' : 'مفيش صور كارنيهات تتطبع', 'err'); return; }
   const name = 'كارنيهات-' + todayISO() + '.pdf';
   if(isIOS()){
     await cardPrintPdf(pages, name);
@@ -7004,7 +7041,7 @@ function markCardsPrinted(pages){
 
 function cardPdfAllNow(onlyMissing){
   const pages = cardPagesToPrint(onlyMissing);
-  if(!pages.length){ toast('مفيش حاجة تتصدّر', 'err'); return; }
+  if(!pages.length || !pages.some(p => p.cells.some(c => c.img))){ toast('مفيش حاجة تتصدّر', 'err'); return; }
   cardPrintPdf(pages, 'كارنيهات-' + todayISO() + '.pdf');
 }
 
@@ -7102,16 +7139,7 @@ function renderPrintCards(){
   if(n) n.textContent = String(total);
   const hint = $('#pc-pages-hint');
   const pp = cardsPagesForPrint(false);
-  if(hint) hint.textContent = total ? (total + ' كارنيه · ' + pp.length + ' صفحة · ' + (pages[0].per || CARDS_PER) + ' في الصفحة' + (ui.cardDuplex ? ' (وش وضهر)' : '') + (blanks ? ' · ' + blanks + ' عميل من غير صورة' : '')) : '';
-  const dupEl = $('#pc-duplex');
-  if(dupEl){
-    dupEl.checked = !!ui.cardDuplex;
-    dupEl.onchange = () => { ui.cardDuplex = !!dupEl.checked; ui.cpvIdx = 0; renderPrintCards(); };
-    const dh = $('#pc-duplex-hint');
-    if(dh) dh.textContent = ui.cardDuplex
-      ? 'كل صف بيطلع صفحتين: الوش في صفحة، والضهر في اللي بعدها في نفس المكان بالظبط. اطبع الملف على الوشين من الطابعة وهي بتقلب الورقة لوحدها وتظبط الاتنين.'
-      : 'مقفول: كل الكارنيهات بتطلع على صفحة واحدة ورا بعضها زي ما هي.';
-  }
+  if(hint) hint.textContent = total ? (total + ' كارنيه · ' + pp.length + ' صفحة · ' + (pages[0].per || CARDS_PER) + ' في الصفحة' + (blanks ? ' · ' + blanks + ' صف من غير صورة' : '')) : '';
   renderCardsPreview();
 }
 
@@ -7128,7 +7156,7 @@ async function renderCardsPreview(){
   if(!(ui.cpvIdx >= 0) || ui.cpvIdx >= pages.length) ui.cpvIdx = 0;
   const p = pages[ui.cpvIdx];
   const printedN = p.cells.filter(c => c.img && printedOf(c.key)).length;
-  const key = 'p' + ui.cpvIdx + '·' + p.share + '·' + p.pageNo + '·' + printedN + '·' + p.cells.map(c => (c.img ? c.img.key : '-')).join(',') + (ui.cardDuplex ? '·d' + (p.duplex || '') : '');
+  const key = 'p' + ui.cpvIdx + '·' + p.share + '·' + p.pageNo + '·' + printedN + '·' + p.cells.map(c => (c.img ? c.img.key : '-')).join(',');
   let url = cpvCache[key];
   if(url === undefined){
     try{ const cv = await cardCanvas(p, { marks: true }); url = cv.toDataURL('image/jpeg', 0.85); }catch(e){ url = ''; }
@@ -7146,9 +7174,10 @@ async function renderCardsPreview(){
   if(hint){
     const ords = p.cells.map(c => c.ord).filter(Boolean);
     const filled = p.cells.filter(c => c.img).length;
-    hint.textContent = filled + ' كارنيه في الصفحة · صف صف بترتيب الكشوفات (10% ثم 20% ثم 30%)' +
-      (ords.length ? ' · من ' + ords[0] + ' لـ ' + ords[ords.length - 1] : '') +
-      (ui.cardDuplex ? ' · ' + (p.duplex === 'back' ? 'الصفحة دي ضهر' : 'الصفحة دي وش') : '');
+    const miss = p.cells.length - filled;
+    hint.textContent = filled + ' كارنيه في الصفحة' + (miss ? ' · ' + miss + ' من غير صورة' : '') +
+      ' · صف صف بترتيب الكشوفات (10% ثم 20% ثم 30%)' +
+      (ords.length ? ' · من ' + ords[0] + ' لـ ' + ords[ords.length - 1] : '');
   }
   const pr = $('#cpv-prev'), nx = $('#cpv-next');
   if(pr) pr.disabled = ui.cpvIdx === 0;
@@ -7190,7 +7219,7 @@ function renderCardBtns(p){
     html += '<div class="cb" style="left:' + (r.l + r.w * 0.02).toFixed(2) + '%;top:' + (r.t + r.h * 0.5).toFixed(2) + '%">' +
       '<button type="button" data-cmove="' + esc(c.key) + '" data-dir="-1"' + (gi <= 0 ? ' disabled' : '') + ' title="حرّكه يمين">▶</button>' +
       '<button type="button" data-cmove="' + esc(c.key) + '" data-dir="1"' + (gi < 0 || gi >= all.length - 1 ? ' disabled' : '') + ' title="حرّكه شمال">◀</button>' +
-      '<button type="button" class="del" data-cdel="' + esc(c.key) + '" title="حذف الكارنيه">✕</button></div>';
+      (c.img ? '<button type="button" class="del" data-cdel="' + esc(c.key) + '" title="حذف الكارنيه">✕</button>' : '') + '</div>';
   });
   box.innerHTML = html;
   $$('#cpv-btns [data-cmove]').forEach(b => b.onclick = () => {
