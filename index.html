@@ -298,6 +298,8 @@ table.pv tr.warn td{background:#fff7e6}
 .switchrow input:checked ~ span{color:var(--brand-dark)}
 .rangebar{display:flex;gap:8px;align-items:center}
 .rangebar input{flex:1 1 0;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;background:#fff;text-align:center}
+#pv-box{touch-action:pan-y;overscroll-behavior-x:contain}
+.pvbox img{pointer-events:none;-webkit-user-drag:none;user-select:none}
 .pvnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .pvnav .btn[disabled]{opacity:.45}
 .coderow2{display:flex;width:100%;align-items:center;gap:10px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);
@@ -993,6 +995,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
             <span class="hint" id="pv-page-lbl" style="margin:0"></span>
             <button type="button" class="btn sm" id="pv-next">التالي</button>
           </div>
+          <p class="hint" style="margin:6px 0 0;text-align:center">اسحب الصفحة بصباعك يمين أو شمال — شمال = التالي، يمين = السابق</p>
           <div class="trio trio3" style="margin:12px 0 0">
             <button type="button" class="btn primary" id="pv-print">اطبع الصفحة دي</button>
             <button type="button" class="btn" id="pv-pdf">PDF للصفحة</button>
@@ -1030,6 +1033,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
               <span class="hint" id="cpv-page" style="margin:0"></span>
               <button type="button" class="btn sm" id="cpv-next">التالي</button>
             </div>
+            <p class="hint" style="margin:6px 0 0;text-align:center">اسحب الصفحة بصباعك يمين أو شمال — شمال = التالي، يمين = السابق</p>
             <div class="actions" style="margin:10px 0 0">
               <button type="button" class="btn primary wide" id="cpv-print-page">اطبع الصفحة دي</button>
             </div>
@@ -1048,14 +1052,25 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
             <span><em class="dn">✓</em>اتطبع</span>
             <span><em class="nd">•</em>ما اتطبعش</span>
           </div>
-          <p class="hint" style="margin-top:6px">الترتيب زي الكشف بالظبط (10% ثم 20% ثم 30%، وكل صف فاتورة) — 10 كارنيهات في الصفحة. اسحب أي كارنيه بصباعك يمين أو شمال وحطّه في المكان اللي تعايزه، والترتيب بيتحفظ لوحده. ✕ بتشيل الكارنيه. العلامات والأزرار دي في المعاينة بس — الورقة المطبوعة بتطلع فاضية.</p>
+          <p class="hint" style="margin-top:6px">الترتيب زي الكشف بالظبط (10% ثم 20% ثم 30%، وكل صف فاتورة) — 10 كارنيهات في الصفحة. اضغط مطوّل على أي كارنيه واسحبه للمكان اللي تعايزه، والترتيب بيتحفظ لوحده. والسحب السريع يمين أو شمال بيقلّب الصفحة. ✕ بتشيل الكارنيه. العلامات والأزرار دي في المعاينة بس — الورقة المطبوعة بتطلع فاضية.</p>
         </div>
         <p class="hint" style="margin:0 0 10px">على الآيفون «اطبع» بيجهّز نفس ملف الـPDF ويفتح ورقة المشاركة — اطبع منه أو احفظه في الملفات. الطباعة من المتصفح نفسه بتطلع بمقاس غلط وبهيدر سفاري.</p>
         <div class="card">
           <div class="card-head"><h2>الملف كامل</h2><span class="hint" id="pc-pages-hint"></span></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0">
-            <button type="button" class="btn primary" id="pc-print-all">اطبع الكل</button>
-            <button type="button" class="btn" id="pc-pdf-all">PDF للكل</button>
+          <div class="field" style="margin:0 0 10px">
+            <span>من صفحة … لصفحة …</span>
+            <div class="rangebar">
+              <input id="pc-from" type="number" inputmode="numeric" min="1" placeholder="من">
+              <input id="pc-to" type="number" inputmode="numeric" min="1" placeholder="لـ">
+            </div>
+            <div class="hint" style="margin-top:6px" id="pc-range-hint"></div>
+          </div>
+          <div class="trio trio3" style="margin:0">
+            <button type="button" class="btn primary" id="pc-print-all">طباعة الملف كامل</button>
+            <button type="button" class="btn" id="pc-xlsx-all">إكسل الملف كامل</button>
+            <button type="button" class="btn" id="pc-pdf-all">PDF الملف كامل</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 0">
             <button type="button" class="btn" id="pc-print-missing">اطبع اللي ما اتطبعش</button>
             <button type="button" class="btn" id="pc-pdf-missing">PDF للي ما اتطبعش</button>
           </div>
@@ -1127,7 +1142,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
         </div>
         <input type="file" id="card-pdf-in" accept="application/pdf,.pdf" class="pickinput">
         <input type="file" id="card-lib-in" accept="image/*" multiple class="pickinput">
-        <p class="hint" style="margin-top:9px">الصور بتتحط في الصفحة بالترتيب: أول صورة على اليمين، والتانية على الشمال، وهكذا. تقدر تسحب أي صورة بصباعك وتنقلها لأي مكان في الصفحة.</p>
+        <p class="hint" style="margin-top:9px">الصور بتتحط في الصفحة بالترتيب: أول صورة على اليمين، والتانية على الشمال، وهكذا. اضغط مطوّل على أي صورة واسحبها لأي مكان في الصفحة. والسحب السريع يمين أو شمال بيقلّب الصفحة.</p>
         <div class="field" style="margin:12px 0 0">
           <span>عدد النسخ</span>
           <div class="numchips" id="card-copies"></div>
@@ -1138,6 +1153,12 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>معاينة الصفحة</h2><span class="hint" id="cards-page-hint"></span></div>
         <div id="cards-page"></div>
+        <div class="pvnav">
+          <button type="button" class="btn sm" id="tr-prev">السابق</button>
+          <span class="hint" id="tr-page-lbl" style="margin:0"></span>
+          <button type="button" class="btn sm" id="tr-next">التالي</button>
+        </div>
+        <p class="hint" style="margin:6px 0 0;text-align:center">اسحب الصفحة بصباعك يمين أو شمال — شمال = التالي، يمين = السابق</p>
         <label class="switchrow" for="tray-duplex" style="margin:14px 0 0">
           <input type="checkbox" id="tray-duplex">
           <span><b>وش وضهر</b> — الوش في اليمين والضهر في الشمال في نفس الصف، والطباعة تطلع صفحتين ورا بعض</span>
@@ -1150,6 +1171,23 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
           <button type="button" class="btn wide" id="cards-pdf-btn">PDF</button>
         </div>
         <p class="hint" id="cards-print-hint" style="margin:8px 0 0"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>الملف كامل</h2><span class="hint" id="tr-pages-hint"></span></div>
+        <div class="field" style="margin:0 0 10px">
+          <span>من صفحة … لصفحة …</span>
+          <div class="rangebar">
+            <input id="tr-from" type="number" inputmode="numeric" min="1" placeholder="من">
+            <input id="tr-to" type="number" inputmode="numeric" min="1" placeholder="لـ">
+          </div>
+          <div class="hint" style="margin-top:6px" id="tr-range-hint"></div>
+        </div>
+        <div class="trio trio3" style="margin:0">
+          <button type="button" class="btn primary" id="tr-print-all">طباعة الملف كامل</button>
+          <button type="button" class="btn" id="tr-xlsx-all">إكسل الملف كامل</button>
+          <button type="button" class="btn" id="tr-pdf-all">PDF الملف كامل</button>
+        </div>
       </div>
 
       <div class="card">
@@ -1421,7 +1459,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59zg — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59zh — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1642,7 +1680,7 @@ const META_DEFAULT = {
 let state = null;
 const ui = { tab:'entry', share:0.1, entryShare:0.1, dtab:'io', iotab:'in', editId:null, custEditId:null, custQuery:'',
   photoInvoiceId:null, sheetPhotos:{}, photoCounts:{}, sheetUrls:[],
-  entryPhotos:[], sheetDocs:[], nameSelId:null, refTab:'local', refQ:'', cardPage:10, custTab:'data', codePickMode:'entry', pvShare:0, pvPage:0, cpvIdx:0, pasteOpen:false, cardCopies:1, trayDuplex:false };
+  entryPhotos:[], sheetDocs:[], nameSelId:null, refTab:'local', refQ:'', cardPage:10, custTab:'data', codePickMode:'entry', pvShare:0, pvPage:0, cpvIdx:0, trPage:0, pasteOpen:false, cardCopies:1, trayDuplex:false };
 
 /* ---------------- helpers ---------------- */
 const $  = (s, r) => (r||document).querySelector(s);
@@ -1746,7 +1784,7 @@ function sumRows(rows){
 /* ---------------- storage ---------------- */
 function normalize(d){
   const out = { meta: Object.assign({}, META_DEFAULT, d.meta || {}), customers: [], invoices: [],
-    ref: { local: [], imported: [] }, cardPrint: {}, cardOrder: [], cardTrash: {}, cardLayout: [] };
+    ref: { local: [], imported: [] }, cardPrint: {}, cardOrder: [], cardTrash: {}, cardSlotTrash: {}, trayHide: {}, cardLayout: [] };
   const rf = d.ref || {};
   ['local', 'imported'].forEach(k => {
     (Array.isArray(rf[k]) ? rf[k] : []).forEach(x => {
@@ -1762,6 +1800,12 @@ function normalize(d){
   }
   if(d.cardTrash && typeof d.cardTrash === 'object'){
     Object.keys(d.cardTrash).slice(0, 2000).forEach(k => { if(d.cardTrash[k]) out.cardTrash[k] = Number(d.cardTrash[k]) || 1; });
+  }
+  if(d.cardSlotTrash && typeof d.cardSlotTrash === 'object'){
+    Object.keys(d.cardSlotTrash).slice(0, 4000).forEach(k => { if(d.cardSlotTrash[k]) out.cardSlotTrash[k] = Number(d.cardSlotTrash[k]) || 1; });
+  }
+  if(d.trayHide && typeof d.trayHide === 'object'){
+    Object.keys(d.trayHide).slice(0, 4000).forEach(k => { if(d.trayHide[k]) out.trayHide[k] = Number(d.trayHide[k]) || 1; });
   }
   if(Array.isArray(d.cardLayout)){
     d.cardLayout.slice(0, 400).forEach(r => {
@@ -3733,6 +3777,59 @@ function renderStmtPreview(){
   if(pbtn) pbtn.disabled = false; if(dbtn) dbtn.disabled = false; if(xbtn) xbtn.disabled = false;
 }
 
+/* سحب الصفحة بصباع: شمال = التالي، يمين = السابق (زي قراءة العربي) */
+function pvGo(delta){
+  const all = filePages();
+  const next = (ui.pvPage || 0) + delta;
+  if(next < 0 || next >= all.length) return false;
+  ui.pvPage = next;
+  renderStmtPreview();
+  return true;
+}
+function bindSwipeEl(box, goFn, skipSel){
+  if(!box || box.dataset.swipe) return;
+  box.dataset.swipe = '1';
+  let sx = 0, sy = 0, t0 = 0, on = false, tgt = null;
+  const start = (x, y, el) => { sx = x; sy = y; t0 = Date.now(); on = true; tgt = el || null; };
+  const end = (x, y) => {
+    if(!on) return;
+    on = false;
+    /* لو الصورة اتسحبت (ضغطة مطوّلة) يبقى ده نقل مش تقليب */
+    if(typeof skipSel === 'function'){ if(skipSel(tgt)) return; }
+    else if(skipSel && tgt && tgt.closest && tgt.closest(skipSel)) return;
+    const dx = x - sx, dy = y - sy;
+    if(Date.now() - t0 > 1200) return;                      /* دوسة طويلة مش سحب */
+    if(Math.abs(dx) < 45) return;                           /* مش بعيد كفاية */
+    if(Math.abs(dx) < Math.abs(dy) * 1.3) return;           /* سكرول رأسي */
+    goFn(dx < 0 ? 1 : -1);
+  };
+  box.addEventListener('touchstart', e => { if(e.touches && e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY, e.target); }, { passive: true });
+  box.addEventListener('touchend', e => { const t = e.changedTouches && e.changedTouches[0]; if(t) end(t.clientX, t.clientY); }, { passive: true });
+  box.addEventListener('pointerdown', e => { if(e.pointerType === 'mouse') start(e.clientX, e.clientY, e.target); });
+  box.addEventListener('pointerup', e => { if(e.pointerType === 'mouse') end(e.clientX, e.clientY); });
+}
+function bindPvSwipe(){ bindSwipeEl($('#pv-box'), pvGo); }
+/* معاينة الكارنيهات في تاب الطباعة */
+function cpvGo(delta){
+  const n = cardsPagesForPrint(false).length;
+  const next = (ui.cpvIdx || 0) + delta;
+  if(next < 0 || next >= n) return false;
+  ui.cpvIdx = next;
+  renderCardsPreview();
+  return true;
+}
+function bindCpvSwipe(){ bindSwipeEl($('#cpv-wrap'), cpvGo, () => (Date.now() - CPV_LAST_DRAG) < 700); }
+/* معاينة بطايق */
+function trGo(delta){
+  const n = trayPagesRows().length;
+  const next = (ui.trPage || 0) + delta;
+  if(next < 0 || next >= n) return false;
+  ui.trPage = next;
+  renderCardsTab();
+  return true;
+}
+function bindTrSwipe(){ bindSwipeEl($('#cards-page'), trGo, () => (Date.now() - TRAY_LAST_DRAG) < 700); }
+
 /* ===== الملف كامل: المدى والأزرار ===== */
 function slicePages(from, to){
   const all = filePages();
@@ -4536,6 +4633,8 @@ async function backupAll(){
       cardPrint: state.cardPrint || {},
       cardOrder: state.cardOrder || [],
       cardTrash: state.cardTrash || {},
+      cardSlotTrash: state.cardSlotTrash || {},
+      trayHide: state.trayHide || {},
       photos: recs.map(r => ({ key: r.key, invoiceId: 'card', kind: 'card', custId: r.custId, slot: r.slot,
         w: r.w || 0, h: r.h || 0, ts: r.ts || 0, file: backupPhotoName(r) }))
     };
@@ -6093,12 +6192,23 @@ function trayMove(key, toRow, toCol){
   return true;
 }
 
+/* صورة اتشالت من نسخة معينة بس (لما يكون فيه أكتر من نسخة) */
+function trayHidden(key, col, copy){
+  if(!key) return false;
+  const h = state.trayHide;
+  return !!(h && typeof h === 'object' && h[key + '|' + col + '|' + copy]);
+}
 function trayRows(){
   const copies = Math.max(1, Math.min(5, ui.cardCopies || 1));
   const rows = [];
   trayPairs().forEach(card => {
     if(!card.right && !card.left) return;
-    for(let k = 1; k <= copies; k++) rows.push({ card: card, copy: k });
+    for(let k = 1; k <= copies; k++){
+      /* كل نسخة بتبني صورها لوحدها — حذف صورة من نسخة مش بيلمس النسخ التانية */
+      const right = (card.right && !trayHidden(card.right.key, 0, k)) ? card.right : null;
+      const left  = (card.left  && !trayHidden(card.left.key, 1, k)) ? card.left : null;
+      rows.push({ card: { row: card.row, right: right, left: left }, copy: k });
+    }
   });
   return rows;
 }
@@ -6113,33 +6223,31 @@ function trayPagesRows(){
 }
 
 function trayRowHtml(r, rowIdx){
+  const copy = Number(r.copy) || 1;
   const slot = (c, col) => {
     const side = col === 0 ? 'right' : 'left';
     if(c) return '<div class="cslot filled" data-slotkey="' + esc(c.key) + '" data-row="' + rowIdx + '" data-col="' + col + '">' +
       '<img src="' + c.url + '" alt="">' +
-      '<button class="cdel" type="button" data-delcard="' + esc(c.key) + '" data-delrow="' + rowIdx + '" data-delcol="' + col + '" title="حذف الصورة">✕</button></div>';
+      '<button class="cdel" type="button" data-delcard="' + esc(c.key) + '" data-delrow="' + rowIdx + '" data-delcol="' + col + '" data-delcopy="' + copy + '" title="حذف الصورة">✕</button></div>';
     return '<div class="cslot" data-row="' + rowIdx + '" data-col="' + col + '"><span class="ph-t">' + (side === 'right' ? 'اليمين' : 'الشمال') + '</span></div>';
   };
   return '<div class="c2row" data-row="' + rowIdx + '">' + slot(r.card.right, 0) + slot(r.card.left, 1) + '</div>';
 }
 
+/* صفحة واحدة بس في المعاينة — زي «معاينة الكشف» بالظبط، والتنقل بالسابق/التالي أو بالسحب */
 function trayGridHtml(pages){
   const list = pages.length ? pages : [{ pageNo: 1, pageCount: 1, rows: [] }];
+  const idx = Math.max(0, Math.min(list.length - 1, ui.trPage || 0));
   const totalRows = pages.reduce((a, p) => a + p.rows.length, 0);
   const filled = pages.reduce((a, p) => a + p.rows.reduce((b, r) => b + (r.card.right ? 1 : 0) + (r.card.left ? 1 : 0), 0), 0);
+  const p = list[idx];
+  const rows = p.rows.slice(0, TRAY_ROWS);
+  const rowBase = idx * TRAY_ROWS;
+  while(rows.length < TRAY_ROWS) rows.push({ card: { right: null, left: null } });
   let html = '<div class="pggrp"><span class="pgt">' + filled + ' صورة في ' + totalRows + ' صف</span>' +
     '<span class="pgs">' + list.length + ' صفحة · ' + TRAY_ROWS + ' صفوف × مكانين · ' + (ui.cardCopies || 1) + ' نسخة</span></div>';
-  let rowBase = 0;
-  list.forEach(p => {
-    const rows = p.rows.slice(0, TRAY_ROWS);
-    const realRows = rows.length;
-    while(rows.length < TRAY_ROWS) rows.push({ card: { right: null, left: null } });
-    /* رقم الصف في الترتيب الكامل — مش جوه الصفحة، عشان الحذف والنقل ما يلمسوش صفحة تانية */
-    html += '<div class="pgblk"><div class="pgh"><b>صفحة ' + p.pageNo + ' من ' + list.length + '</b>' +
-      '<span class="pc' + (p.rows.length ? '' : ' no') + '">' + (p.rows.length ? p.rows.length + ' صف' : 'فاضية') + '</span></div>' +
-      '<div class="cpage">' + rows.map((r, i) => trayRowHtml(r, (r.card && r.card.row != null) ? r.card.row : rowBase + i)).join('') + '</div></div>';
-    rowBase += realRows;
-  });
+  /* رقم الصف في الترتيب الكامل — مش جوه الصفحة، عشان الحذف والنقل ما يلمسوش صفحة تانية */
+  html += '<div class="cpage">' + rows.map((r, i) => trayRowHtml(r, (r.card && r.card.row != null) ? r.card.row : rowBase + i)).join('') + '</div>';
   return html;
 }
 
@@ -6190,10 +6298,10 @@ function trayDuplexPages(pages){
   return out.map((p, i) => Object.assign({}, p, { pageNo: i + 1, pageCount: out.length }));
 }
 
-async function trayPrintNow(forcePdf){
+async function trayPrintNow(forcePdf, pagesOverride){
   const base = trayPagesRows();
-  const pages = ui.trayDuplex ? trayDuplexPages(base) : base;
-  if(!base.length){ toast('مفيش كارنيهات هنا تتطبع', 'err'); return; }
+  const pages = pagesOverride || (ui.trayDuplex ? trayDuplexPages(base) : base);
+  if(!pages.length){ toast('مفيش كارنيهات هنا تتطبع', 'err'); return; }
   const name = 'كارنيهات-' + todayISO() + '.pdf';
   if(forcePdf || isIOS()){
     const cvs = [];
@@ -6234,10 +6342,13 @@ function cardsSeqRaw(mode){
     p.rows.forEach(r => {
       const c = custOfInv(r.inv);
       if(!c) return;
-      const img = cardsOf(c.id)[0] || null;
+      const rowKey = cardsRowKey(r);
+      /* الحذف بقى بالخانة: الصف ده بس بياخد «فاضي» — باقي صفوف نفس العميل ما تتأثرش */
+      const gone = !!(state.cardSlotTrash && state.cardSlotTrash[rowKey]);
+      const img = gone ? null : (cardsOf(c.id)[0] || null);
       /* كل صف في الكشف ليه خانة كارنيه — لو مفيش صورة لسه، الخانة بتفضل فاضية */
       seq.push({ cust: c, img: img, share: p.share, inv: r.inv, rowNo: r.no,
-        ord: seq.length + 1, key: cardsRowKey(r) });
+        ord: seq.length + 1, key: rowKey });
     });
   });
   return applyCardOrder(seq);
@@ -6273,7 +6384,7 @@ function askCardDelete(key){
   if(!c){ toast('الكارنيه مش موجود', 'err'); return; }
   askConfirm({
     title: 'حذف كارنيه',
-    sub: 'صورة الكارنيه هتتشال من الصفحة. الصورة بتفضل محفوظة، وترجّعها بـ«تراجع» فورًا أو بزرار «رجّع ترتيب الكشوفات والصور» في أي وقت. الخانة بتاعتها تفضل فاضية لأن صف الكشف لسه موجود.',
+    sub: 'الكارنيه هيتشال من الخانة دي بس — باقي صفوف نفس العميل ما تتغيّرش. الخانة بتفضل فاضية في مكانها، والصورة بتفضل محفوظة: ترجّعها بـ«تراجع» فورًا أو بزرار «رجّع ترتيب الكشوفات والصور» في أي وقت.',
     rows: [['العميل', c.cust.name], ['رقم الأداء', String(c.inv ? c.inv.code : c.cust.code)], ['النسبة', pct(c.share)]],
     ok: 'احذف الكارنيه',
     danger: true,
@@ -6284,20 +6395,15 @@ async function deleteOneCard(key){
   const seq = cardsSeqRaw();
   const c = seq.find(x => x.key === key);
   if(!c || !c.img){ toast('الكارنيه مش موجود', 'err'); return; }
-  const photoKey = c.img.key;
-  const ord = cardOrderKeys().filter(k => k !== key);
-  state.cardOrder = ord;
-  if(!state.cardTrash || typeof state.cardTrash !== 'object') state.cardTrash = {};
-  state.cardTrash[photoKey] = Date.now();     /* الصورة بتفضل محفوظة — «رجّع» بيرجّعها */
+  /* حذف بالخانة بالظبط: الخانة دي بس بتفضل فاضية، ومفيش صورة بتتمسح من باقي الصفوف */
+  if(!state.cardSlotTrash || typeof state.cardSlotTrash !== 'object') state.cardSlotTrash = {};
+  state.cardSlotTrash[key] = Date.now();
   save();
   await cardsRefresh();
-  toast('اتشالت صورة الكارنيه — ترجّعها بـ«تراجع» أو بـ«رجّع ترتيب الكشوفات والصور»', 'ok', {
+  toast('اتشال الكارنيه من الخانة دي بس — ترجّعه بـ«تراجع» أو بـ«رجّع ترتيب الكشوفات والصور»', 'ok', {
     label: 'تراجع',
     fn: async () => {
-      if(state.cardTrash) delete state.cardTrash[photoKey];
-      const back = ord.slice();
-      back.splice(Math.max(0, Math.min(ord.length, seq.findIndex(x => x.key === key))), 0, key);
-      state.cardOrder = back;
+      if(state.cardSlotTrash) delete state.cardSlotTrash[key];
       save();
       await cardsRefresh();
       toast('رجع الكارنيه', 'ok');
@@ -6419,31 +6525,65 @@ function renderCardsTab(){
   }
   const mode = 'tray';
   const pages = trayPagesRows();
+  if(!(ui.trPage >= 0) || ui.trPage >= pages.length) ui.trPage = 0;
   const ph = $('#cards-page-hint');
   if(ph) ph.textContent = pages.length
-    ? (pages.length + ' صفحة · ' + TRAY_ROWS + ' صفوف في الصفحة' + (ui.trayDuplex ? ' · وش وضهر: ' + (pages.length * 2) + ' ورقة' : ''))
+    ? ('صفحة ' + (ui.trPage + 1) + ' من ' + pages.length + ' · ' + TRAY_ROWS + ' صفوف × مكانين' + (ui.trayDuplex ? ' · وش وضهر: ' + (pages.length * 2) + ' ورقة' : ''))
     : '';
   const box = $('#cards-page');
-  if(box){ box.innerHTML = trayGridHtml(pages); bindTrayDrag(); }
+  if(box){ box.innerHTML = trayGridHtml(pages); bindTrayDrag(); bindTrSwipe(); }
+  const tlbl = $('#tr-page-lbl');
+  if(tlbl) tlbl.textContent = pages.length ? ('صفحة ' + (ui.trPage + 1) + ' من ' + pages.length) : '';
+  const tprev = $('#tr-prev'), tnext = $('#tr-next');
+  if(tprev) tprev.disabled = !(ui.trPage > 0);
+  if(tnext) tnext.disabled = !(pages.length && ui.trPage < pages.length - 1);
+  trUpdateRangeHint();
 }
 
 /* ===== ترتيب الصور بالصباع: اسحب من مكان وحط في مكان ===== */
-let TRAY_DRAG = null;
+let TRAY_DRAG = null, TRAY_ARM = null, TRAY_LAST_DRAG = 0;
+function onTrayArmMove(e){
+  const A = TRAY_ARM;
+  if(!A) return;
+  if(!A.armed){
+    /* اتحرك قبل ما الضغطة تتم = سحب سريع (تقليب صفحة) مش نقل */
+    if(Math.abs(e.clientX - A.x) + Math.abs(e.clientY - A.y) > 12){ clearTimeout(A.timer); TRAY_ARM = null; }
+    return;
+  }
+  onTrayMove(e);
+}
+function onTrayArmUp(e){
+  window.removeEventListener('pointermove', onTrayArmMove);
+  window.removeEventListener('pointerup', onTrayArmUp);
+  window.removeEventListener('pointercancel', onTrayArmUp);
+  const A = TRAY_ARM;
+  TRAY_ARM = null;
+  if(A && !A.armed){ clearTimeout(A.timer); return; }
+  if(A && A.armed){ TRAY_LAST_DRAG = Date.now(); onTrayUp(e); }
+}
 function bindTrayDrag(){
   const box = $('#cards-page');
   if(!box) return;
   box.onclick = e => {
     const d = e.target.closest('[data-delcard]');
-    if(d){ e.preventDefault(); askDeleteTrayCard(d.dataset.delcard, Number(d.dataset.delrow), Number(d.dataset.delcol)); }
+    if(d){ e.preventDefault(); askDeleteTrayCard(d.dataset.delcard, Number(d.dataset.delrow), Number(d.dataset.delcol), Number(d.dataset.delcopy) || 1); }
   };
   box.onpointerdown = e => {
     if(e.target.closest('[data-delcard]')) return;
     const slot = e.target.closest('.cslot.filled');
     if(!slot || !slot.dataset.slotkey) return;
-    TRAY_DRAG = { key: slot.dataset.slotkey, x: e.clientX, y: e.clientY, moved: false, ghost: null };
-    window.addEventListener('pointermove', onTrayMove);
-    window.addEventListener('pointerup', onTrayUp);
-    window.addEventListener('pointercancel', onTrayUp);
+    /* النقل بيبدأ بعد ضغطة مطوّلة شوية — كده السحب السريع بيفضل تقليب صفحات */
+    if(TRAY_ARM) clearTimeout(TRAY_ARM.timer);
+    TRAY_ARM = { key: slot.dataset.slotkey, x: e.clientX, y: e.clientY, armed: false,
+      timer: setTimeout(() => {
+        if(!TRAY_ARM) return;
+        TRAY_ARM.armed = true;
+        TRAY_LAST_DRAG = Date.now();
+        TRAY_DRAG = { key: TRAY_ARM.key, x: TRAY_ARM.x, y: TRAY_ARM.y, moved: false, ghost: null };
+      }, 180) };
+    window.addEventListener('pointermove', onTrayArmMove);
+    window.addEventListener('pointerup', onTrayArmUp);
+    window.addEventListener('pointercancel', onTrayArmUp);
     try{ e.preventDefault(); }catch(err){}
   };
 }
@@ -6486,7 +6626,7 @@ function onTrayUp(e){
 }
 
 /* حذف صورة من الصفحة — بالمكان بالظبط، وبس. مستحيل يمسح عمود أو أكتر من صورة */
-async function askDeleteTrayCard(key, row, col){
+async function askDeleteTrayCard(key, row, col, copy){
   const L = trayLayout();
   let where = '';
   if(Number.isInteger(row) && row >= 0 && L.rows[row] && (col === 0 || col === 1)){
@@ -6495,16 +6635,41 @@ async function askDeleteTrayCard(key, row, col){
     L.rows.forEach((r, ri) => { for(let i = 0; i < 2; i++){ if(r[i] === key) where = 'صف ' + (ri + 1) + ' — ' + (i === 0 ? 'اليمين' : 'الشمال'); } });
   }
   const c = L.byKey[key] || {};
+  const copies = Math.max(1, Math.min(5, ui.cardCopies || 1));
+  const cp = Number(copy) || 1;
+  const sub = copies > 1
+    ? 'الصورة دي متكررة في ' + copies + ' نسخ. الحذف هيشيلها من النسخة ' + cp + ' بس — باقي النسخ ما تتغيّرش، ومكانها هيفضل فاضي.'
+    : 'الصورة هتتشال لوحدها — مكانها هيفضل فاضي تقدر تحط فيه صورة تانية، والباقي ما يتغيّرش.';
   askConfirm({
     title: 'حذف صورة',
-    sub: 'الصورة هتتشال لوحدها — مكانها هيفضل فاضي تقدر تحط فيه صورة تانية، والباقي ما يتغيّرش.',
+    sub: sub,
     rows: [['الصورة', where || 'في الصفحة'], ['الحجم', bytesAr(c.bytes || 0)]],
     ok: 'احذف الصورة',
     danger: true,
-    onOk: () => deleteTrayCard(key, row, col)
+    onOk: () => deleteTrayCard(key, row, col, cp)
   });
 }
-async function deleteTrayCard(key, row, col){
+async function deleteTrayCard(key, row, col, copy){
+  const copies = Math.max(1, Math.min(5, ui.cardCopies || 1));
+  const cp = Number(copy) || 1;
+  if(copies > 1){
+    /* نفس الصورة بتظهر في كل النسخ — بنشيل النسخة اللي اتداس عليها بس */
+    if(!state.trayHide || typeof state.trayHide !== 'object') state.trayHide = {};
+    const hk = key + '|' + (col === 1 ? 1 : 0) + '|' + cp;
+    state.trayHide[hk] = Date.now();
+    save();
+    await cardsRefresh();
+    toast('اتشالت من النسخة ' + cp + ' بس — الباقي زي ما هو', 'ok', {
+      label: 'تراجع',
+      fn: async () => {
+        if(state.trayHide) delete state.trayHide[hk];
+        save();
+        await cardsRefresh();
+        toast('رجعت الصورة', 'ok');
+      }
+    });
+    return;
+  }
   let rec = null;
   try{ const all = await photoAll(); rec = all.find(r => r.key === key) || null; }catch(e){}
   const rows = trayLayout().rows.map(r => [r[0] || null, r[1] || null]);
@@ -6960,8 +7125,8 @@ function cardsWarn(proceed){
   if(ok) ok.onclick = () => { close(); CM_BYPASS = true; try{ proceed(); } finally { CM_BYPASS = false; } };
 }
 
-function cardsPagesForPrint(onlyMissing){
-  let pages = cardsPages();
+function cardsPagesForPrint(onlyMissing, base){
+  let pages = base || cardsPages();
   if(onlyMissing){
     const kept = pages.map(p => ({ share: '', pageNo: p.pageNo, pageCount: p.pageCount, per: p.per,
       cells: p.cells.filter(c => c.img && !printedOf(c.key)) })).filter(p => p.cells.length);
@@ -6970,6 +7135,113 @@ function cardsPagesForPrint(onlyMissing){
   return pages;
 }
 function cardPagesToPrint(onlyMissing){ return cardsPagesForPrint(onlyMissing); }
+
+/* ===== «الملف كامل» في الكارنيهات: مدى الصفحات زي تاب الطباعة بالظبط ===== */
+function cardRangeOf(all, fSel, tSel){
+  const fEl = $(fSel), tEl = $(tSel);
+  let f = parseInt((fEl && fEl.value) || '', 10);
+  let t = parseInt((tEl && tEl.value) || '', 10);
+  const total = (all || []).length;
+  if(!total) return { pages: [], from: 0, to: 0, total: 0 };
+  if(!(f > 0)) f = 1;
+  if(!(t > 0)) t = total;
+  f = Math.max(1, Math.min(total, f));
+  t = Math.max(f, Math.min(total, t));
+  return { pages: all.slice(f - 1, t), from: f, to: t, total: total };
+}
+function cardRangeLabel(r){
+  if(!r || !r.total) return '';
+  if(r.from === 1 && r.to === r.total) return 'كل الصفحات (' + r.total + ')';
+  if(r.from === r.to) return 'صفحة ' + r.from + ' من ' + r.total;
+  return 'صفحات ' + r.from + '–' + r.to + ' من ' + r.total;
+}
+/* --- كارنيهات العملاء --- */
+function pcRange(){ return cardRangeOf(cardsPagesForPrint(false), '#pc-from', '#pc-to'); }
+function pcRangeStats(){
+  const r = pcRange();
+  const rTotal = r.pages.reduce((a, p) => a + p.cells.filter(c => c.img).length, 0);
+  const rMiss = r.pages.reduce((a, p) => a + p.cells.filter(c => c.img && !printedOf(c.key)).length, 0);
+  return { r: r, rTotal: rTotal, rMiss: rMiss };
+}
+function pcUpdateRange(){
+  const st = pcRangeStats();
+  const el = $('#pc-range-hint');
+  if(el) el.textContent = st.r.total ? (cardRangeLabel(st.r) + ' · ' + st.r.pages.length + ' صفحة هتتطبع أو تتصدّر') : '';
+  const bm = $('#pc-print-missing');
+  if(bm){ bm.textContent = 'اطبع اللي ما اتطبعش' + (st.rMiss ? ' (' + st.rMiss + ')' : ''); bm.disabled = !st.rMiss; }
+  const ba = $('#pc-print-all');
+  if(ba){ ba.textContent = 'طباعة الملف كامل' + (st.rTotal ? ' (' + st.rTotal + ')' : ''); ba.disabled = !st.rTotal; }
+  const bdm = $('#pc-pdf-missing');
+  if(bdm) bdm.disabled = !st.rMiss;
+  const bda = $('#pc-pdf-all');
+  if(bda) bda.disabled = !st.rTotal;
+  const bxa = $('#pc-xlsx-all');
+  if(bxa) bxa.disabled = !st.rTotal;
+}
+/* إكسل «الملف كامل» للكارنيهات — فهرس بالكارنيهات في المدى */
+function cardsXlsx(rangePages){
+  const rows = [['م', 'العميل', 'رقم الأداء', 'النسبة', 'الصفحة', 'اتطبع']];
+  let n = 0;
+  (rangePages || []).forEach((p, pi) => {
+    (p.cells || []).forEach(c => {
+      if(!c.img) return;
+      n++;
+      rows.push([n, (c.cust && c.cust.name) || '', c.inv ? String(c.inv.code || '') : '', pct(c.share), pi + 1, printedOf(c.key) ? 'نعم' : 'لا']);
+    });
+  });
+  if(!n) return false;
+  download(sheetsToXlsxBlob([['كارنيهات العملاء', rows]]), 'كارنيهات-' + todayISO() + '.xlsx');
+  return true;
+}
+function pcXlsxAll(){
+  const r = pcRange();
+  if(!r.pages.length){ toast('مفيش صفحات في المدى ده', 'err'); return; }
+  if(!cardsXlsx(r.pages)){ toast('مفيش كارنيهات في المدى ده', 'err'); return; }
+  toast('تم تصدير ملف Excel', 'ok');
+}
+/* إكسل بطايق — فهرس بالصور في المدى */
+function trayXlsx(rangePages){
+  const rows = [['م', 'الصفحة', 'الصف', 'المكان', 'النسخة']];
+  let n = 0;
+  (rangePages || []).forEach((p, pi) => {
+    (p.rows || []).forEach(rw => {
+      [0, 1].forEach(col => {
+        const c = col === 0 ? (rw.card && rw.card.right) : (rw.card && rw.card.left);
+        if(!c) return;
+        n++;
+        rows.push([n, pi + 1, (rw.card && rw.card.row != null ? rw.card.row : 0) + 1, col === 0 ? 'اليمين' : 'الشمال', rw.copy || 1]);
+      });
+    });
+  });
+  if(!n) return false;
+  download(sheetsToXlsxBlob([['بطايق', rows]]), 'بطايق-' + todayISO() + '.xlsx');
+  return true;
+}
+function trXlsxAll(){
+  const r = trRange();
+  if(!r.pages.length){ toast('مفيش صفحات في المدى ده', 'err'); return; }
+  if(!trayXlsx(r.pages)){ toast('مفيش صور في المدى ده', 'err'); return; }
+  toast('تم تصدير ملف Excel', 'ok');
+}
+
+/* --- بطايق --- */
+function trPagesForPrint(){
+  const base = trayPagesRows();
+  return ui.trayDuplex ? trayDuplexPages(base) : base;
+}
+function trRange(){ return cardRangeOf(trPagesForPrint(), '#tr-from', '#tr-to'); }
+function trUpdateRangeHint(){
+  const r = trRange();
+  const el = $('#tr-range-hint');
+  if(el) el.textContent = r.total ? (cardRangeLabel(r) + ' · ' + r.pages.length + ' صفحة هتتطبع أو تتصدّر') : '';
+  const h = $('#tr-pages-hint');
+  if(h) h.textContent = r.total ? (r.total + ' صفحة' + (ui.trayDuplex ? ' · وش وضهر' : '')) : '';
+  const n = r.pages.reduce((a, p) => a + p.rows.reduce((b, rw) => b + (rw.card.right ? 1 : 0) + (rw.card.left ? 1 : 0), 0), 0);
+  const b1 = $('#tr-print-all'), b2 = $('#tr-pdf-all'), b3 = $('#tr-xlsx-all');
+  if(b1){ b1.textContent = 'طباعة الملف كامل' + (n ? ' (' + n + ')' : ''); b1.disabled = !n; }
+  if(b2) b2.disabled = !n;
+  if(b3) b3.disabled = !n;
+}
 
 async function cardPrintPdf(pages, name){
   const canvases = [];
@@ -7015,8 +7287,8 @@ function markCardsPrinted(pages){
   if(typeof renderPrintCards === 'function') renderPrintCards();
 }
 
-function cardPdfAllNow(onlyMissing){
-  const pages = cardPagesToPrint(onlyMissing);
+function cardPdfAllNow(onlyMissing, pagesOverride){
+  const pages = pagesOverride || cardPagesToPrint(onlyMissing);
   if(!pages.length || !pages.some(p => p.cells.some(c => c.img))){ toast('مفيش حاجة تتصدّر', 'err'); return; }
   cardPrintPdf(pages, 'كارنيهات-' + todayISO() + '.pdf');
 }
@@ -7053,17 +7325,12 @@ function renderPrintCards(){
   const pctv = total ? Math.round(printed / total * 100) : 0;
   const roBtn = $('#pc-reset-order');
   if(roBtn) roBtn.disabled = !((Array.isArray(state.cardOrder) && state.cardOrder.length) ||
-    (state.cardTrash && Object.keys(state.cardTrash).length));
+    (state.cardTrash && Object.keys(state.cardTrash).length) ||
+    (state.cardSlotTrash && Object.keys(state.cardSlotTrash).length) ||
+    (state.trayHide && Object.keys(state.trayHide).length));
   const pr = $('#pc-progress');
   if(pr) pr.textContent = total ? ('هيتطبع ' + total + ' كارنيه على ' + pages.length + ' صفحة · اتطبع قبل كده ' + printed + ' · فاضل ' + miss) : '';
-  const bm = $('#pc-print-missing');
-  if(bm){ bm.textContent = 'اطبع اللي ما اتطبعش' + (miss ? ' (' + miss + ')' : ''); bm.disabled = !miss; }
-  const ba = $('#pc-print-all');
-  if(ba){ ba.textContent = 'اطبع الكل' + (total ? ' (' + total + ')' : ''); ba.disabled = !total; }
-  const bdm = $('#pc-pdf-missing');
-  if(bdm) bdm.disabled = !miss;
-  const bda = $('#pc-pdf-all');
-  if(bda) bda.disabled = !total;
+  pcUpdateRange();
   const bar = $('#pc-bar');
   if(bar) bar.style.width = pctv + '%';
   const has = total > 0;
@@ -7108,6 +7375,7 @@ async function renderCardsPreview(){
       : '<div class="empty" style="margin:0"><b>المعاينة مش ظاهرة</b>الطباعة والـPDF شغالين عادي.</div>';
   }
   renderCardBtns(p);
+  bindCpvSwipe();
   if(lbl) lbl.textContent = 'صفحة ' + (ui.cpvIdx + 1) + ' من ' + pages.length;
   if(hint){
     const ords = p.cells.map(c => c.ord).filter(Boolean);
@@ -7166,10 +7434,14 @@ function renderCardBtns(p){
 async function resetCardOrder(){
   const ord = Array.isArray(state.cardOrder) ? state.cardOrder : [];
   const trash = (state.cardTrash && typeof state.cardTrash === 'object') ? state.cardTrash : {};
-  const n = Object.keys(trash).length;
+  const slots = (state.cardSlotTrash && typeof state.cardSlotTrash === 'object') ? state.cardSlotTrash : {};
+  const hide = (state.trayHide && typeof state.trayHide === 'object') ? state.trayHide : {};
+  const n = Object.keys(trash).length + Object.keys(slots).length + Object.keys(hide).length;
   if(!ord.length && !n){ toast('الترتيب أصلاً ترتيب الكشوفات ومفيش صور ممسوحة', ''); return; }
   state.cardOrder = [];
   state.cardTrash = {};
+  state.cardSlotTrash = {};
+  state.trayHide = {};
   save();
   ui.cpvIdx = 0;
   await cardsRefresh();
@@ -7177,7 +7449,25 @@ async function resetCardOrder(){
 }
 
 /* تحريك الكارنيهات بالصباع جوه المعاينة — زي تاب «بطايق» */
-let CPV_DRAG = null;
+let CPV_DRAG = null, CPV_ARM = null, CPV_LAST_DRAG = 0;
+function onCpvArmMove(e){
+  const A = CPV_ARM;
+  if(!A) return;
+  if(!A.armed){
+    if(Math.abs(e.clientX - A.x) + Math.abs(e.clientY - A.y) > 12){ clearTimeout(A.timer); CPV_ARM = null; }
+    return;
+  }
+  onCpvMove(e);
+}
+function onCpvArmUp(e){
+  window.removeEventListener('pointermove', onCpvArmMove);
+  window.removeEventListener('pointerup', onCpvArmUp);
+  window.removeEventListener('pointercancel', onCpvArmUp);
+  const A = CPV_ARM;
+  CPV_ARM = null;
+  if(A && !A.armed){ clearTimeout(A.timer); return; }
+  if(A && A.armed){ CPV_LAST_DRAG = Date.now(); onCpvUp(e); }
+}
 function bindCardDrag(){
   const box = $('#cpv-btns');
   if(!box) return;
@@ -7185,10 +7475,18 @@ function bindCardDrag(){
     if(e.target.closest('[data-cdel]')) return;
     const cell = e.target.closest('.ccell');
     if(!cell) return;
-    CPV_DRAG = { idx: Number(cell.dataset.cell), x: e.clientX, y: e.clientY, moved: false, ghost: null };
-    window.addEventListener('pointermove', onCpvMove);
-    window.addEventListener('pointerup', onCpvUp);
-    window.addEventListener('pointercancel', onCpvUp);
+    /* زي بطايق: نقل الكارنيه بضغطة مطوّلة، والسحب السريع بيقلّب الصفحة */
+    if(CPV_ARM) clearTimeout(CPV_ARM.timer);
+    CPV_ARM = { idx: Number(cell.dataset.cell), x: e.clientX, y: e.clientY, armed: false,
+      timer: setTimeout(() => {
+        if(!CPV_ARM) return;
+        CPV_ARM.armed = true;
+        CPV_LAST_DRAG = Date.now();
+        CPV_DRAG = { idx: CPV_ARM.idx, x: CPV_ARM.x, y: CPV_ARM.y, moved: false, ghost: null };
+      }, 180) };
+    window.addEventListener('pointermove', onCpvArmMove);
+    window.addEventListener('pointerup', onCpvArmUp);
+    window.addEventListener('pointercancel', onCpvArmUp);
   };
 }
 function cpvCellUnder(x, y){
@@ -7866,6 +8164,7 @@ function bind(){
 
   /* ---------- الطباعة: كارنيهات ---------- */
   $$('#print-tabs [data-ptab]').forEach(b => b.onclick = () => setPrintTab(b.dataset.ptab));
+  bindPvSwipe();
   const pvPrev = $('#pv-prev'); if(pvPrev) pvPrev.onclick = () => { if(ui.pvPage > 0){ ui.pvPage--; renderStmtPreview(); } };
   const pvNext = $('#pv-next'); if(pvNext) pvNext.onclick = () => { const all = filePages(); if(ui.pvPage < all.length - 1){ ui.pvPage++; renderStmtPreview(); } };
   const pvP = $('#pv-print'); if(pvP) pvP.onclick = pvPrintCurrent;
@@ -7875,6 +8174,9 @@ function bind(){
   const pvDA = $('#pv-pdf-all'); if(pvDA) pvDA.onclick = pvPdfAll;
   const pvXA = $('#pv-xlsx-all'); if(pvXA) pvXA.onclick = pvXlsxAll;
   ['#pv-from', '#pv-to'].forEach(sel => { const el = $(sel); if(el){ el.oninput = pvUpdateRangeHint; el.onchange = pvUpdateRangeHint; } });
+  const trPrev = $('#tr-prev'); if(trPrev) trPrev.onclick = () => trGo(-1);
+  const trNext = $('#tr-next'); if(trNext) trNext.onclick = () => trGo(1);
+  bindTrSwipe();
   const cpvPrev = $('#cpv-prev'); if(cpvPrev) cpvPrev.onclick = () => { if(ui.cpvIdx > 0){ ui.cpvIdx--; renderCardsPreview(); } };
   const cpvNext = $('#cpv-next'); if(cpvNext) cpvNext.onclick = () => { const n = cardsPagesForPrint(false).length; if(ui.cpvIdx < n - 1){ ui.cpvIdx++; renderCardsPreview(); } };
   const pcReset = $('#pc-reset-order');
@@ -7894,13 +8196,21 @@ function bind(){
   const goCards = $('#pc-go-cards');
   if(goCards) goCards.onclick = () => { go('cards'); };
   const pm = $('#pc-print-missing');
-  if(pm) pm.onclick = () => cardsPrint(true);
+  if(pm) pm.onclick = () => { const r = pcRange(); if(!r.pages.length){ toast('مفيش صفحات في المدى ده', 'err'); return; } cardsPrintNow(true, cardsPagesForPrint(true, r.pages)); };
   const pa = $('#pc-print-all');
-  if(pa) pa.onclick = () => cardsPrint(false);
+  if(pa) pa.onclick = () => { const r = pcRange(); if(!r.pages.length){ toast('مفيش صفحات في المدى ده', 'err'); return; } cardsWarn(() => cardsPrintNow(false, r.pages)); };
   const pd = $('#pc-pdf-all');
-  if(pd) pd.onclick = () => cardPdfAll(false);
+  if(pd) pd.onclick = () => { const r = pcRange(); if(!r.pages.length){ toast('مفيش صفحات في المدى ده', 'err'); return; } cardPdfAllNow(false, r.pages); };
   const pdm = $('#pc-pdf-missing');
-  if(pdm) pdm.onclick = () => cardPdfAll(true);
+  if(pdm) pdm.onclick = () => { const r = pcRange(); if(!r.pages.length){ toast('مفيش صفحات في المدى ده', 'err'); return; } cardPdfAllNow(true, cardsPagesForPrint(true, r.pages)); };
+  ['#pc-from', '#pc-to'].forEach(sel => { const el = $(sel); if(el){ el.oninput = pcUpdateRange; el.onchange = pcUpdateRange; } });
+  const pcXlsx = $('#pc-xlsx-all'); if(pcXlsx) pcXlsx.onclick = pcXlsxAll;
+  const trXlsx = $('#tr-xlsx-all'); if(trXlsx) trXlsx.onclick = trXlsxAll;
+  const trPrint = $('#tr-print-all');
+  if(trPrint) trPrint.onclick = () => { const r = trRange(); if(!r.pages.length){ toast('مفيش صفحات في المدى ده', 'err'); return; } trayPrintNow(false, r.pages); };
+  const trPdf = $('#tr-pdf-all');
+  if(trPdf) trPdf.onclick = () => { const r = trRange(); if(!r.pages.length){ toast('مفيش صفحات في المدى ده', 'err'); return; } trayPrintNow(true, r.pages); };
+  ['#tr-from', '#tr-to'].forEach(sel => { const el = $(sel); if(el){ el.oninput = trUpdateRangeHint; el.onchange = trUpdateRangeHint; } });
 
   /* ---------- إكسل المراجعة ---------- */
   const rv = $('#btn-review-xlsx');
