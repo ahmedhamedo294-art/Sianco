@@ -283,10 +283,14 @@ table.pv tr.warn td{background:#fff7e6}
 .pvbox img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 2px 8px rgba(16,24,40,.12);background:#fff}
 .cpvw{position:relative;line-height:0}
 .cpvbtns{position:absolute;inset:0;pointer-events:none}
-.cpvbtns .cb{position:absolute;display:flex;gap:4px;pointer-events:auto;transform:translateY(-50%)}
-.cpvbtns .cb button{width:26px;height:26px;border-radius:50%;border:1px solid rgba(16,24,40,.18);background:rgba(255,255,255,.94);color:#33415a;font-size:15px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1px 4px rgba(16,24,40,.18)}
-.cpvbtns .cb button:disabled{opacity:.3}
-.cpvbtns .cb button.del{color:#b42318}
+.cpvbtns .ccell{position:absolute;pointer-events:auto;touch-action:pan-y;border-radius:9px}
+.cpvbtns .ccell.over{outline:2px dashed #0f6b5f;outline-offset:-4px;background:rgba(15,107,95,.09)}
+.cpvbtns .ccell .cdel2{position:absolute;left:5px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;
+  border:1px solid rgba(16,24,40,.18);background:rgba(255,255,255,.95);color:#b42318;font-size:15px;font-weight:700;line-height:1;
+  display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1px 4px rgba(16,24,40,.18)}
+.cpdrag{position:fixed;z-index:9999;pointer-events:none;border:2px solid #0f6b5f;border-radius:9px;overflow:hidden;
+  background:#fff;box-shadow:0 10px 24px rgba(16,24,40,.3);opacity:.92}
+.cpdrag img{position:absolute;max-width:none}
 .switchrow{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;background:#fbfcfd;cursor:pointer}
 .switchrow input{width:20px;height:20px;flex:0 0 auto;accent-color:var(--brand)}
 .switchrow span{font-size:13px;font-weight:600;color:#33415a;line-height:1.4}
@@ -1031,7 +1035,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
           </div>
           <div class="empty" id="pc-empty" hidden style="margin:6px 0 0">
             <b>مفيش كارنيهات متصوّرة لسه</b>
-            الكارنيهات صور بتصوّرها إنت. من تاب <b>العملاء</b> ← «صورة الكارنيه»: اختار العميل، وبعدين «من المعرض» — أو استوردهم مرة واحدة من تاب <b>البيانات</b> ← «استيراد كارنيهات». أول ما تضيف صورة، المعاينة والأزرار تظهر هنا.
+            الكارنيهات صور بتصوّرها إنت. من تاب <b>العملاء</b> ← «بيانات العملاء»: دوس ✎ على العميل وضيف صورته من هناك — أو استوردهم مرة واحدة من تاب <b>البيانات</b> ← «استيراد كارنيهات». أول ما تضيف صورة، المعاينة والأزرار تظهر هنا.
             <div style="margin-top:10px"><button type="button" class="btn sm primary" id="pc-go-cards">روح للكارنيهات</button></div>
           </div>
           <div class="pbar" id="pc-barwrap"><i id="pc-bar" style="width:0"></i></div>
@@ -1039,7 +1043,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
             <span><em class="dn">✓</em>اتطبع</span>
             <span><em class="nd">•</em>ما اتطبعش</span>
           </div>
-          <p class="hint" style="margin-top:6px">الترتيب زي الكشف بالظبط (10% ثم 20% ثم 30%، وكل صف فاتورة) — 10 كارنيهات في الصفحة. من المعاينة تقدر تحرّك أي كارنيه يمين أو شمال، أو تشيله. العلامات والأزرار دي في المعاينة بس — الورقة المطبوعة بتطلع فاضية.</p>
+          <p class="hint" style="margin-top:6px">الترتيب زي الكشف بالظبط (10% ثم 20% ثم 30%، وكل صف فاتورة) — 10 كارنيهات في الصفحة. اسحب أي كارنيه بصباعك يمين أو شمال وحطّه في المكان اللي تعايزه، والترتيب بيتحفظ لوحده. ✕ بتشيل الكارنيه. العلامات والأزرار دي في المعاينة بس — الورقة المطبوعة بتطلع فاضية.</p>
         </div>
         <p class="hint" style="margin:0 0 10px">على الآيفون «اطبع» بيجهّز نفس ملف الـPDF ويفتح ورقة المشاركة — اطبع منه أو احفظه في الملفات. الطباعة من المتصفح نفسه بتطلع بمقاس غلط وبهيدر سفاري.</p>
         <div class="card">
@@ -1060,7 +1064,6 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="innertabs" id="cust-tabs">
         <button type="button" class="on" data-ctab="add">إضافة عميل</button>
         <button type="button" data-ctab="list">بيانات العملاء</button>
-        <button type="button" data-ctab="card">صورة الكارنيه</button>
       </div>
 
       <div class="dsub" id="ct-add">
@@ -1080,7 +1083,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
               <button type="button" class="btn sm primary" id="c-card-cam">صوّر الكارنيه</button>
               <button type="button" class="btn sm" id="c-card-lib">من الصور</button>
             </div>
-            <div class="hint" id="c-card-hint" style="margin-top:8px">ينفع تضيفها دلوقتي أو بعدين من تاب «صورة الكارنيه».</div>
+            <div class="hint" id="c-card-hint" style="margin-top:8px">ينفع تضيفها دلوقتي، أو بعدين: من «بيانات العملاء» دوس ✎ على العميل.</div>
             <input type="file" id="c-card-cam-in" accept="image/*" capture="environment" class="pickinput">
             <input type="file" id="c-card-lib-in" accept="image/*" class="pickinput">
           </div>
@@ -1096,7 +1099,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="dsub" id="ct-list" hidden>
       <div class="card">
         <div class="card-head"><h2>بيانات العملاء</h2><span class="hint" id="cust-count"></span></div>
-        <div class="searchbar sticksearch">
+        <div class="searchbar">
           <input id="cust-search" placeholder="ابحث بالاسم أو رقم الأداء">
           <span class="ic">⌕</span>
         </div>
@@ -1104,28 +1107,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       </div>
       </div>
 
-      <div class="dsub" id="ct-card" hidden>
-        <div class="card">
-          <div class="card-head"><h2>صورة الكارنيه</h2><span class="hint">لأي عميل متضاف</span></div>
-          <div class="field"><span>العميل</span>
-            <input id="cc-cust-inp" type="text" readonly placeholder="مثال: اسم العميل - 12345" autocomplete="off" inputmode="none">
-            <select id="cc-cust" hidden></select>
-          </div>
-          <div class="actions">
-            <button type="button" class="btn sm primary" id="cc-cam">صوّر الكارنيه</button>
-            <button type="button" class="btn sm" id="cc-lib">من الصور</button>
-            <button type="button" class="btn sm" id="cc-file">من الملفات</button>
-          </div>
-          <input type="file" id="cc-cam-in" accept="image/*" capture="environment" class="pickinput">
-          <input type="file" id="cc-lib-in" accept="image/*" class="pickinput">
-          <input type="file" id="cc-file-in" accept="image/*" multiple class="pickinput">
-        </div>
 
-        <div class="card">
-          <div class="card-head"><h2>العملاء وصورة الكارنيه</h2><span class="hint" id="cc-hint"></span></div>
-          <div id="cc-list"></div>
-        </div>
-      </div>
     </section>
 
     <!-- ============ DATA ============ -->
@@ -1435,7 +1417,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59ze — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59zf — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -2232,9 +2214,9 @@ function closeCodePicker(){
 }
 
 function openCodePicker(mode){
-  ui.codePickMode = (mode === 'card' || mode === 'cc') ? mode : 'entry';
+  ui.codePickMode = (mode === 'card') ? mode : 'entry';
   const cardMode = ui.codePickMode === 'card';
-  const ccMode = ui.codePickMode === 'cc';
+  const ccMode = false;
   const inp = $('#f-code');
   const cur = (cardMode || ccMode) ? 0 : (Number(pasteDigits((inp && inp.value) || '').replace(/\D/g, '')) || ui.lastCode || 0);
   const seen = {}, rows = [];
@@ -2278,13 +2260,6 @@ function openCodePicker(mode){
         ui.cardCust = pid;
         const csel = $('#card-cust'); if(csel) csel.value = ui.cardCust;
         renderCardsTab();
-        return;
-      }
-      if(ui.codePickMode === 'cc'){
-        ui.ccCust = b.dataset.id || '';
-        const csel2 = $('#cc-cust'); if(csel2) csel2.value = ui.ccCust;
-        closeCodePicker();
-        renderCustCardTab();
         return;
       }
       const code = b.dataset.code;
@@ -2753,9 +2728,18 @@ function resetCustForm(){
   const tt2 = $('#cust-form-title'); if(tt2) tt2.textContent = 'إضافة عميل جديد';
 }
 
+/* صورة الكارنيه اللي بتتختار من فورم العميل — بتتحفظ مع العميل (جديد أو تعديل) */
+function attachPickedCard(file, id){
+  if(!file || !id) return;
+  ui.custCardFile = null;
+  cardAddFiles([file], id, 'one');
+}
+
 function submitCustomer(e){
   markFirstUse();
   if(e) e.preventDefault();
+  const cardFile = ui.custCardFile || null;
+  const editId = ui.custEditId || null;
   const code = normCode($('#c-code').value);
   const name = $('#c-name').value.trim();
   const share = Number($('#c-share').value);
@@ -2777,11 +2761,12 @@ function submitCustomer(e){
           rows: [['العميل دلوقتي', c.name + ' · ' + c.code + ' · ' + pct(c.share)],
                  ['هيبقى', name + ' · ' + code + ' · ' + pct(share)]],
           ok: 'أكّد التعديل',
-          onOk: () => { applyCustomerEdit(c, { code, name, share }); }
+          onOk: () => { applyCustomerEdit(c, { code, name, share }); attachPickedCard(cardFile, editId); }
         });
         return;
       }
       applyCustomerEdit(c, { code, name, share });
+      attachPickedCard(cardFile, editId);
     }
     resetCustForm();
   }else{
@@ -2793,13 +2778,10 @@ function submitCustomer(e){
   }
   save();
   render();
-  if(ui.custCardFile && ui.lastCustId){
-    const f = ui.custCardFile;
-    ui.custCardFile = null;
-    cardAddFiles([f], ui.lastCustId, 'one');
-    const hint = $('#c-card-hint');
-    if(hint) hint.textContent = 'ينفع تضيفها دلوقتي أو بعدين من تاب «صورة الكارنيه».';
-  }
+  if(cardFile && !editId) attachPickedCard(cardFile, ui.lastCustId);
+  if(ui.custCardFile === cardFile) ui.custCardFile = null;
+  const hint = $('#c-card-hint');
+  if(hint) hint.textContent = 'ينفع تضيفها دلوقتي، أو بعدين: من «بيانات العملاء» دوس ✎ على العميل.';
 }
 
 function applyCustomerEdit(c, next){
@@ -6271,18 +6253,6 @@ function applyCardOrder(seq){
   return out;
 }
 function cardOrderKeys(){ return cardsSeqRaw().map(c => c.key); }
-/* تحريك كارنيه مكان واحد يمين (dir=-1) أو شمال (dir=+1) */
-function cardMove(key, dir){
-  const keys = cardOrderKeys();
-  const i = keys.indexOf(key);
-  if(i < 0) return false;
-  const j = i + dir;
-  if(j < 0 || j >= keys.length) return false;
-  const t = keys[i]; keys[i] = keys[j]; keys[j] = t;
-  state.cardOrder = keys;
-  save();
-  return true;
-}
 /* حذف كارنيه واحد بس — الصورة بتتشال من الجهاز، وبيرجع بـ«تراجع» */
 function askCardDelete(key){
   const seq = cardsSeqRaw();
@@ -6290,7 +6260,7 @@ function askCardDelete(key){
   if(!c){ toast('الكارنيه مش موجود', 'err'); return; }
   askConfirm({
     title: 'حذف كارنيه',
-    sub: 'صورة الكارنيه هتتشال من البرنامج (ومن تاب «صورة الكارنيه» كمان). الخانة بتاعتها في الصفحة هتفضل فاضية لأن صف الكشف لسه موجود — ترجّعها في أي وقت بـ«تراجع» أو بصورة جديدة من العملاء.',
+    sub: 'صورة الكارنيه هتتشال من البرنامج. الخانة بتاعتها في الصفحة هتفضل فاضية لأن صف الكشف لسه موجود — ترجّعها بـ«تراجع» أو بصورة جديدة من «بيانات العملاء» ← ✎.',
     rows: [['العميل', c.cust.name], ['رقم الأداء', String(c.inv ? c.inv.code : c.cust.code)], ['النسبة', pct(c.share)]],
     ok: 'احذف الكارنيه',
     danger: true,
@@ -6356,7 +6326,7 @@ function cardCellHtml(c){
 
 function cardsGridHtml(pages, opts){
   opts = opts || {};
-  if(!pages.length) return '<div class="empty"><b>مفيش صور كارنيهات</b>صوّر كارنيه العميل من تاب <b>العملاء</b> ← «صورة الكارنيه»، أو استورد ملف الكارنيهات من تاب <b>البيانات</b> ← «استيراد كارنيهات».</div>';
+  if(!pages.length) return '<div class="empty"><b>مفيش صور كارنيهات</b>صوّر كارنيه العميل من <b>العملاء</b> ← «بيانات العملاء» ← ✎، أو استورد ملف الكارنيهات من تاب <b>البيانات</b> ← «استيراد كارنيهات».</div>';
   const all = pages.reduce((a, p) => a.concat(p.cells), []);
   const total = all.filter(c => c.img).length;
   const empties = all.length - total;
@@ -7049,14 +7019,13 @@ function cardPdfAllNow(onlyMissing){
 /* ==================================================================
    تابات العملاء والطباعة
    ================================================================== */
-const CUST_TABS = ['add', 'list', 'card'];
+const CUST_TABS = ['add', 'list'];
 function setCustTab(name){
   if(CUST_TABS.indexOf(name) < 0) name = 'add';
   ui.custTab = name;
   $$('#view-customers .dsub').forEach(d => { d.hidden = d.id !== 'ct-' + name; });
   $$('#cust-tabs [data-ctab]').forEach(b => b.classList.toggle('on', b.dataset.ctab === name));
   window.scrollTo(0, 0);
-  if(name === 'card') renderCustCardTab();
 }
 function setPrintTab(name){
   if(name !== 'cards') name = 'stmt';
@@ -7067,46 +7036,6 @@ function setPrintTab(name){
   if(name === 'cards') renderPrintCards();
 }
 
-function renderCustCardTab(){
-  const sel = $('#cc-cust');
-  if(!sel) return;
-  const cur = sel.value;
-  const list = state.customers.slice().sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-  sel.innerHTML = '<option value="">— اختار العميل —</option>' +
-    list.map(c => '<option value="' + esc(c.id) + '">' + esc(c.name) + ' — ' + esc(c.code) + ' (' + pct(c.share) + ')</option>').join('');
-  sel.value = (cur && list.some(c => c.id === cur)) ? cur : (ui.ccCust || '');
-  ui.ccCust = sel.value;
-  const cinp = $('#cc-cust-inp');
-  if(cinp){
-    const picked = list.find(c => c.id === ui.ccCust);
-    cinp.value = picked ? (picked.name + ' - ' + picked.code) : '';
-  }
-
-  const box = $('#cc-list');
-  if(!box) return;
-  const rows = list.map(c => ({ c: c, imgs: cardsOf(c.id) }))
-    .sort((a, b) => (b.imgs.length ? 1 : 0) - (a.imgs.length ? 1 : 0) || a.c.name.localeCompare(b.c.name, 'ar'));
-  const missing = rows.filter(r => !r.imgs.length).length;
-  const h = $('#cc-hint');
-  if(h) h.textContent = missing ? ('ناقص ' + missing) : 'كل العملاء عندهم صور';
-  if(!rows.length){ box.innerHTML = '<div class="empty"><b>مفيش عملاء</b>ضيف عميل الأول.</div>'; return; }
-  box.innerHTML = rows.slice(0, 300).map(r => {
-    const img = r.imgs[0];
-    return '<div class="crow">' +
-      '<div class="thumb' + (img ? '' : ' none') + '">' + (img ? '<img src="' + img.url + '" alt="">' : 'مفيش') + '</div>' +
-      '<div class="who"><b>' + esc(r.c.name) + '</b><span>' + esc(r.c.code) + ' · ' + pct(r.c.share) + '</span></div>' +
-      '<span class="state ' + (img ? 'has' : 'no') + '">' + (img ? 'فيه صورة' : 'مفيش صورة') + '</span>' +
-      '<button class="btn sm ' + (img ? '' : 'primary') + '" data-ccgo="' + esc(r.c.id) + '">' + (img ? 'تغيير' : 'أضف صورة') + '</button>' +
-      '</div>';
-  }).join('');
-  $$('#cc-list [data-ccgo]').forEach(b => b.onclick = () => {
-    $('#cc-cust').value = b.dataset.ccgo;
-    ui.ccCust = b.dataset.ccgo;
-    renderCustCardTab();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    try{ $('#cc-cam').focus(); }catch(e){}
-  });
-}
 
 function renderPrintCards(){
   const pages = cardsPagesForPrint(false);
@@ -7209,23 +7138,101 @@ function renderCardBtns(p){
   const box = $('#cpv-btns');
   if(!box) return;
   const cells = (p && p.cells) || [];
-  const all = cardOrderKeys();
   const rects = cardCellRects(cells.length);
   let html = '';
   cells.forEach((c, i) => {
     const r = rects[i];
-    if(!r || !c.img) return;
-    const gi = all.indexOf(c.key);
-    html += '<div class="cb" style="left:' + (r.l + r.w * 0.02).toFixed(2) + '%;top:' + (r.t + r.h * 0.5).toFixed(2) + '%">' +
-      '<button type="button" data-cmove="' + esc(c.key) + '" data-dir="-1"' + (gi <= 0 ? ' disabled' : '') + ' title="حرّكه يمين">▶</button>' +
-      '<button type="button" data-cmove="' + esc(c.key) + '" data-dir="1"' + (gi < 0 || gi >= all.length - 1 ? ' disabled' : '') + ' title="حرّكه شمال">◀</button>' +
-      (c.img ? '<button type="button" class="del" data-cdel="' + esc(c.key) + '" title="حذف الكارنيه">✕</button>' : '') + '</div>';
+    if(!r) return;
+    html += '<div class="ccell" data-cell="' + i + '" style="left:' + r.l.toFixed(2) + '%;top:' + r.t.toFixed(2) +
+      '%;width:' + r.w.toFixed(2) + '%;height:' + r.h.toFixed(2) + '%">' +
+      (c.img ? '<button type="button" class="cdel2" data-cdel="' + esc(c.key) + '" title="حذف الكارنيه">✕</button>' : '') +
+      '</div>';
   });
   box.innerHTML = html;
-  $$('#cpv-btns [data-cmove]').forEach(b => b.onclick = () => {
-    if(cardMove(b.dataset.cmove, Number(b.dataset.dir))) renderPrintCards();
-  });
   $$('#cpv-btns [data-cdel]').forEach(b => b.onclick = () => askCardDelete(b.dataset.cdel));
+  bindCardDrag();
+}
+
+/* تحريك الكارنيهات بالصباع جوه المعاينة — زي تاب «بطايق» */
+let CPV_DRAG = null;
+function bindCardDrag(){
+  const box = $('#cpv-btns');
+  if(!box) return;
+  box.onpointerdown = e => {
+    if(e.target.closest('[data-cdel]')) return;
+    const cell = e.target.closest('.ccell');
+    if(!cell) return;
+    CPV_DRAG = { idx: Number(cell.dataset.cell), x: e.clientX, y: e.clientY, moved: false, ghost: null };
+    window.addEventListener('pointermove', onCpvMove);
+    window.addEventListener('pointerup', onCpvUp);
+    window.addEventListener('pointercancel', onCpvUp);
+  };
+}
+function cpvCellUnder(x, y){
+  const el = document.elementFromPoint(x, y);
+  return el ? el.closest('#cpv-btns .ccell') : null;
+}
+function onCpvMove(e){
+  const D = CPV_DRAG;
+  if(!D) return;
+  const dx = e.clientX - D.x, dy = e.clientY - D.y;
+  if(!D.moved){
+    if(Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;   /* سكرول عادي مش سحب */
+    const pv = document.querySelector('#cpv-box img');
+    const src = document.querySelectorAll('#cpv-btns .ccell')[D.idx];
+    if(!pv || !src) return;
+    D.moved = true;
+    const r = src.getBoundingClientRect(), pr = pv.getBoundingClientRect();
+    const g = document.createElement('div');
+    g.className = 'cpdrag';
+    g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
+    g.style.left = (e.clientX - r.width / 2) + 'px';
+    g.style.top = (e.clientY - r.height / 2) + 'px';
+    const im = document.createElement('img');
+    im.src = pv.src;
+    im.style.width = pr.width + 'px'; im.style.height = pr.height + 'px';
+    im.style.left = (pr.left - r.left) + 'px'; im.style.top = (pr.top - r.top) + 'px';
+    g.appendChild(im);
+    document.body.appendChild(g);
+    D.ghost = g;
+  }
+  if(D.ghost){
+    const gr = D.ghost.getBoundingClientRect();
+    D.ghost.style.left = (e.clientX - gr.width / 2) + 'px';
+    D.ghost.style.top = (e.clientY - gr.height / 2) + 'px';
+  }
+  $$('#cpv-btns .ccell.over').forEach(x => x.classList.remove('over'));
+  const t = cpvCellUnder(e.clientX, e.clientY);
+  if(t) t.classList.add('over');
+  try{ e.preventDefault(); }catch(err){}
+}
+function onCpvUp(e){
+  window.removeEventListener('pointermove', onCpvMove);
+  window.removeEventListener('pointerup', onCpvUp);
+  window.removeEventListener('pointercancel', onCpvUp);
+  const D = CPV_DRAG;
+  CPV_DRAG = null;
+  if(D && D.ghost) D.ghost.remove();
+  $$('#cpv-btns .ccell.over').forEach(x => x.classList.remove('over'));
+  if(!D || !D.moved) return;
+  const t = cpvCellUnder(e.clientX, e.clientY);
+  if(!t) return;
+  const to = Number(t.dataset.cell);
+  if(to === D.idx) return;
+  if(cardMoveTo(D.idx, to)) renderPrintCards();
+}
+/* نقل كارنيه من خانة لخانة في نفس الصفحة (الأرقام جوه الصفحة) */
+function cardMoveTo(from, to){
+  const pages = cardsPagesForPrint(false);
+  const base = pages.slice(0, ui.cpvIdx).reduce((a, p) => a + p.cells.length, 0);
+  const keys = cardOrderKeys();
+  const i = base + from, t = base + to;
+  if(i < 0 || i >= keys.length || t < 0 || t >= keys.length) return false;
+  const k = keys.splice(i, 1)[0];
+  keys.splice(t, 0, k);
+  state.cardOrder = keys;
+  save();
+  return true;
 }
 
 /* ---------------- تصدير القائمة المرجعية ---------------- */
@@ -7815,26 +7822,8 @@ function bind(){
     };
   });
 
-  /* ---------- العملاء: التابات وصورة الكارنيه ---------- */
+  /* ---------- العملاء ---------- */
   $$('#cust-tabs [data-ctab]').forEach(b => b.onclick = () => setCustTab(b.dataset.ctab));
-  const ccCust = $('#cc-cust');
-  if(ccCust) ccCust.onchange = () => { ui.ccCust = ccCust.value; };
-  const ccInp = $('#cc-cust-inp');
-  if(ccInp){ ccInp.onclick = () => openCodePicker('cc'); ccInp.onfocus = () => openCodePicker('cc'); }
-  const ccPick = () => {
-    if(!ui.ccCust){ toast('اختار العميل الأول', 'err'); return false; }
-    return true;
-  };
-  const ccCam = $('#cc-cam');
-  if(ccCam) ccCam.onclick = () => { if(ccPick()) $('#cc-cam-in').click(); };
-  const ccLib = $('#cc-lib');
-  if(ccLib) ccLib.onclick = () => { if(ccPick()) $('#cc-lib-in').click(); };
-  const ccFile = $('#cc-file');
-  if(ccFile) ccFile.onclick = () => { if(ccPick()) $('#cc-file-in').click(); };
-  ['#cc-cam-in', '#cc-lib-in', '#cc-file-in'].forEach(sel => {
-    const el = $(sel);
-    if(el) el.onchange = e => { const fs = Array.from(e.target.files || []); e.target.value = ''; cardAddFiles(fs, ui.ccCust, 'one'); renderCustCardTab(); };
-  });
   const cCardCam = $('#c-card-cam');
   if(cCardCam) cCardCam.onclick = () => $('#c-card-cam-in').click();
   const cCardLib = $('#c-card-lib');
@@ -7847,7 +7836,7 @@ function bind(){
       if(!f) return;
       ui.custCardFile = f;
       const hint = $('#c-card-hint');
-      if(hint) hint.textContent = 'هتتحفظ مع العميل أول ما تدوس «إضافة العميل».';
+      if(hint) hint.textContent = 'هتتحفظ مع العميل أول ما تدوس «' + (ui.custEditId ? 'حفظ التعديل' : 'إضافة العميل') + '».';
     };
   });
 
@@ -8412,7 +8401,7 @@ function startApp(fresh){
   setEntryMode('form');
   setCustTab('add');
   setPrintTab('stmt');
-  cardsLoad().then(() => { renderCardsTab(); renderPrintCards(); renderCustCardTab(); });
+  cardsLoad().then(() => { renderCardsTab(); renderPrintCards(); });
   const bootHash = location.hash || '';
   const tab = routeFromHash();
   go(tab, { share: ui.share });
