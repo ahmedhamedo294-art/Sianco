@@ -179,6 +179,7 @@ main{padding-top:14px}
 .stab.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-dark)}
 .stab.on .n{background:var(--brand);color:#fff}
 #data-tabs{margin-bottom:14px;display:block}
+.dtrow .stab:only-child{grid-column:1 / -1}
 .dtrow{display:flex;gap:8px}
 #data-tabs .dtrow .stab{flex:1 1 0;min-width:0;justify-content:center;padding:9px 4px;font-size:11.5px;white-space:nowrap;gap:4px}
 .dtrow2{justify-content:center;margin-top:6px}
@@ -508,9 +509,12 @@ table.stmt td.act{white-space:nowrap;padding:5px 4px}
   html,body{background:#fff!important;margin:0!important;padding:0!important}
   body>*{display:none!important}
   #print-root{display:block!important}
-  .pp{page-break-after:always;break-after:page;margin:0;padding:0;line-height:0;overflow:hidden;text-align:center}
+  .pp{page-break-after:always;break-after:page;margin:0;padding:0;line-height:0;overflow:hidden;text-align:center;width:210mm;height:297mm}
   .pp:last-child{page-break-after:auto;break-after:auto}
-  .pp img{display:inline-block;width:99.3%;height:auto;margin:0;padding:0;border:0}
+  /* مقاس ثابت بالمليمتر — مش نسبة من عرض الأب، عشان أي محرّك طباعة يحترمه */
+  .pp img{display:block;width:210mm;height:297mm;margin:0;padding:0;border:0;object-fit:contain}
+  #print-root[data-orient="landscape"] .pp{width:297mm;height:210mm}
+  #print-root[data-orient="landscape"] .pp img{width:297mm;height:210mm}
 }
 
 @media (max-width:719px){
@@ -1125,6 +1129,15 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
         </div>
         <div class="cust-list" id="cust-list"></div>
       </div>
+      <div class="card" id="iosec-cards">
+        <div class="card-head"><h2>استيراد كارنيهات</h2><span class="hint" id="ci-hint"></span></div>
+        <p class="hint" style="margin-bottom:10px">ملف واحد (zip) فيه صور الكارنيهات وملف <b>cards.json</b> بأرقام الأداء. الصور بتتضاف للموجود — <b>مش</b> بتمسح فواتير ولا عملاء ولا إعدادات، وبتتخزن مشفّرة زي باقي الصور.</p>
+        <div class="actions">
+          <button type="button" class="btn sm primary" id="ci-pick">اختار ملف الكارنيهات</button>
+        </div>
+        <input type="file" id="ci-file" accept=".zip,application/zip" class="fileinput">
+        <div id="ci-log" hidden style="margin-top:12px"></div>
+      </div>
       </div>
 
 
@@ -1161,7 +1174,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
         <p class="hint" style="margin:6px 0 0;text-align:center">اسحب الصفحة بصباعك يمين أو شمال — يمين = التالي، شمال = السابق</p>
         <label class="switchrow" for="tray-duplex" style="margin:14px 0 0">
           <input type="checkbox" id="tray-duplex">
-          <span><b>وش وضهر</b> — الوش في اليمين والضهر في الشمال في نفس الصف، والطباعة تطلع صفحتين ورا بعض</span>
+          <span><b>وش وضهر</b> — الصفحة بتتطبع مرتين زي ما هي بالظبط: التانية نسخة طبق الأصل من الأولى</span>
         </label>
         <p class="hint" id="tray-duplex-hint" style="margin:6px 0 0"></p>
         <div class="actions" style="margin:14px 0 0">
@@ -1215,6 +1228,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
           <button class="stab" type="button" data-dtab="backup">النسخ الاحتياطي</button>
           <button class="stab" type="button" data-dtab="settings">إعدادات الكشف</button>
         </div>
+        <div class="dlabel">البرنامج</div>
         <div class="dtrow dtrow2">
           <button class="stab" type="button" data-dtab="install">تثبيت البرنامج</button>
           <button class="stab" type="button" data-dtab="guard">حالة البيانات</button>
@@ -1285,7 +1299,6 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
         <div class="share-tabs" id="io-tabs">
           <button class="stab on" type="button" data-iotab="in">استيراد</button>
           <button class="stab" type="button" data-iotab="out">تصدير</button>
-          <button class="stab" type="button" data-iotab="cards">استيراد الكارنيهات</button>
         </div>
         <div class="card" id="iosec-in">
           <div class="dl">
@@ -1337,15 +1350,6 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
           <button class="btn sm" id="xlsx-imp-add" type="button">ضيف مع الموجود</button>
           <button class="btn sm" id="xlsx-imp-cancel" type="button">إلغاء</button>
 </div>
-      </div>
-      <div class="card" id="iosec-cards" hidden>
-        <div class="card-head"><h2>استيراد كارنيهات</h2><span class="hint" id="ci-hint"></span></div>
-        <p class="hint" style="margin-bottom:10px">ملف واحد (zip) فيه صور الكارنيهات وملف <b>cards.json</b> بأرقام الأداء. الصور بتتضاف للموجود — <b>مش</b> بتمسح فواتير ولا عملاء ولا إعدادات، وبتتخزن مشفّرة زي باقي الصور.</p>
-        <div class="actions">
-          <button type="button" class="btn sm primary" id="ci-pick">اختار ملف الكارنيهات</button>
-        </div>
-        <input type="file" id="ci-file" accept=".zip,application/zip" class="fileinput">
-        <div id="ci-log" hidden style="margin-top:12px"></div>
       </div>
       </div>
 
@@ -1459,7 +1463,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59zi — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59zk — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1909,7 +1913,8 @@ function refreshBundleFname(){
 function setIoTab(name, keepScroll){
   if(IO_TABS.indexOf(name) < 0) name = 'in';
   ui.iotab = name;
-  $$('#iosec-in, #iosec-out, #iosec-cards').forEach(d => { d.hidden = d.id !== 'iosec-' + name; });
+  if(name === 'cards') name = 'in';
+  $$('#iosec-in, #iosec-out').forEach(d => { d.hidden = d.id !== 'iosec-' + name; });
   $$('#io-tabs .stab').forEach(b => b.classList.toggle('on', b.dataset.iotab === name));
   if(name === 'out' && typeof refreshBundleFname === 'function') refreshBundleFname();
   if(!keepScroll) window.scrollTo(0, 0);
@@ -3615,8 +3620,10 @@ function printCanvases(kind, share, idx){
   return canvasesForPages(filePages());
 }
 
-function fillPrintRoot(urls){
-  $('#print-root').innerHTML = urls.map(u => '<section class="pp"><img src="' + u + '" alt=""></section>').join('');
+function fillPrintRoot(urls, orient){
+  const root = $('#print-root');
+  root.setAttribute('data-orient', orient === 'landscape' ? 'landscape' : 'portrait');
+  root.innerHTML = urls.map(u => '<section class="pp"><img src="' + u + '" alt=""></section>').join('');
 }
 
 function cachePrint(key, urls){
@@ -3678,11 +3685,11 @@ async function printViaPdf(kind, share, idx){
 }
 
 function printNow(kind, share, idx){
-  if(isIOS()){ printViaPdf(kind, share, idx); return; }
+  if(mustUsePdf()){ printViaPdf(kind, share, idx); return; }
   const key = printKeyOf(kind, share, idx);
   if(PRINT_CACHE[key]){
     setPrintOrientation(kind === 'tafqit' ? 'portrait' : 'landscape');
-    fillPrintRoot(PRINT_CACHE[key]);
+    fillPrintRoot(PRINT_CACHE[key], kind === 'tafqit' ? 'portrait' : 'landscape');
     doPrint();
     return;
   }
@@ -5653,6 +5660,18 @@ function closePhotos(){
 
 /* آيفون مثبّت على الشاشة الرئيسية: منتقي صور النظام (PHPicker) بيرفض يفتح
    جواه في نسخ iOS كتير («Unable to Load Photos»)، فبنحذّره وبنوريه طريق سفاري. */
+/* على أي جهاز iOS مانستخدمش window.print خالص — دايمًا PDF + ورقة المشاركة.
+   الشرط أوسع من isIOS عن قصد: أي آيفون/آيباد/آيبود، أو أي WebKit بلمس (آيباد بيقول MacIntel). */
+function mustUsePdf(){
+  if(isIOS()) return true;
+  const ua = navigator.userAgent || '';
+  const touch = (navigator.maxTouchPoints || 0) > 1;
+  if(/iPhone|iPad|iPod/i.test(ua)) return true;
+  if(touch && /Macintosh|Mac OS X/i.test(ua)) return true;
+  if(touch && /AppleWebKit/i.test(ua) && !/Android|Chrome|CriOS|EdgA|SamsungBrowser/i.test(ua)) return true;
+  if(touch && /Safari/i.test(ua)) return true;
+  return false;
+}
 function isIOS(){
   const ua = navigator.userAgent || '';
   if(/iP(hone|ad|od)/.test(ua)) return true;
@@ -6288,12 +6307,12 @@ async function cardRowsCanvas(page){
    مع الخيار ده كل صفحة بتطلع صفحتين ورا بعض: صفحة الوشين، وبعدها صفحة الضهور
    في نفس المكان بالظبط (من غير قلب — الطابعة هي اللي بتقلب الورقة). */
 function trayDuplexPages(pages){
+  /* وش وضهر: الصفحة التانية نسخة طبق الأصل من الأولى — نفس الصفوف ونفس الأماكن
+     ونفس الكارنيه في نفس مكانه بنفس مقاسه، من غير أي ترتيب جديد. */
   const out = [];
   pages.forEach(p => {
-    const front = p.rows.map(r => ({ card: { right: (r.card && r.card.right) || null, left: null }, copy: r.copy }));
-    const back  = p.rows.map(r => ({ card: { right: (r.card && r.card.left) || null, left: null }, copy: r.copy }));
-    out.push({ pageNo: 0, pageCount: 0, rows: front, side: 'front' });
-    out.push({ pageNo: 0, pageCount: 0, rows: back, side: 'back' });
+    out.push({ pageNo: 0, pageCount: 0, rows: p.rows, side: 'front' });
+    out.push({ pageNo: 0, pageCount: 0, rows: p.rows, side: 'back' });
   });
   return out.map((p, i) => Object.assign({}, p, { pageNo: i + 1, pageCount: out.length }));
 }
@@ -6303,7 +6322,7 @@ async function trayPrintNow(forcePdf, pagesOverride){
   const pages = pagesOverride || (ui.trayDuplex ? trayDuplexPages(base) : base);
   if(!pages.length){ toast('مفيش كارنيهات هنا تتطبع', 'err'); return; }
   const name = 'كارنيهات-' + todayISO() + '.pdf';
-  if(forcePdf || isIOS()){
+  if(forcePdf || mustUsePdf()){
     const cvs = [];
     for(const p of pages) cvs.push({ cv: await cardRowsCanvas(p), wMm: 210, hMm: 297 });
     return exportPdfCanvases(cvs, name, 'اطبع من قائمة المشاركة');
@@ -6312,7 +6331,7 @@ async function trayPrintNow(forcePdf, pagesOverride){
     if(document.fonts && document.fonts.ready) await document.fonts.ready;
     const urls = [];
     for(const p of pages) urls.push((await cardRowsCanvas(p)).toDataURL('image/jpeg', 0.92));
-    fillPrintRoot(urls);
+    fillPrintRoot(urls, 'portrait');
     setPrintOrientation('portrait');
     doPrint();
   }catch(e){ toast('مش قادر أجهّز الطباعة — استخدم PDF', 'err'); }
@@ -6516,11 +6535,11 @@ function renderCardsTab(){
     td.onchange = () => { ui.trayDuplex = !!td.checked; renderCardsTab(); };
     const ph2b = $('#cards-print-hint');
     if(ph2b) ph2b.textContent = ui.trayDuplex
-      ? 'بيطبع صفحتين: الوشين وبعدهم الضهور في نفس الترتيب — من غير أي كتابة على الكارنيه.'
+      ? 'بيطبع كل صفحة مرتين — التانية نسخة طبق الأصل من الأولى — من غير أي كتابة على الكارنيه.'
       : 'بيطبع اللي في المعاينة بالظبط زي ما رتّبته — من غير أي كتابة على الكارنيه.';
     const th = $('#tray-duplex-hint');
     if(th) th.textContent = ui.trayDuplex
-      ? 'شغال: الصفحة بتطلع مرتين — مرة بالوشين (الصورة اليمين في كل صف)، ومرة بالضهور (الصورة الشمال) في نفس المكان بالظبط. اطبع على الوشين والطابعة تقلب الورقة لوحدها.'
+      ? 'شغال: كل صفحة بتطلع مرتين — التانية نسخة طبق الأصل من الأولى (نفس الصفوف ونفس الأماكن). اطبع على الوشين والطابعة تقلب الورقة لوحدها.'
       : 'مقفول: كل الصور بتطلع زي ما هي مرتبة، من غير صفحات زيادة.';
   }
   const mode = 'tray';
@@ -6639,7 +6658,7 @@ async function askDeleteTrayCard(key, row, col, copy){
   const cp = Number(copy) || 1;
   const sub = copies > 1
     ? 'الصورة دي متكررة في ' + copies + ' نسخ. الحذف هيشيلها من النسخة ' + cp + ' بس — باقي النسخ ما تتغيّرش، ومكانها هيفضل فاضي.'
-    : 'الصورة هتتشال لوحدها — مكانها هيفضل فاضي تقدر تحط فيه صورة تانية، والباقي ما يتغيّرش.';
+    : 'الصورة دي بس هتتشال من الخانة دي — مكانها هيفضل فاضي، وأي صورة تانية (حتى لو نفس الصورة) ما تتغيّرش.';
   askConfirm({
     title: 'حذف صورة',
     sub: sub,
@@ -6650,26 +6669,25 @@ async function askDeleteTrayCard(key, row, col, copy){
   });
 }
 async function deleteTrayCard(key, row, col, copy){
-  const copies = Math.max(1, Math.min(5, ui.cardCopies || 1));
   const cp = Number(copy) || 1;
-  if(copies > 1){
-    /* نفس الصورة بتظهر في كل النسخ — بنشيل النسخة اللي اتداس عليها بس */
-    if(!state.trayHide || typeof state.trayHide !== 'object') state.trayHide = {};
-    const hk = key + '|' + (col === 1 ? 1 : 0) + '|' + cp;
-    state.trayHide[hk] = Date.now();
-    save();
-    await cardsRefresh();
-    toast('اتشالت من النسخة ' + cp + ' بس — الباقي زي ما هو', 'ok', {
-      label: 'تراجع',
-      fn: async () => {
-        if(state.trayHide) delete state.trayHide[hk];
-        save();
-        await cardsRefresh();
-        toast('رجعت الصورة', 'ok');
-      }
-    });
-    return;
-  }
+  /* الحذف بالخانة بالظبط: الخانة دي بس بتفضل فاضية، حتى لو نفس الصورة موجودة
+     في خانة أو نسخة تانية. سجل الصورة نفسه ما بيتمسحش. */
+  if(!state.trayHide || typeof state.trayHide !== 'object') state.trayHide = {};
+  const hk = key + '|' + (col === 1 ? 1 : 0) + '|' + cp;
+  state.trayHide[hk] = Date.now();
+  save();
+  await cardsRefresh();
+  toast('اتشالت الصورة دي بس — ترجّعها بـ«تراجع» أو بـ«رجّع ترتيب الكشوفات والصور»', 'ok', {
+    label: 'تراجع',
+    fn: async () => {
+      if(state.trayHide) delete state.trayHide[hk];
+      save();
+      await cardsRefresh();
+      toast('رجعت الصورة', 'ok');
+    }
+  });
+}
+async function deleteTrayCardOld(key, row, col, copy){
   let rec = null;
   try{ const all = await photoAll(); rec = all.find(r => r.key === key) || null; }catch(e){}
   const rows = trayLayout().rows.map(r => [r[0] || null, r[1] || null]);
@@ -7253,7 +7271,7 @@ async function cardsPrintNow(onlyMissing, pagesOverride){
   const pages = pagesOverride || cardPagesToPrint(onlyMissing);
   if(!pages.length || !pages.some(p => p.cells.some(c => c.img))){ toast(onlyMissing ? 'كل الكارنيهات اتطبعوا خلاص' : 'مفيش صور كارنيهات تتطبع', 'err'); return; }
   const name = 'كارنيهات-' + todayISO() + '.pdf';
-  if(isIOS()){
+  if(mustUsePdf()){
     await cardPrintPdf(pages, name);
     markCardsPrinted(pages);
     return;
@@ -7262,7 +7280,7 @@ async function cardsPrintNow(onlyMissing, pagesOverride){
     if(document.fonts && document.fonts.ready) await document.fonts.ready;
     const urls = [];
     for(const p of pages){ urls.push((await cardCanvas(p)).toDataURL('image/jpeg', 0.92)); }
-    fillPrintRoot(urls);
+    fillPrintRoot(urls, 'portrait');
     setPrintOrientation('portrait');
     doPrint();
     markCardsPrinted(pages);
