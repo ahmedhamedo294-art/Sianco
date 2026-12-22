@@ -1514,7 +1514,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 60a — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 60c — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -4039,22 +4039,39 @@ function importJsonPhotos(d){
 }
 
 let PENDING_JSON = null;
+/* يقبل: ملف بيانات كامل، أو ملف صور بس (photos مربوطة بكود الفاتورة) */
+function jsonFileCheck(d){
+  if(!d || typeof d !== 'object') return null;
+  const jobs = importJsonPhotos(d);
+  const hasInv = Array.isArray(d.invoices), hasCus = Array.isArray(d.customers);
+  if(!hasInv && !hasCus && !jobs.length) return null;
+  d.invoices = hasInv ? d.invoices : [];
+  d.customers = hasCus ? d.customers : [];
+  return { d: d, jobs: jobs };
+}
 function importJson(file){
   markFirstUse();
   const fr = new FileReader();
   fr.onload = () => {
     let d = null;
     try{ d = JSON.parse(String(fr.result)); }catch(e){ toast('الملف مش JSON صالح', 'err'); return; }
-    if(!d || !Array.isArray(d.invoices) || !Array.isArray(d.customers)){ toast('الملف ده مش ملف بيانات البرنامج', 'err'); return; }
-    const jobs = importJsonPhotos(d);
+    const chk = jsonFileCheck(d);
+    if(!chk){ toast('الملف ده مش ملف بيانات البرنامج', 'err'); return; }
+    d = chk.d;
+    const jobs = chk.jobs;
     PENDING_JSON = { d: d, jobs: jobs };
     const box = $('#json-imp-box');
     const txt = $('#json-imp-txt');
+    const repBtn = $('#json-imp-replace');
+    const photosOnly = !d.invoices.length && !d.customers.length;
+    if(repBtn) repBtn.hidden = photosOnly;
     if(txt){
-      txt.textContent = 'الملف فيه ' + d.invoices.length + ' فاتورة و' + d.customers.length + ' عميل' +
-        (jobs.length ? ' و' + jobs.length + ' صورة' : '') + '، وعندك على الجهاز ' +
-        state.invoices.length + ' فاتورة و' + state.customers.length + ' عميل. ' +
-        '«إضافة» بيحط الجديد على الموجود (ومابيلمسش إعداداتك ولا صور كارنيهاتك)، و«استبدال» بيمسح اللي على الجهاز ويحط اللي في الملف مكانه.';
+      txt.textContent = photosOnly
+        ? 'الملف فيه ' + jobs.length + ' صورة مربوطة بأكواد الفواتير، ومفيهوش فواتير ولا عملاء. «إضافة» هتعلّق الصور على الفواتير اللي عندك بنفس الكود، واللي مش لاقي فاتورته هيتقال عليها في الملخص.'
+        : 'الملف فيه ' + d.invoices.length + ' فاتورة و' + d.customers.length + ' عميل' +
+          (jobs.length ? ' و' + jobs.length + ' صورة' : '') + '، وعندك على الجهاز ' +
+          state.invoices.length + ' فاتورة و' + state.customers.length + ' عميل. ' +
+          '«إضافة» بيحط الجديد على الموجود (ومابيلمسش إعداداتك ولا صور كارنيهاتك)، و«استبدال» بيمسح اللي على الجهاز ويحط اللي في الملف مكانه.';
     }
     if(box){ box.hidden = false; box.scrollIntoView({ block:'center' }); }
   };
@@ -4082,6 +4099,7 @@ async function applyJsonImport(mode){
 }
 
 async function writeJsonImport(mode, d, jobs){
+  if(mode === 'replace' && !(d.invoices || []).length && !(d.customers || []).length) mode = 'add';
   if(mode === 'replace'){
     if(!d.meta) d.meta = state.meta;                 /* مفيش إعدادات في الملف؟ ما نلمسش إعدادات الجهاز */
     const next = normalize(d);
@@ -4126,11 +4144,15 @@ async function writeJsonImport(mode, d, jobs){
   if(!jobs.length){ toast('تم استيراد البيانات', 'ok'); return; }
   const r = await attachImportedPhotos(jobs);
   render();
-  let msg = 'تم استيراد البيانات — ' + r.added + ' صورة اتعلقت على ' + Object.keys(r.inv).length + ' من ' + state.invoices.length + ' فاتورة';
+  let msg = r.added
+    ? 'تم استيراد البيانات — ' + r.added + ' صورة اتعلقت على ' + Object.keys(r.inv).length + ' من ' + state.invoices.length + ' فاتورة'
+    : 'تم استيراد البيانات — مفيش صور اتعلقت';
+  if(r.amb) msg += ' · ' + r.amb + ' صورة لقيت أكتر من فاتورة بنفس الكود والتاريخ — محتاجة توضيح (حدد الإجمالي أو الاسم في ملف الصور)';
+  if(r.nameNo) msg += ' · ' + r.nameNo + ' صورة اسم العميل فيها مش مطابق';
   if(r.noInv) msg += ' · ' + r.noInv + ' صورة مالقيتش فاتورتها';
   if(r.dup) msg += ' · ' + r.dup + ' صورة كانت موجودة قبل كده';
   if(r.bad) msg += ' · ' + r.bad + ' صورة مش مقروءة';
-  toast(msg, 'ok');
+  toast(msg, (r.added || !(r.amb || r.nameNo || r.noInv)) ? 'ok' : '');
 }
 
 /* ===== مراجعة استيراد JSON جوه تاب التصوير ===== */
@@ -4193,18 +4215,65 @@ function ppReviewRender(){
   const jobs = R.jobs || [];
   const firstJob = {};
   jobs.forEach((j, idx) => {
-    const k = normCode(j.code || '') + '|' + String(j.date || '').slice(0, 10);
+    const c = normCode(j.code || ''), dt = String(j.date || '').slice(0, 10);
+    const k3 = c + '|' + dt + '|' + num(j.total);
+    if(firstJob[k3] == null) firstJob[k3] = idx;
+    const k = c + '|' + dt;
     if(firstJob[k] == null) firstJob[k] = idx;
-    if(j.code && firstJob[normCode(j.code) + '|'] == null) firstJob[normCode(j.code) + '|'] = idx;
+    if(j.code && firstJob[c + '|'] == null) firstJob[c + '|'] = idx;
   });
   const withNote = invs.filter(i => String(i.note || '').trim()).length;
   const needChk = invs.filter(i => i.review !== 'ok').length;
-  const cEl = $('#pp-rv-count'); if(cEl) cEl.textContent = invs.length + ' فاتورة · ' + jobs.length + ' صورة';
+  const photosOnly = !invs.length && jobs.length > 0;
+  const cEl = $('#pp-rv-count'); if(cEl) cEl.textContent = photosOnly ? (jobs.length + ' صورة') : (invs.length + ' فاتورة · ' + jobs.length + ' صورة');
   const sEl = $('#pp-rv-sum');
-  if(sEl) sEl.textContent = 'الملف فيه ' + invs.length + ' فاتورة و' + jobs.length + ' صورة' +
-    (needChk ? ' · ' + needChk + ' محتاجة مراجعة' : '') + (withNote ? ' · ' + withNote + ' عليها ملاحظات' : '') +
-    ' · وعندك على الجهاز ' + state.invoices.length + ' فاتورة.';
-  ppReviewMode(R.mode || 'add');
+  if(sEl) sEl.textContent = photosOnly
+    ? 'الملف فيه ' + jobs.length + ' صورة مربوطة بأكواد الفواتير ومفيهوش فواتير — الصور هتتعلّق على الفواتير الموجودة بنفس الكود.'
+    : 'الملف فيه ' + invs.length + ' فاتورة و' + jobs.length + ' صورة' +
+      (needChk ? ' · ' + needChk + ' محتاجة مراجعة' : '') + (withNote ? ' · ' + withNote + ' عليها ملاحظات' : '') +
+      ' · وعندك على الجهاز ' + state.invoices.length + ' فاتورة.';
+  const addBtn = $('#pp-rv-add'), repBtn2 = $('#pp-rv-replace'), modeP = $('#pp-rv-mode');
+  if(photosOnly){
+    R.mode = 'add';
+    if(addBtn) addBtn.hidden = true;
+    if(repBtn2) repBtn2.hidden = true;
+    if(modeP) modeP.textContent = 'الصور بس — مفيش فواتير هتتكتب، ولا حاجة على الجهاز هتتمسح.';
+    if(modeP) modeP.style.color = '';
+  }else{
+    if(addBtn) addBtn.hidden = false;
+    if(repBtn2) repBtn2.hidden = false;
+    ppReviewMode(R.mode || 'add');
+  }
+  if(photosOnly){
+    const list0 = $('#pp-rv-list');
+    if(list0){
+      const byId0 = {}, byCode0 = {};
+      state.invoices.forEach(i => { byId0[i.id] = i; (byCode0[i.code] = byCode0[i.code] || []).push(i); });
+      list0.innerHTML = jobs.map((j, idx) => {
+        const code = normCode(j.code || '');
+        const m = matchPhotoInvoice(j, byId0, byCode0);
+        const sub = [String(j.date || '').slice(0, 10) || 'من غير تاريخ'];
+        if(j.total !== undefined && j.total !== null && String(j.total).trim() !== '') sub.push('الإجمالي ' + fmt(num(j.total)));
+        if(j.name) sub.push(String(j.name));
+        let flag, warn = false;
+        if(m.inv) flag = '<span class="rvb ok">فاتورته موجودة</span>' +
+            '<span class="rvnote">→ ' + esc(m.inv.name || 'بدون اسم') + ' · ' + fmt(num(m.inv.total)) + '</span>';
+        else if(m.amb){ warn = true; flag = '<span class="rvb chk">أكتر من فاتورة بنفس الكود والتاريخ (' + m.amb + ') — محتاجة توضيح</span>'; }
+        else if(m.nameNo){ warn = true; flag = '<span class="rvb chk">مفيش فاتورة بالاسم ده</span>'; }
+        else { warn = true; flag = '<span class="rvb chk">مفيش فاتورة بالكود ده</span>'; }
+        return '<div class="rvrow' + (warn ? ' warn' : '') + '" data-job="' + idx + '" data-needthumb="1">' +
+          '<div class="rvthumb">…</div>' +
+          '<div class="rvmain"><div class="rvtop"><b>' + esc(code || 'من غير كود') + '</b>' +
+          '<span class="rvcode">' + esc(String(j.kind || 'doc')) + '</span></div>' +
+          '<div class="rvsub">' + esc(sub.join(' · ')) + '</div>' +
+          '<div class="rvflags">' + flag + '</div>' +
+          '</div></div>';
+      }).join('');
+      const more0 = $('#pp-rv-more'); if(more0) more0.hidden = true;
+      setTimeout(ppReviewThumbs, 30);
+    }
+    return;
+  }
   const list = $('#pp-rv-list');
   if(!list) return;
   const start = R.shown || 0;
@@ -4212,7 +4281,9 @@ function ppReviewRender(){
   const chunk = invs.slice(start, start + CH);
   const html = chunk.map(i => {
     const code = normCode(i.code), date = String(i.date || '').slice(0, 10);
-    const jIdx = firstJob[code + '|' + date] != null ? firstJob[code + '|' + date] : firstJob[code + '|'];
+    const kExact = code + '|' + date + '|' + num(i.total);
+    const jIdx = firstJob[kExact] != null ? firstJob[kExact]
+               : (firstJob[code + '|' + date] != null ? firstJob[code + '|' + date] : firstJob[code + '|']);
     const note = String(i.note || '').trim();
     const chk = i.review !== 'ok';
     return '<div class="rvrow' + (chk || note ? ' warn' : '') + '" data-job="' + (jIdx == null ? '' : jIdx) + '"' + (jIdx != null ? ' data-needthumb="1"' : '') + '>' +
@@ -4234,9 +4305,10 @@ function ppImportOpen(file){
   fr.onload = () => {
     let d = null;
     try{ d = JSON.parse(String(fr.result)); }catch(e){ toast('الملف مش JSON صالح', 'err'); return; }
-    if(!d || !Array.isArray(d.invoices) || !Array.isArray(d.customers)){ toast('الملف ده مش ملف بيانات البرنامج', 'err'); return; }
+    const chk = jsonFileCheck(d);
+    if(!chk){ toast('الملف ده مش ملف بيانات البرنامج', 'err'); return; }
     ppReviewClose();
-    PP_REVIEW = { d: d, jobs: importJsonPhotos(d), mode: 'add', shown: 0 };
+    PP_REVIEW = { d: chk.d, jobs: chk.jobs, mode: 'add', shown: 0 };
     const box = $('#pp-review');
     if(box){ box.hidden = false; box.scrollIntoView({ block: 'start' }); }
     ppReviewRender();
@@ -4245,10 +4317,47 @@ function ppImportOpen(file){
   fr.readAsText(file);
 }
 
+/* اسم العميل للمقارنة: من غير تشكيل، والاختلافات في أ/ا وى/ي وة/ه مش بتفرق */
+function normName(s){
+  return String(s == null ? '' : s)
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ').trim();
+}
+/* مطابقة الصورة بفاتورة — مفيش تخمين:
+   invoiceId لو موجود، وإلا كود + تاريخ، ولو الصورة فيها total لازم الإجمالي يطابق،
+   ولو فيها name لازم الاسم يطابق. أكتر من فاتورة مطابقة = amb (محتاجة توضيح). */
+function matchPhotoInvoice(j, byId, byCode){
+  const out = { inv:null, amb:0, nameNo:0 };
+  if(!j) return out;
+  if(j.invoiceId && byId[j.invoiceId]){ out.inv = byId[j.invoiceId]; return out; }
+  const code = normCode(j.code || '');
+  if(!code) return out;
+  let cands = (byCode[code] || []).slice();
+  if(!cands.length) return out;
+  const dt = j.date ? String(j.date).slice(0, 10) : '';
+  if(dt){ cands = cands.filter(x => String(x.date || '').slice(0, 10) === dt); if(!cands.length) return out; }
+  if(j.total !== undefined && j.total !== null && String(j.total).trim() !== ''){
+    const t = num(j.total);
+    const f = cands.filter(x => Math.abs(num(x.total) - t) < 0.01);
+    if(!f.length) return out;
+    cands = f;
+  }
+  const nm = normName(j.name);
+  if(nm){
+    const f = cands.filter(x => normName(x.name) === nm);
+    if(!f.length){ out.nameNo = cands.length; return out; }
+    cands = f;
+  }
+  if(cands.length === 1){ out.inv = cands[0]; return out; }
+  out.amb = cands.length;
+  return out;
+}
+
 /* حط صور الاستيراد على الفواتير: kind = screen / ticket / doc */
 function quickHash(u8){ let hh = 0; for(let i = 0; i < u8.length; i += 89){ hh = (hh * 31 + u8[i]) | 0; } return hh; }
 async function attachImportedPhotos(jobs){
-  const res = { added: 0, noInv: 0, dup: 0, bad: 0, inv: {} };
+  const res = { added: 0, noInv: 0, amb: 0, nameNo: 0, dup: 0, bad: 0, inv: {} };
   if(!jobs || !jobs.length) return res;
   const byId = {}, byCode = {};
   state.invoices.forEach(i => { byId[i.id] = i; (byCode[i.code] = byCode[i.code] || []).push(i); });
@@ -4262,14 +4371,13 @@ async function attachImportedPhotos(jobs){
     else { const s = progEl.querySelector('span'); if(s) s.textContent = txt; }
   };
   for(const j of jobs){
-    let inv = null;
-    if(j.invoiceId && byId[j.invoiceId]) inv = byId[j.invoiceId];
-    if(!inv && j.code){
-      const cands = byCode[normCode(j.code)] || [];
-      const dt = j.date ? String(j.date).slice(0, 10) : '';
-      inv = dt ? (cands.find(x => x.date === dt) || null) : (cands[0] || null);
+    const m = matchPhotoInvoice(j, byId, byCode);
+    const inv = m.inv;
+    if(!inv){
+      if(m.amb) res.amb++; else if(m.nameNo) res.nameNo++; else res.noInv++;
+      prog('بحط الصور… ' + done + ' من ' + jobs.length);
+      continue;
     }
-    if(!inv){ res.noInv++; prog('بحط الصور… ' + done + ' من ' + jobs.length); continue; }
     let kind = String(j.kind || 'doc');
     if(kind !== 'screen' && kind !== 'ticket') kind = 'doc';
     const b64 = String(j.data || j.b64 || '').replace(/^data:[^,]*,/, '');
@@ -4291,7 +4399,7 @@ async function attachImportedPhotos(jobs){
         w: w, h: hgt, ts: Date.now() });
       seen[sig] = 1; seen[key] = 1;
       res.added++;
-      res.inv[inv.code] = 1;
+      res.inv[inv.id] = 1;
     }catch(e){ res.bad++; }
     prog('بحط الصور… ' + done + ' من ' + jobs.length);
   }
