@@ -1296,7 +1296,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
           <div class="dl">
           <div class="dlrow">
             <div><div class="t">استيراد بيانات (JSON)</div>
-              <div class="d">بيستبدل اللي على الجهاز بملف البيانات. خد نسخة قبل الاستيراد لو مش متأكد.</div></div>
+              <div class="d">بيضيف اللي في الملف على اللي على الجهاز، أو يستبدله — إنت تختار بعد ما تشوف الأعداد.</div></div>
             <button class="btn sm" type="button" id="btn-json-in">استيراد</button>
           </div>
           <div class="dlrow">
@@ -1306,6 +1306,15 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
           </div>
           </div>
           <input type="file" accept=".json,application/json" id="file-in" class="fileinput">
+          <div class="card" id="json-imp-box" hidden>
+            <div class="card-head"><h2>استيراد بيانات (JSON)</h2><span class="hint">قبل ما يتكتب حاجة</span></div>
+            <p class="hint" id="json-imp-txt" style="margin-bottom:10px"></p>
+            <div class="actions">
+              <button class="btn sm primary" id="json-imp-add" type="button">إضافة</button>
+              <button class="btn sm" id="json-imp-replace" type="button">استبدال</button>
+              <button class="btn sm" id="json-imp-cancel" type="button">إلغاء</button>
+            </div>
+          </div>
           <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" id="file-xlsx" class="fileinput">
         </div>
         <div class="card" id="iosec-out" hidden>
@@ -1467,7 +1476,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59zw — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59zz — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -3983,6 +3992,15 @@ function exportJson(){
   toast('تم تصدير ملف البيانات', 'ok');
 }
 
+function importJsonPhotos(d){
+  const jobs = [];
+  const add = (list) => { (Array.isArray(list) ? list : []).forEach(ph => { if(ph && (ph.data || ph.b64)) jobs.push(ph); }); };
+  add(d.photos);
+  (d.invoices || []).forEach(i => { if(i && Array.isArray(i.photos)) i.photos.forEach(ph => { if(ph && (ph.data || ph.b64)) jobs.push(Object.assign({ code: i.code, date: i.date }, ph)); }); });
+  return jobs;
+}
+
+let PENDING_JSON = null;
 function importJson(file){
   markFirstUse();
   const fr = new FileReader();
@@ -3990,16 +4008,141 @@ function importJson(file){
     let d = null;
     try{ d = JSON.parse(String(fr.result)); }catch(e){ toast('الملف مش JSON صالح', 'err'); return; }
     if(!d || !Array.isArray(d.invoices) || !Array.isArray(d.customers)){ toast('الملف ده مش ملف بيانات البرنامج', 'err'); return; }
-    const ok = confirm('هيتم استبدال البيانات الحالية (' + state.invoices.length + ' فاتورة، ' + state.customers.length +
-      ' عميل) ببيانات الملف (' + d.invoices.length + ' فاتورة، ' + d.customers.length + ' عميل). أكمل؟');
-    if(!ok) return;
-    state = normalize(d);
-    save();
-    render();
-    toast('تم استيراد البيانات', 'ok');
+    const jobs = importJsonPhotos(d);
+    PENDING_JSON = { d: d, jobs: jobs };
+    const box = $('#json-imp-box');
+    const txt = $('#json-imp-txt');
+    if(txt){
+      txt.textContent = 'الملف فيه ' + d.invoices.length + ' فاتورة و' + d.customers.length + ' عميل' +
+        (jobs.length ? ' و' + jobs.length + ' صورة' : '') + '، وعندك على الجهاز ' +
+        state.invoices.length + ' فاتورة و' + state.customers.length + ' عميل. ' +
+        '«إضافة» بيحط الجديد على الموجود (ومابيلمسش إعداداتك ولا صور كارنيهاتك)، و«استبدال» بيمسح اللي على الجهاز ويحط اللي في الملف مكانه.';
+    }
+    if(box){ box.hidden = false; box.scrollIntoView({ block:'center' }); }
   };
   fr.onerror = () => toast('مش قادر أقرا الملف', 'err');
   fr.readAsText(file);
+}
+
+function jsonImpClose(){
+  PENDING_JSON = null;
+  const box = $('#json-imp-box');
+  if(box) box.hidden = true;
+}
+
+async function applyJsonImport(mode){
+  const P = PENDING_JSON;
+  if(!P){ jsonImpClose(); return; }
+  const d = P.d, jobs = P.jobs || [];
+  if(mode === 'replace'){
+    const ok = confirm('هيتم مسح اللي على الجهاز (' + state.invoices.length + ' فاتورة، ' + state.customers.length +
+      ' عميل) واستبداله ببيانات الملف (' + d.invoices.length + ' فاتورة، ' + d.customers.length + ' عميل' +
+      (jobs.length ? '، و' + jobs.length + ' صورة' : '') + '). مفيش رجوع. أكمل؟');
+    if(!ok) return;
+    if(!d.meta) d.meta = state.meta;                 /* مفيش إعدادات في الملف؟ ما نلمسش إعدادات الجهاز */
+    const next = normalize(d);
+    /* نفس العميل (كود + نسبة) يفضل بنفس الـid — عشان صور كارنيهاته ما تتوهش */
+    const byKey = {};
+    state.customers.forEach(c => { byKey[c.code + '|' + c.share] = c; });
+    next.customers.forEach(c => { const ex = byKey[c.code + '|' + c.share]; if(ex) c.id = ex.id; });
+    state = next;
+  }else{
+    /* إضافة: العملاء والفواتير الجداد بس — الإعدادات والقائمة المرجعية وترتيب الكارنيهات ما يتلمسوش */
+    const ckey = {};
+    state.customers.forEach(c => { ckey[c.code + '|' + c.share] = c; });
+    (d.customers || []).forEach(c => {
+      const code = normCode(c.code);
+      if(!code || !c.name) return;
+      const k = code + '|' + num(c.share);
+      if(ckey[k]) return;
+      const rec = { id: c.id || uid(), code: code, name: String(c.name).trim(), share: num(c.share) };
+      ckey[k] = rec;
+      state.customers.push(rec);
+    });
+    const seen = {};
+    state.invoices.forEach(i => { seen[i.code + '|' + i.date + '|' + i.total + '|' + i.local] = 1; });
+    const base = state.invoices.length;
+    let skipped = 0;
+    (d.invoices || []).forEach((i, n) => {
+      const code = normCode(i.code);
+      const date = String(i.date || '').slice(0, 10);
+      if(!code || !date) return;
+      const k = code + '|' + date + '|' + num(i.total) + '|' + num(i.local);
+      if(seen[k]){ skipped++; return; }
+      seen[k] = 1;
+      state.invoices.push({ id: i.id || uid(), code: code, name: String(i.name || '').trim(), share: num(i.share),
+        date: date, total: num(i.total), local: num(i.local),
+        review: i.review === 'ok' ? 'ok' : 'check', note: String(i.note || '').slice(0, 200),
+        flags: (i.flags && typeof i.flags === 'object') ? i.flags : null, seq: base + n + 1 });
+    });
+    if(skipped) toast(skipped + ' فاتورة كانت موجودة قبل كده واتخطت', '');
+  }
+  jsonImpClose();
+  save();
+  render();
+  if(!jobs.length){ toast('تم استيراد البيانات', 'ok'); return; }
+  const r = await attachImportedPhotos(jobs);
+  render();
+  let msg = 'تم استيراد البيانات — ' + r.added + ' صورة اتعلقت على ' + Object.keys(r.inv).length + ' من ' + state.invoices.length + ' فاتورة';
+  if(r.noInv) msg += ' · ' + r.noInv + ' صورة مالقيتش فاتورتها';
+  if(r.dup) msg += ' · ' + r.dup + ' صورة كانت موجودة قبل كده';
+  if(r.bad) msg += ' · ' + r.bad + ' صورة مش مقروءة';
+  toast(msg, 'ok');
+}
+
+/* حط صور الاستيراد على الفواتير: kind = screen / ticket / doc */
+function quickHash(u8){ let hh = 0; for(let i = 0; i < u8.length; i += 89){ hh = (hh * 31 + u8[i]) | 0; } return hh; }
+async function attachImportedPhotos(jobs){
+  const res = { added: 0, noInv: 0, dup: 0, bad: 0, inv: {} };
+  if(!jobs || !jobs.length) return res;
+  const byId = {}, byCode = {};
+  state.invoices.forEach(i => { byId[i.id] = i; (byCode[i.code] = byCode[i.code] || []).push(i); });
+  const seen = {};
+  try{ (await photoAll()).forEach(r => { seen[r.key] = 1; }); }catch(e){}
+  let progEl = null, done = 0;
+  const prog = (txt) => {
+    done++;
+    if(done % 5 && done !== jobs.length) return;
+    if(!progEl){ toast(txt); const all = document.querySelectorAll('#toast .toast'); progEl = all[all.length - 1] || null; }
+    else { const s = progEl.querySelector('span'); if(s) s.textContent = txt; }
+  };
+  for(const j of jobs){
+    let inv = null;
+    if(j.invoiceId && byId[j.invoiceId]) inv = byId[j.invoiceId];
+    if(!inv && j.code){
+      const cands = byCode[normCode(j.code)] || [];
+      const dt = j.date ? String(j.date).slice(0, 10) : '';
+      inv = dt ? (cands.find(x => x.date === dt) || null) : (cands[0] || null);
+    }
+    if(!inv){ res.noInv++; prog('بحط الصور… ' + done + ' من ' + jobs.length); continue; }
+    let kind = String(j.kind || 'doc');
+    if(kind !== 'screen' && kind !== 'ticket') kind = 'doc';
+    const b64 = String(j.data || j.b64 || '').replace(/^data:[^,]*,/, '');
+    if(!b64){ res.bad++; prog('بحط الصور… ' + done + ' من ' + jobs.length); continue; }
+    let u8 = null;
+    try{
+      const bin = atob(b64);
+      u8 = new Uint8Array(bin.length);
+      for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    }catch(e){ res.bad++; prog('بحط الصور… ' + done + ' من ' + jobs.length); continue; }
+    const sig = inv.id + '|' + kind + '|' + u8.length + '|' + quickHash(u8);
+    const key = kind === 'doc' ? (inv.id + '::doc::' + uid()) : (inv.id + '::' + kind);
+    if(seen[sig] || (kind !== 'doc' && seen[key])){ res.dup++; prog('بحط الصور… ' + done + ' من ' + jobs.length); continue; }
+    try{
+      const blob = new Blob([u8], { type: j.type || 'image/jpeg' });
+      let w = 0, hgt = 0;
+      try{ const bm = await createImageBitmap(blob); w = bm.width; hgt = bm.height; bm.close && bm.close(); }catch(e2){}
+      await photoPut({ key: key, invoiceId: inv.id, kind: kind, blob: blob, bytes: blob.size,
+        w: w, h: hgt, ts: Date.now() });
+      seen[sig] = 1; seen[key] = 1;
+      res.added++;
+      res.inv[inv.code] = 1;
+    }catch(e){ res.bad++; }
+    prog('بحط الصور… ' + done + ' من ' + jobs.length);
+  }
+  if(progEl){ try{ progEl.remove(); }catch(e){} }
+  await refreshPhotoCounts();
+  return res;
 }
 
 /* ==================================================================
@@ -8244,6 +8387,10 @@ function bind(){
     if(f) importJson(f);
     e.target.value = '';
   };
+  const jAdd = $('#json-imp-add'), jRep = $('#json-imp-replace'), jCan = $('#json-imp-cancel');
+  if(jAdd) jAdd.onclick = () => applyJsonImport('add');
+  if(jRep) jRep.onclick = () => applyJsonImport('replace');
+  if(jCan) jCan.onclick = () => { jsonImpClose(); toast('اتلغى الاستيراد'); };
 
   window.addEventListener('hashchange', () => {
     if(/^#(?:import|i)=/.test(location.hash || '')){ importFromHash(); return; }
