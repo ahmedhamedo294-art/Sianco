@@ -1467,7 +1467,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59zv — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59zw — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1907,6 +1907,7 @@ function setDataTab(name, keepScroll){
   $$('#data-tabs .stab').forEach(b => b.classList.toggle('on', b.dataset.dtab === name));
   if(name === 'io' && typeof refreshBundleFname === 'function') refreshBundleFname();
   if(name === 'guard' && typeof renderCardHealth === 'function') renderCardHealth();
+  if(name === 'photos' && typeof preparePhotosPack === 'function') setTimeout(preparePhotosPack, 60);
   if(!keepScroll) window.scrollTo(0, 0);
 }
 function refreshBundleFname(){
@@ -4814,6 +4815,7 @@ async function refreshPhotoCounts(){
   }catch(e){
     ui.photoCounts = ui.photoCounts || {};
   }
+  if(typeof invalidatePhotosPack === 'function') invalidatePhotosPack();
 }
 
 function photoBtn(id){
@@ -5504,28 +5506,48 @@ function ppHandle(e){
   }
 }
 
-/* إرسال الصور اللي في اللوحة (قبل الحفظ) مع بيانات الفواتير */
-async function shareBatchPhotos(){
+/* إرسال الصور اللي في اللوحة (قبل الحفظ) مع بيانات الفواتير.
+   مهم: navigator.share لازم يتنادى في نفس اللحظة بتاعة الدوسة (user activation) —
+   ممنوع أي await قبله، وإلا سفاري على الآيفون بيرفض بـNotAllowedError. */
+function batchFiles(){
+  const b = PHOTO_BATCH;
+  const out = [];
+  if(!b) return out;
+  b.photos.forEach((p, i) => {
+    try{ out.push(new File([p.blob], 'sianco-photo-' + (i + 1) + '.jpg', { type:'image/jpeg' })); }catch(e){}
+  });
+  return out;
+}
+function batchText(){
+  const b = PHOTO_BATCH;
+  let text = 'صور فواتير — ' + (b ? b.photos.length : 0) + ' صورة — ' + todayISO();
+  if(b && b.invs && b.invs.length){
+    text += '\nفواتير مستنية صور: ' + b.invs.map(x => (x.code || '') + (x.name ? ' · ' + x.name : '')).join(' | ');
+  }
+  return text;
+}
+function shareBatchPhotos(){
   const b = PHOTO_BATCH;
   if(!b || !b.photos.length){ toast('مفيش صور في اللوحة — صوّر أو اختار صور الأول', 'err'); return; }
+  const files = batchFiles();
+  const text = batchText();
+  if(files.length && canShareFiles(files)){
+    navigator.share({ files: files, text: text, title: 'صور الفواتير' })
+      .catch(e => { if(!(e && e.name === 'AbortError')) batchFallback(files, text); });
+    return;
+  }
+  batchFallback(files, text);
+}
+async function batchFallback(files, text){
   try{
-    const files = [], entries = [];
-    let i2 = 0;
-    for(const p of b.photos){
-      i2++;
-      const nm = 'sianco-photo-' + i2 + '.jpg';
-      try{ files.push(new File([p.blob], nm, { type:'image/jpeg' })); }catch(e){}
-      entries.push({ name: nm, data: new Uint8Array(await p.blob.arrayBuffer()) });
+    if(isIOS() && isStandalone()){
+      copyText(text);
+      toast('ورقة المشاركة مش متاحة دلوقتي — الصور اتنسخت بياناتها. جرّب تاني، أو افتح البرنامج في سفاري', 'err');
+      return;
     }
-    let text = 'صور فواتير — ' + b.photos.length + ' صورة — ' + todayISO();
-    if(b.invs && b.invs.length){
-      text += '\nفواتير مستنية صور: ' + b.invs.map(x => (x.code || '') + (x.name ? ' · ' + x.name : '')).join(' | ');
-    }
+    const entries = [];
+    for(const f of files){ entries.push({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) }); }
     entries.push({ name: 'صور.txt', data: '\ufeff' + text });
-    if(files.length && canShareFiles(files)){
-      try{ await navigator.share({ files: files, text: text, title: 'صور الفواتير' }); return; }
-      catch(e){ if(e && e.name === 'AbortError') return; }
-    }
     const bytes = zipStore(entries);
     download(new Blob([bytes], { type:'application/zip' }), 'صور-للمراجعة-' + todayISO() + '.zip');
     copyText(text);
@@ -5961,19 +5983,46 @@ async function exportAllPhotos(){
 }
 
 /* إرسال كل الصور لـInstinct: ورقة المشاركة لو متاحة، وإلا تنزيل الملف + نسخ الملخص */
-async function shareAllPhotos(){
+/* الملف بيتجهز قبل الدوسة (وقت ما يفتح تاب الصور) عشان الإرسال يبقى متزامن */
+let PHOTOS_PACK = null, PHOTOS_PACK_BUSY = false;
+function invalidatePhotosPack(){ PHOTOS_PACK = null; }
+async function preparePhotosPack(){
+  if(PHOTOS_PACK_BUSY) return;
+  PHOTOS_PACK_BUSY = true;
   try{
     const pack = await buildAllPhotosZip();
-    if(!pack.count){ toast('مفيش صور محفوظة', 'err'); return; }
+    if(!pack.count){ PHOTOS_PACK = null; return; }
     const blob = new Blob([pack.bytes], { type:'application/zip' });
-    const summary = pack.count + ' صورة من ' + pack.invoices + ' فاتورة — ' + todayISO();
     const f = toFileObj(blob, pack.name);
-    if(f && canShareFiles([f])){
-      try{ await navigator.share({ files:[f], title:'صور الفواتير', text: summary }); return; }
-      catch(e){ if(e && e.name === 'AbortError') return; }
+    if(!f){ PHOTOS_PACK = null; return; }
+    PHOTOS_PACK = { file: f, blob: blob, name: pack.name, count: pack.count,
+      summary: pack.count + ' صورة من ' + pack.invoices + ' فاتورة — ' + todayISO() };
+  }catch(e){ PHOTOS_PACK = null; }
+  finally{ PHOTOS_PACK_BUSY = false; }
+}
+function shareAllPhotos(){
+  const pack = PHOTOS_PACK;
+  if(!pack){
+    toast('بجهز الصور… استنى ثانية ودوس «إرسال» تاني', 'ok');
+    preparePhotosPack();
+    return;
+  }
+  if(canShareFiles([pack.file])){
+    navigator.share({ files:[pack.file], title:'صور الفواتير', text: pack.summary })
+      .catch(e => { if(!(e && e.name === 'AbortError')) allPhotosFallback(pack); });
+    return;
+  }
+  allPhotosFallback(pack);
+}
+async function allPhotosFallback(pack){
+  try{
+    if(isIOS() && isStandalone()){
+      copyText(pack.summary);
+      toast('ورقة المشاركة مش متاحة دلوقتي — جرّب تاني، أو افتح البرنامج في سفاري', 'err');
+      return;
     }
-    download(blob, pack.name);
-    copyText(summary);
+    download(pack.blob, pack.name);
+    copyText(pack.summary);
     toast('جهزت ملف الصور (zip) ونسخت الملخص — ابعته لـInstinct', 'ok');
   }catch(e){
     toast('مش قادر أجهز الصور — جرّب تاني', 'err');
