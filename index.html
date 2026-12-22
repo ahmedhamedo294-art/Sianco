@@ -130,6 +130,9 @@ main{padding-top:14px}
 .nvlive .nvp-name{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
 .nvlive .nvp-date{color:var(--muted);font-size:11px}
 .twotile{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.twotile.three{grid-template-columns:1fr 1fr 1fr}
+.tilebtn .tn{background:var(--brand);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:0 6px;margin-inline-start:4px;vertical-align:middle}
+.tilebtn .tn[hidden]{display:none}
 .tilebtn.on{border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,107,95,.10);background:#fff}
 .tilebtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:86px;
   border:1.5px solid var(--line);border-radius:14px;background:#f6f8f7;color:var(--brand-dark);font-weight:800;font-size:14px}
@@ -633,7 +636,9 @@ table.stmt td.act{white-space:nowrap;padding:5px 4px}
 #stmt-body{max-height:62vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 #stmt-body .stmt thead th{position:sticky;top:0;background:#fff;z-index:2}
 #stmt-body.view-only .act{display:none}
-#stmt-body.view-only [data-edit],#stmt-body.view-only [data-del],#stmt-body.view-only [data-photo]{display:none}
+#stmt-body.view-only [data-edit],#stmt-body.view-only [data-del]{display:none}
+#stmt-body .nmrow{display:flex;align-items:center;gap:6px;justify-content:space-between}
+#stmt-body .icard .ih .who{flex:1 1 auto}
 .pgcell .ordn{position:absolute;top:2px;right:3px;z-index:2;font-size:9px;font-weight:800;color:#8a95a6;background:#fff;border:1px solid #e3e8ef;border-radius:20px;padding:0 4px;line-height:14px}
 .pgcell .pvn{font-size:9.5px;font-weight:600;color:#54627a;text-align:center;margin-top:3px;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
@@ -816,30 +821,15 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 
       <div class="card modebox" id="mode-photo" hidden>
         <div class="card-head" style="margin-bottom:6px"><h2>صور الفواتير</h2><span class="hint" id="pp-count"></span></div>
-        <div class="twotile">
+        <div class="twotile three">
           <button type="button" class="tilebtn" id="tile-photo"><span class="tic">📷</span><span class="ttl">التصوير</span></button>
           <button type="button" class="tilebtn" id="tile-paste"><span class="tic">📋</span><span class="ttl">اللصق</span></button>
+          <button type="button" class="tilebtn" id="tile-send" title="إرسال الصور لـInstinct"><span class="tic">📤</span><span class="ttl">إرسال<span class="tn" id="tile-send-n" hidden></span></span></button>
         </div>
-        <p class="hint" id="pp-note" style="margin-bottom:8px">اختار صور الفواتير كلها مرة واحدة. صورتين لكل فاتورة بالترتيب: أول صورتين لأول فاتورة، واللي بعدهم للتانية. الترتيب بيتبع وقت التصوير.</p>
         <div id="pp-main">
-        <p class="hint" id="pp-camhint" style="margin:8px 0 0">الكاميرا بتصوّر صورة واحدة كل مرة — صوّر شاشة الكمبيوتر والتذكرة ورا بعض، وكل صورة بتتضاف لنفس التوزيع.</p>
+        <p class="hint" id="pp-camhint" style="margin:8px 0 0">الكاميرا بتفضل مفتوحة: صوّر ورا بعض على طول، وكل صورة بتتجمّع لوحدها. لما تخلص ارجع/إلغاء من الكاميرا، وبعدين دوس «إرسال» — الصور تروح لـInstinct، واللي يخص فاتورة بيتعلّق عليها من زرار 📷 في تاب «كشوفات».</p>
         <input type="file" id="pp-cam" accept="image/*" capture="environment" hidden>
         <input type="file" id="pp-file" accept="image/*" multiple hidden>
-        <div id="pp-body" hidden style="margin-top:10px">
-          <p class="hint" id="pp-summary" style="margin-bottom:8px"></p>
-          <p class="hint" id="pp-tip" style="margin-bottom:8px">راجع التوزيع. لو صورة في غير مكانها، حرّكها بالسهمين أو شيلها بـ✕. ولو الترتيب كله مقلوب، اضغط «اعكس الترتيب».</p>
-          <div class="actions" style="margin-bottom:8px">
-            <button type="button" class="btn sm" data-pp="reverse">اعكس الترتيب</button>
-          </div>
-          <div id="pp-list"></div>
-          <div class="actions" style="margin-top:10px">
-            <button type="button" class="btn sm primary" id="pp-save">حفظ الصور</button>
-            <button type="button" class="btn sm" id="pp-cancel">إلغاء</button>
-          </div>
-        </div>
-        </div>
-        <div id="pp-empty" hidden>
-          <p class="hint">مفيش فواتير محتاجة صور دلوقتي. أضف فواتير الأول من «لصق من Instinct» أو «إضافة فاتورة».</p>
         </div>
       </div>
 
@@ -1423,8 +1413,13 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
             <button class="btn sm" id="btn-photos-zip">تصدير</button>
           </div>
           <div class="dlrow">
+            <div><div class="t">إرسال الصور لـInstinct</div>
+            <div class="d">يبعت كل صور الفواتير مرة واحدة — ملف zip فيه الصور وملف بيانات لكل فاتورة — على ورقة المشاركة.</div></div>
+            <button class="btn sm primary" id="btn-photos-send">إرسال</button>
+          </div>
+          <div class="dlrow">
             <div><div class="t">حذف صور فاتورة</div>
-            <div class="d">من زرار الكاميرا 📷 جانب الفاتورة في الكشوفات أو في «آخر الفواتير».</div></div>
+            <div class="d">من زرار 📷 جانب الفاتورة في تاب «كشوفات».</div></div>
           </div>
           <div class="dlrow">
             <div><div class="t">مسح كل الصور</div>
@@ -1472,7 +1467,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59zo — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59zv — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -2221,8 +2216,7 @@ function photoModeInit(){
       photos: [], attachExtra: false };
     const cnt = $('#pp-count'), note = $('#pp-note');
     if(pend.length){
-      if(cnt) cnt.textContent = pend.length + ' فاتورة هتتوزع عليها الصور';
-      if(note) note.textContent = 'الصور هتتوزع على الفواتير اللي لسه ما اتأكدتش بالترتيب: صورتين لكل فاتورة، والأحدث الأول. الترتيب بيتبع وقت التصوير.';
+      if(cnt) cnt.textContent = '';
     }else{
       if(note) note.textContent = 'مفيش فواتير مستنية صور دلوقتي — الصور اللي هتصوّرها بتتخزن «مستنية»، وأول ما تضيف فاتورة جديدة هتتربط بيها (صورتين لكل فاتورة بالترتيب).';
       queuePhotosLoad().then(recs => {
@@ -2665,7 +2659,10 @@ function renderStmt(){
   const colg = '<colgroup>' + COLS.map(c => '<col style="width:' + (c.w / COLS_W * 100).toFixed(2) + '%">').join('') + '</colgroup>';
   let rows = '';
   st.rows.forEach((r, i) => {
-    rows += '<tr>' + COLS.map(c => '<td class="' + (c.k === 'name' ? 'nm' : '') + '">' + esc(cellText(r, c.k)) + '</td>').join('') + '</tr>';
+    rows += '<tr>' + COLS.map(c => {
+      if(c.k === 'name') return '<td class="nm"><span class="nmrow"><span>' + esc(cellText(r, c.k)) + '</span>' + photoBtn(r.inv.id) + '</span></td>';
+      return '<td class="' + (c.k === 'name' ? 'nm' : '') + '">' + esc(cellText(r, c.k)) + '</td>';
+    }).join('') + '</tr>';
     if((i + 1) % PAGE === 0 && i + 1 < st.rows.length){
       const sub = sumRows(st.rows.slice(i + 1 - PAGE, i + 1));
       rows += '<tr class="sub"><td colspan="4">إجمالي صفحة ' + ((i + 1) / PAGE) + ' (' + (i + 2 - PAGE) + '–' + (i + 1) + ')</td>' +
@@ -2683,7 +2680,8 @@ function renderStmt(){
     const d = r.d;
     cards += '<div class="icard">' +
       '<div class="ih"><span class="no">' + r.no + '</span>' +
-      '<div class="who"><b>' + esc(r.inv.name) + '</b><small>' + esc(r.inv.code) + ' · ' + fmtDate(r.inv.date) + ' · ' + pct(d.share) + '</small></div></div>' +
+      '<div class="who"><b>' + esc(r.inv.name) + '</b><small>' + esc(r.inv.code) + ' · ' + fmtDate(r.inv.date) + ' · ' + pct(d.share) + '</small></div>' +
+      photoBtn(r.inv.id) + '</div>' +
       '<div class="kv">' +
       '<div><span>الإجمالي</span><b>' + fmt(d.total) + '</b></div>' +
       '<div><span>محلي</span><b>' + fmt(d.local) + '</b></div>' +
@@ -2707,6 +2705,7 @@ function renderStmt(){
   body.innerHTML = '<div class="tablewrap"><table class="stmt">' + colg + '<thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
                    '<div class="stmt-cards" style="padding:12px">' + cards + '</div>';
 
+  $$('#stmt-body [data-photo]').forEach(b => b.onclick = () => openPhotos(b.dataset.photo));
   setStmtTab(ui.stmtTab || 'view');
   schedulePrepare('stmt', ui.share);
 }
@@ -5373,9 +5372,7 @@ function ppanelShow(invs){
   const list = $('#pp-list'); if(list) list.innerHTML = '';
   const empty = $('#pp-empty'); if(empty) empty.hidden = true;
   const main = $('#pp-main'); if(main) main.hidden = false;
-  const cnt = $('#pp-count'); if(cnt) cnt.textContent = invs.length + ' فاتورة جديدة';
-  const note = $('#pp-note');
-  if(note) note.textContent = 'اختار صور الفواتير كلها مرة واحدة. صورتين لكل فاتورة بالترتيب: أول صورتين لأول فاتورة، واللي بعدهم للتانية. الترتيب بيتبع وقت التصوير.';
+  const cnt = $('#pp-count'); if(cnt) cnt.textContent = '';
   setEntryMode('photo');
   setTimeout(() => { try{ p.scrollIntoView({ block:'start' }); }catch(e){} }, 150);
 }
@@ -5416,6 +5413,8 @@ function ppthumb(p){
 
 function ppaint(){
   const b = PHOTO_BATCH;
+  const tn = $('#tile-send-n');
+  if(tn){ const n = b && b.photos ? b.photos.length : 0; tn.hidden = !n; tn.textContent = String(n); }
   const body = $('#pp-body'), list = $('#pp-list');
   if(!b || !body || !list) return;
   if(!b.photos.length){ body.hidden = true; list.innerHTML = ''; return; }
@@ -5479,7 +5478,7 @@ async function pphotosAdd(files){
     }catch(e){}
   }
   if(btn) btn.disabled = false;
-  if(cnt) cnt.textContent = b.invs.length ? (b.invs.length + ' فاتورة جديدة') : (b.photos.length + ' صورة مستنية');
+  if(cnt) cnt.textContent = b.photos.length ? (b.photos.length + ' صورة جاهزة للإرسال') : '';
   if(!b.photos.length){ toast('مش قادر أقرا الصور دي', 'err'); return; }
   const ts = b.photos.map(p => p.ts);
   const haveTs = ts.length > 1 && ts.some(t => t && t !== ts[0]);
@@ -5502,6 +5501,37 @@ function ppHandle(e){
     const s = ppslots();
     s.extra.forEach(p => { const j = arr.indexOf(p); if(j >= 0){ try{ URL.revokeObjectURL(p.url); }catch(e3){} arr.splice(j, 1); } });
     ppaint();
+  }
+}
+
+/* إرسال الصور اللي في اللوحة (قبل الحفظ) مع بيانات الفواتير */
+async function shareBatchPhotos(){
+  const b = PHOTO_BATCH;
+  if(!b || !b.photos.length){ toast('مفيش صور في اللوحة — صوّر أو اختار صور الأول', 'err'); return; }
+  try{
+    const files = [], entries = [];
+    let i2 = 0;
+    for(const p of b.photos){
+      i2++;
+      const nm = 'sianco-photo-' + i2 + '.jpg';
+      try{ files.push(new File([p.blob], nm, { type:'image/jpeg' })); }catch(e){}
+      entries.push({ name: nm, data: new Uint8Array(await p.blob.arrayBuffer()) });
+    }
+    let text = 'صور فواتير — ' + b.photos.length + ' صورة — ' + todayISO();
+    if(b.invs && b.invs.length){
+      text += '\nفواتير مستنية صور: ' + b.invs.map(x => (x.code || '') + (x.name ? ' · ' + x.name : '')).join(' | ');
+    }
+    entries.push({ name: 'صور.txt', data: '\ufeff' + text });
+    if(files.length && canShareFiles(files)){
+      try{ await navigator.share({ files: files, text: text, title: 'صور الفواتير' }); return; }
+      catch(e){ if(e && e.name === 'AbortError') return; }
+    }
+    const bytes = zipStore(entries);
+    download(new Blob([bytes], { type:'application/zip' }), 'صور-للمراجعة-' + todayISO() + '.zip');
+    copyText(text);
+    toast('جهزت ملف الصور (zip) ونسخت بيانات الفواتير — ابعته لـInstinct', 'ok');
+  }catch(e){
+    toast('مش قادر أجهز الصور — جرّب تاني', 'err');
   }
 }
 
@@ -5811,7 +5841,7 @@ function renderSheet(){
 
   const has = k => !!ui.sheetPhotos[k];
   const nDocs = (ui.sheetDocs || []).length;
-  const docsTxt = nDocs ? 'وفيه ' + nDocs + ' صورة مرفقة مع الفاتورة.' : '';
+  const docsTxt = nDocs ? 'وفيه ' + nDocs + ' صورة مرفقة هتتبعت معاهم.' : '';
   $('#ps-hint').textContent = (has('screen') && has('ticket'))
     ? 'الصورتين جاهزين — الزرار بيبعت الصورتين مع بيانات الفاتورة مرة واحدة. ' + docsTxt
     : (has('screen') || has('ticket'))
@@ -5820,7 +5850,7 @@ function renderSheet(){
 }
 
 /* ---------- نص الفاتورة اللي بيتبعت ---------- */
-function buildText(inv, has){
+function buildText(inv, has, nDocs){
   const d = calc(inv);
   return '[فاتورة صيانكو]\n' +
     'رقم الأداء: ' + inv.code + '\n' +
@@ -5835,7 +5865,8 @@ function buildText(inv, has){
     'الإجمالي بعد الخصم: ' + fmt(d.totalAfter) + '\n' +
     'مبلغ التحمل: ' + fmt(d.copay) + '\n' +
     'الصافي: ' + fmt(d.net) + '\n' +
-    'الصور: شاشة الكمبيوتر ' + (has('screen') ? '✓' : '✗') + ' · التذكرة ' + (has('ticket') ? '✓' : '✗') + '\n' +
+    'الصور: شاشة الكمبيوتر ' + (has('screen') ? '✓' : '✗') + ' · التذكرة ' + (has('ticket') ? '✓' : '✗') +
+      (nDocs ? ' · ' + nDocs + ' صورة مرفقة' : '') + '\n' +
     'راجع الفاتورة مع التذكرة وشاشة الكمبيوتر.';
 }
 
@@ -5848,6 +5879,10 @@ function shareFiles(inv){
     const name = 'sianco-' + inv.code + '-' + inv.date + '-' + (k.k === 'screen' ? 'screen' : 'ticket') + '.jpg';
     try{ out.push(new File([ph.blob], name, { type:'image/jpeg' })); }catch(e){}
   });
+  /* الصور المرفقة (اللي بتتحفظ من زرار التصوير) بتتبعت هي كمان */
+  (ui.sheetDocs || []).forEach((d2, i) => {
+    try{ out.push(new File([d2.blob], 'sianco-' + inv.code + '-' + inv.date + '-doc' + (i + 1) + '.jpg', { type:'image/jpeg' })); }catch(e){}
+  });
   return out;
 }
 
@@ -5855,7 +5890,8 @@ async function shareInvoice(){
   const inv = state.invoices.find(i => i.id === ui.photoInvoiceId);
   if(!inv) return;
   const has = k => !!ui.sheetPhotos[k];
-  const text = buildText(inv, has);
+  const nDocs = (ui.sheetDocs || []).length;
+  const text = buildText(inv, has, nDocs);
   const files = shareFiles(inv);
 
   if(files.length && canShareFiles(files)){
@@ -5877,39 +5913,70 @@ async function downloadInvoiceZip(inv, alsoCopy){
       if(!ph) continue;
       entries.push({ name: (k.k === 'screen' ? 'screen' : 'ticket') + '.jpg', data: new Uint8Array(await ph.blob.arrayBuffer()) });
     }
-    entries.push({ name: 'invoice.txt', data: '\ufeff' + buildText(inv, k => !!ui.sheetPhotos[k]) });
+    let dn = 0;
+    for(const d2 of (ui.sheetDocs || [])){
+      dn++;
+      entries.push({ name: 'doc' + dn + '.jpg', data: new Uint8Array(await d2.blob.arrayBuffer()) });
+    }
+    entries.push({ name: 'invoice.txt', data: '\ufeff' + buildText(inv, k => !!ui.sheetPhotos[k], (ui.sheetDocs || []).length) });
     const bytes = zipStore(entries);
     download(new Blob([bytes], { type:'application/zip' }), 'sianco-' + inv.code + '-' + inv.date + '.zip');
-    if(alsoCopy) copyText(buildText(inv, k => !!ui.sheetPhotos[k]));
+    if(alsoCopy) copyText(buildText(inv, k => !!ui.sheetPhotos[k], (ui.sheetDocs || []).length));
     toast(alsoCopy ? 'جهزت ملف واحد (zip) ونسخت البيانات — ابعته لـInstinct' : 'تم تنزيل الملف', 'ok');
   }catch(e){
     toast('مش قادر أجهز الملف — جرّب تاني', 'err');
   }
 }
 
+async function buildAllPhotosZip(){
+  const recs = await photoAll();
+  const byInv = {};
+  recs.forEach(r => { (byInv[r.invoiceId] = byInv[r.invoiceId] || []).push(r); });
+  const entries = [];
+  let n = 0;
+  for(const id in byInv){
+    const inv = state.invoices.find(i => i.id === id);
+    const base = inv ? (inv.code + '-' + inv.date) : id;
+    const kinds = byInv[id].map(r => r.kind);
+    for(const r of byInv[id]){
+      entries.push({ name: base + '-' + (r.kind === 'screen' ? 'screen' : 'ticket') + '.jpg',
+        data: new Uint8Array(await r.blob.arrayBuffer()) });
+      n++;
+    }
+    if(inv) entries.push({ name: base + '-data.txt', data: '\ufeff' + buildText(inv, k => kinds.indexOf(k) >= 0, kinds.filter(k => k === 'doc').length) });
+  }
+  return { bytes: zipStore(entries), name: 'صور-الفواتير-' + todayISO() + '.zip', count: n, invoices: Object.keys(byInv).length };
+}
+
 async function exportAllPhotos(){
   try{
-    const recs = await photoAll();
-    if(!recs.length){ toast('مفيش صور محفوظة', 'err'); return; }
+    const pack = await buildAllPhotosZip();
+    if(!pack.count){ toast('مفيش صور محفوظة', 'err'); return; }
     toast('جاري تجهيز ملف الصور…');
-    const byInv = {};
-    recs.forEach(r => { (byInv[r.invoiceId] = byInv[r.invoiceId] || []).push(r); });
-    const entries = [];
-    for(const id in byInv){
-      const inv = state.invoices.find(i => i.id === id);
-      const base = inv ? (inv.code + '-' + inv.date) : id;
-      const kinds = byInv[id].map(r => r.kind);
-      for(const r of byInv[id]){
-        entries.push({ name: base + '-' + (r.kind === 'screen' ? 'screen' : 'ticket') + '.jpg',
-          data: new Uint8Array(await r.blob.arrayBuffer()) });
-      }
-      if(inv) entries.push({ name: base + '-data.txt', data: '\ufeff' + buildText(inv, k => kinds.indexOf(k) >= 0) });
-    }
-    const bytes = zipStore(entries);
-    download(new Blob([bytes], { type:'application/zip' }), 'صور-الفواتير-' + todayISO() + '.zip');
-    toast('تم تصدير ' + recs.length + ' صورة', 'ok');
+    download(new Blob([pack.bytes], { type:'application/zip' }), pack.name);
+    toast('تم تصدير ' + pack.count + ' صورة', 'ok');
   }catch(e){
     toast('مش قادر أجهز ملف الصور', 'err');
+  }
+}
+
+/* إرسال كل الصور لـInstinct: ورقة المشاركة لو متاحة، وإلا تنزيل الملف + نسخ الملخص */
+async function shareAllPhotos(){
+  try{
+    const pack = await buildAllPhotosZip();
+    if(!pack.count){ toast('مفيش صور محفوظة', 'err'); return; }
+    const blob = new Blob([pack.bytes], { type:'application/zip' });
+    const summary = pack.count + ' صورة من ' + pack.invoices + ' فاتورة — ' + todayISO();
+    const f = toFileObj(blob, pack.name);
+    if(f && canShareFiles([f])){
+      try{ await navigator.share({ files:[f], title:'صور الفواتير', text: summary }); return; }
+      catch(e){ if(e && e.name === 'AbortError') return; }
+    }
+    download(blob, pack.name);
+    copyText(summary);
+    toast('جهزت ملف الصور (zip) ونسخت الملخص — ابعته لـInstinct', 'ok');
+  }catch(e){
+    toast('مش قادر أجهز الصور — جرّب تاني', 'err');
   }
 }
 
@@ -7926,10 +7993,17 @@ function bind(){
         ppSave = $('#pp-save'), ppCancel = $('#pp-cancel'), ppList = $('#pp-list');
   const ppCamInp = $('#pp-cam');
   if(ppCamInp){
+    /* تصوير متواصل زي واتساب: بعد كل صورة الكاميرا تفتح تاني على طول، والصور بتتجمّع بالترتيب.
+       ولما يرجع/يلغي من الكاميرا، الصور اللي اتاخدت بتفضل في اللوحة. */
+    let camChain = Promise.resolve();
+    window.__camShots = 0;
     ppCamInp.onchange = e => {
       const fs = Array.from(e.target.files || []);
       e.target.value = '';
-      if(fs.length) pphotosAdd(fs);
+      if(!fs.length) return;
+      window.__camShots++;
+      camChain = camChain.then(() => pphotosAdd(fs)).catch(() => {});
+      try{ ppCamInp.click(); }catch(err){}
     };
   }
   if(ppFile){
@@ -7939,10 +8013,12 @@ function bind(){
       if(fs.length) pphotosAdd(fs);
     };
   }
-  if(ppSkip) ppSkip.onclick = () => { pphotosClose(); setEntryMode('paste'); toast('تقدر تضيف الصور بعدين من زرار 📷 جنب أي فاتورة'); };
+  const tileSend = $('#tile-send');
+  if(tileSend) tileSend.onclick = () => shareBatchPhotos();
+  if(ppSkip) ppSkip.onclick = () => { pphotosClose(); setEntryMode('paste'); toast('تقدر تضيف الصور بعدين من زرار 📷 جنب الفاتورة في تاب «كشوفات»'); };
   if(ppSave) ppSave.onclick = pphotosSave;
   if(ppCancel) ppCancel.onclick = () => { pphotosClose(); };
-  const ppBox = $('#ppanel'); if(ppBox) ppBox.onclick = ppHandle;
+  const ppBox = $('#mode-photo'); if(ppBox) ppBox.onclick = ppHandle;
   $$('#entry-modes [data-mode]').forEach(b => { b.onclick = () => setEntryMode(b.dataset.mode); });
   const tilePhoto = $('#tile-photo');
   const ppSrcSheet = $('#pp-src-sheet');
@@ -8069,9 +8145,10 @@ function bind(){
     try{ inp.click(); }catch(e){ showLibNote(kind); }
   };
   $('#ps-share').onclick = () => shareInvoice();
-  $('#ps-copy').onclick = () => { const inv = state.invoices.find(i => i.id === ui.photoInvoiceId); if(inv){ copyText(buildText(inv, k => !!ui.sheetPhotos[k])); toast('تم نسخ بيانات الفاتورة', 'ok'); } };
+  $('#ps-copy').onclick = () => { const inv = state.invoices.find(i => i.id === ui.photoInvoiceId); if(inv){ copyText(buildText(inv, k => !!ui.sheetPhotos[k], (ui.sheetDocs || []).length)); toast('تم نسخ بيانات الفاتورة', 'ok'); } };
   $('#ps-zip').onclick = () => { const inv = state.invoices.find(i => i.id === ui.photoInvoiceId); if(inv) downloadInvoiceZip(inv, false); };
   $('#btn-photos-zip').onclick = () => exportAllPhotos();
+  const sendAll = $('#btn-photos-send'); if(sendAll) sendAll.onclick = shareAllPhotos;
   $('#btn-clear-photos').onclick = clearAllPhotos;
   const rAll = $('#btn-reset-all'), rGo = $('#btn-reset-go'), rCancel = $('#btn-reset-cancel'), rWord = $('#reset-word');
   if(rAll) rAll.onclick = () => resetBoxShow(true);
