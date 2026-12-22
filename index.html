@@ -1047,16 +1047,14 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
             <p class="hint" id="cpv-hint" style="margin:8px 0 0"></p>
           </div>
           <div class="empty" id="pc-empty" hidden style="margin:6px 0 0">
-            <b>مفيش كارنيهات متصوّرة لسه</b>
-            الكارنيهات صور بتصوّرها إنت. من تاب <b>العملاء</b> ← «بيانات العملاء»: دوس ✎ على العميل وضيف صورته من هناك — أو استوردهم مرة واحدة من تاب <b>العملاء</b> ← «استيراد كارنيهات». أول ما تضيف صورة، المعاينة والأزرار تظهر هنا.
-            <div style="margin-top:10px"><button type="button" class="btn sm primary" id="pc-go-cards">روح للكارنيهات</button></div>
+            <b id="pc-empty-title">مفيش كارنيهات متصوّرة لسه</b>
           </div>
           <div class="pbar" id="pc-barwrap"><i id="pc-bar" style="width:0"></i></div>
           <div class="legend" id="pc-legend">
             <span><em class="dn">✓</em>اتطبع</span>
             <span><em class="nd">•</em>ما اتطبعش</span>
           </div>
-          <p class="hint" style="margin-top:6px">الترتيب زي الكشف بالظبط (10% ثم 20% ثم 30%، وكل صف فاتورة) — 10 كارنيهات في الصفحة. اضغط مطوّل على أي كارنيه واسحبه للمكان اللي تعايزه، والترتيب بيتحفظ لوحده. والسحب السريع يمين أو شمال بيقلّب الصفحة. ✕ بتشيل الكارنيه. العلامات والأزرار دي في المعاينة بس — الورقة المطبوعة بتطلع فاضية.</p>
+          <p class="hint" id="pc-order-hint" style="margin-top:6px">الترتيب زي الكشف بالظبط (10% ثم 20% ثم 30%، وكل صف فاتورة) — 10 كارنيهات في الصفحة. اضغط مطوّل على أي كارنيه واسحبه للمكان اللي تعايزه، والترتيب بيتحفظ لوحده. والسحب السريع يمين أو شمال بيقلّب الصفحة. ✕ بتشيل الكارنيه. العلامات والأزرار دي في المعاينة بس — الورقة المطبوعة بتطلع فاضية.</p>
         </div>
         <div class="card">
           <div class="card-head"><h2>الملف كامل</h2><span class="hint" id="pc-pages-hint"></span></div>
@@ -1350,9 +1348,16 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
         <div class="card-head"><h2>استيراد من إكسل</h2><span class="hint">قبل ما يتكتب حاجة</span></div>
         <p class="hint" id="xlsx-imp-txt" style="margin-bottom:10px"></p>
         <div class="actions">
-          <button class="btn sm primary" id="xlsx-imp-replace" type="button">استبدل الكل</button>
-          <button class="btn sm" id="xlsx-imp-add" type="button">ضيف مع الموجود</button>
+          <button class="btn sm primary" id="xlsx-imp-replace" type="button">استبدال الفواتير</button>
+          <button class="btn sm" id="xlsx-imp-add" type="button">استيراد وإضافة</button>
           <button class="btn sm" id="xlsx-imp-cancel" type="button">إلغاء</button>
+        </div>
+        <div id="xlsx-imp-confirm" hidden>
+          <p class="hint" id="xlsx-imp-confirm-txt" style="margin:12px 0"></p>
+          <div class="actions">
+            <button class="btn sm danger" id="xlsx-imp-yes" type="button">أيوه، استبدل</button>
+            <button class="btn sm" id="xlsx-imp-no" type="button">لا، رجّعني</button>
+          </div>
 </div>
       </div>
       </div>
@@ -1467,7 +1472,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59zl — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59zo — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -4357,7 +4362,9 @@ function importBoxShow(recs){
   const cur = state.invoices.length;
   $('#xlsx-imp-txt').textContent = 'الملف فيه ' + recs.length + ' فاتورة (' + importBreakdown(recs) + ')' +
     (cur ? '، وعندك دلوقتي ' + cur + ' فاتورة على الجهاز.' : '، والجهاز فاضي.') +
-    (cur ? ' تحب أستبدل اللي على الجهاز باللي في الملف، ولا أضيف الجديد بس؟' : '');
+    (cur ? ' «استبدال الفواتير» بيمسح فواتير الجهاز ويحط اللي في الملف مكانها، و«استيراد وإضافة» بيضيف الجديد على الموجود.' : '') +
+    ' العملاء وصور الكارنيهات ما بيتلمسوش في الحالتين.';
+  importConfirmHide();
   box.hidden = false;
   box.scrollIntoView({ block:'center' });
 }
@@ -4375,9 +4382,15 @@ async function importXlsxFile(file){
   }
 }
 
-async function applyXlsxImport(mode){
+async function applyXlsxImport(mode, confirmed){
   const recs = PENDING_IMPORT || [];
   if(!recs.length){ importBoxShowHide(); return; }
+  if(mode !== 'add'){
+    /* مش بنمسح فواتير من غير تأكيد صريح */
+    if(state.invoices.length && !confirmed){ importConfirmShow(); return; }
+    /* استبدال حقيقي: الفواتير القديمة تتمسح الأول — العملاء وصور الكارنيهات ما يتلمسوش */
+    state.invoices = [];
+  }
   const existing = mode === 'add' ? state.invoices.slice() : [];
   const seen = {};
   existing.forEach(i => { seen[i.code + '|' + i.date + '|' + i.total + '|' + i.local] = 1; });
@@ -4407,20 +4420,40 @@ async function applyXlsxImport(mode){
     state.invoices.forEach(i => { alive[i.id] = 1; });
     try{
       const all = await photoAll();
-      for(const r of all){ if(!alive[r.invoiceId]){ try{ await photoDelete(r.key); }catch(e){} } }
+      for(const r of all){
+        if(r.kind === CARD_KIND) continue;   /* صور الكارنيهات مالهاش علاقة باستيراد الفواتير */
+        if(!alive[r.invoiceId]){ try{ await photoDelete(r.key); }catch(e){} }
+      }
     }catch(e){}
   }
   save();
   await refreshPhotoCounts();
   importBoxShowHide();
   render();
-  toast('تم استيراد ' + added + ' فاتورة' + (added ? ' (' + importBreakdown(recs.slice(0, added)) + ')' : '') +
+  toast((mode === 'add' ? 'تم استيراد ' : 'تم استبدال الفواتير بـ ') + added + ' فاتورة' + (added ? ' (' + importBreakdown(recs.slice(0, added)) + ')' : '') +
     (newCust ? ' و' + newCust + ' عميل جديد' : '') +
     (skipped ? ' — و' + skipped + ' كانت موجودة قبل كده' : ''), 'ok');
 }
 
+function importConfirmShow(){
+  const box = $('#xlsx-imp-confirm');
+  const txt = $('#xlsx-imp-confirm-txt');
+  const n = state.invoices.length;
+  if(txt) txt.innerHTML = 'متأكد؟ هتمسح <b>' + n + ' فاتورة</b> من على الجهاز وصورها، وتحط فواتير الملف مكانها.' +
+    ' العملاء وأرقام الأداء وصور الكارنيهات <b>مش هيتأثروا</b>. مفيش رجوع بعد المسح.';
+  if(box) box.hidden = false;
+  const acts = $('#xlsx-imp-box .actions');
+  if(acts) acts.hidden = true;
+}
+function importConfirmHide(){
+  const box = $('#xlsx-imp-confirm');
+  if(box) box.hidden = true;
+  const acts = $('#xlsx-imp-box .actions');
+  if(acts) acts.hidden = false;
+}
 function importBoxShowHide(){
   PENDING_IMPORT = null;
+  importConfirmHide();
   const box = $('#xlsx-imp-box');
   if(box) box.hidden = true;
 }
@@ -7360,6 +7393,10 @@ function renderPrintCards(){
   const pdfrow = $('#pc-pdfrow'); if(pdfrow) pdfrow.hidden = !has;
   const barwrap = $('#pc-barwrap'); if(barwrap) barwrap.hidden = !has;
   const emptyEl = $('#pc-empty'); if(emptyEl) emptyEl.hidden = has;
+  const emptyTitle = $('#pc-empty-title');
+  if(emptyTitle) emptyTitle.textContent = pages.length ? 'مفيش كارنيهات متصوّرة لسه' : 'لا يوجد كشوفات';
+  const orderHint = $('#pc-order-hint');
+  if(orderHint) orderHint.hidden = !has;
   const leg = $('#pc-legend'); if(leg) leg.hidden = !has;
   if(pr) pr.hidden = !has;
   const n = $('#print-cards-n');
@@ -8067,6 +8104,9 @@ function bind(){
   const xRep = $('#xlsx-imp-replace'), xAdd = $('#xlsx-imp-add'), xCan = $('#xlsx-imp-cancel');
   if(xRep) xRep.onclick = () => applyXlsxImport('replace');
   if(xAdd) xAdd.onclick = () => applyXlsxImport('add');
+  const xYes = $('#xlsx-imp-yes'), xNo = $('#xlsx-imp-no');
+  if(xYes) xYes.onclick = () => { importConfirmHide(); applyXlsxImport('replace', true); };
+  if(xNo) xNo.onclick = () => { importConfirmHide(); toast('اتلغى الاستبدال — مفيش حاجة اتغيرت'); };
   if(xCan) xCan.onclick = () => { importBoxShowHide(); toast('اتلغى الاستيراد'); };
   const ioOut = $('#btn-json-out'), ioIn = $('#btn-json-in');
   if(ioOut) ioOut.onclick = exportJson;
@@ -8699,9 +8739,11 @@ async function changePassphrase(){
     catch(e){ const err = new Error('bad'); err.code = 'bad'; throw err; }
     const salt2 = b64e(crypto.getRandomValues(new Uint8Array(16)));
     const newKey = await deriveKey(n1, salt2, PBKDF2_ITER);
-    let rows = [];
-    try{ rows = await photoAllRaw(); }catch(e){ rows = []; }
+    let rows = null;
+    try{ rows = await photoAllRaw(); }
+    catch(e){ const er = new Error('read'); er.code = 'read'; throw er; }
     const todo = (rows || []).filter(r => r && r.enc && r.blob);
+    const moved = [];
     for(let i = 0; i < todo.length; i++){
       const r = todo[i];
       try{
@@ -8710,7 +8752,13 @@ async function changePassphrase(){
         const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, newKey, pt);
         const st = await store('readwrite');
         await reqp(st.put(Object.assign({}, r, { blob: ct, iv: b64e(iv) })));
-      }catch(err){}
+        moved.push(r);
+      }catch(err){
+        /* صورة مش راضية تتقرا/تتكتب: نرجّع الصور اللي اتعملت لكلمة السر القديمة ونوقف — من غير ما نغيّر الكلمة */
+        for(const m of moved){ try{ const st2 = await store('readwrite'); await reqp(st2.put(m)); }catch(e2){} }
+        const er = new Error('photos'); er.code = 'photos'; er.at = i + 1; er.of = todo.length;
+        throw er;
+      }
       pwProg(true, 0.1 + 0.8 * ((i + 1) / todo.length), 'بشفّر الصور بكلمة السر الجديدة — ' + (i + 1) + ' من ' + todo.length);
     }
     pwProg(true, 0.95, 'بشفّر البيانات…');
@@ -8724,7 +8772,9 @@ async function changePassphrase(){
     toast('اتغيرت كلمة السر', 'ok');
   }catch(e){
     if(e && e.code === 'bad') toast('كلمة السر الحالية غلط', 'err');
-    else toast('حصلت مشكلة وأنا بغيّر الكلمة — جرّب تاني', 'err');
+    else if(e && e.code === 'photos') toast('مش قادر أغيّر كلمة السر — صورة رقم ' + e.at + ' من ' + e.of + ' فيها مشكلة. كلمة السر زي ما هي، وكل الصور رجعت زي ما كانت. جرّب تاني.', 'err');
+    else if(e && e.code === 'read') toast('مش قادر أقرا الصور من الجهاز — كلمة السر ما اتغيرتش. جرّب تاني.', 'err');
+    else toast('حصلت مشكلة وأنا بغيّر الكلمة — كلمة السر ما اتغيرتش. جرّب تاني', 'err');
   }finally{
     if(go) go.disabled = false;
     pwProg(false);
