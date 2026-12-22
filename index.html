@@ -1048,7 +1048,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
           </div>
           <div class="empty" id="pc-empty" hidden style="margin:6px 0 0">
             <b>مفيش كارنيهات متصوّرة لسه</b>
-            الكارنيهات صور بتصوّرها إنت. من تاب <b>العملاء</b> ← «بيانات العملاء»: دوس ✎ على العميل وضيف صورته من هناك — أو استوردهم مرة واحدة من تاب <b>البيانات</b> ← «استيراد كارنيهات». أول ما تضيف صورة، المعاينة والأزرار تظهر هنا.
+            الكارنيهات صور بتصوّرها إنت. من تاب <b>العملاء</b> ← «بيانات العملاء»: دوس ✎ على العميل وضيف صورته من هناك — أو استوردهم مرة واحدة من تاب <b>العملاء</b> ← «استيراد كارنيهات». أول ما تضيف صورة، المعاينة والأزرار تظهر هنا.
             <div style="margin-top:10px"><button type="button" class="btn sm primary" id="pc-go-cards">روح للكارنيهات</button></div>
           </div>
           <div class="pbar" id="pc-barwrap"><i id="pc-bar" style="width:0"></i></div>
@@ -1088,6 +1088,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="innertabs" id="cust-tabs">
         <button type="button" class="on" data-ctab="add">إضافة عميل</button>
         <button type="button" data-ctab="list">بيانات العملاء</button>
+        <button type="button" data-ctab="import">استيراد كارنيهات</button>
       </div>
 
       <div class="dsub" id="ct-add">
@@ -1129,6 +1130,9 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
         </div>
         <div class="cust-list" id="cust-list"></div>
       </div>
+      </div>
+
+      <div class="dsub" id="ct-import" hidden>
       <div class="card" id="iosec-cards">
         <div class="card-head"><h2>استيراد كارنيهات</h2><span class="hint" id="ci-hint"></span></div>
         <p class="hint" style="margin-bottom:10px">ملف واحد (zip) فيه صور الكارنيهات وملف <b>cards.json</b> بأرقام الأداء. الصور بتتضاف للموجود — <b>مش</b> بتمسح فواتير ولا عملاء ولا إعدادات، وبتتخزن مشفّرة زي باقي الصور.</p>
@@ -1463,7 +1467,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59zk — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 59zl — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -6463,7 +6467,7 @@ function cardCellHtml(c){
 
 function cardsGridHtml(pages, opts){
   opts = opts || {};
-  if(!pages.length) return '<div class="empty"><b>مفيش صور كارنيهات</b>صوّر كارنيه العميل من <b>العملاء</b> ← «بيانات العملاء» ← ✎، أو استورد ملف الكارنيهات من تاب <b>البيانات</b> ← «استيراد كارنيهات».</div>';
+  if(!pages.length) return '<div class="empty"><b>مفيش صور كارنيهات</b>صوّر كارنيه العميل من <b>العملاء</b> ← «بيانات العملاء» ← ✎، أو استورد ملف الكارنيهات من تاب <b>العملاء</b> ← «استيراد كارنيهات».</div>';
   const all = pages.reduce((a, p) => a.concat(p.cells), []);
   const total = all.filter(c => c.img).length;
   const empties = all.length - total;
@@ -7315,7 +7319,7 @@ function cardPdfAllNow(onlyMissing, pagesOverride){
 /* ==================================================================
    تابات العملاء والطباعة
    ================================================================== */
-const CUST_TABS = ['add', 'list'];
+const CUST_TABS = ['add', 'list', 'import'];
 function setCustTab(name){
   if(CUST_TABS.indexOf(name) < 0) name = 'add';
   ui.custTab = name;
