@@ -139,6 +139,15 @@ main{padding-top:14px}
 .rvthumb{flex:0 0 54px;width:54px;height:44px;border-radius:8px;background:#eef1f5;display:flex;align-items:center;justify-content:center;color:#8a94a6;font-size:12px;overflow:hidden}
 .rvthumb.has{background:#e6efe9}
 .rvthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.rvthumb.has{cursor:zoom-in}
+.rvthumb.has::after{content:'⤢';position:absolute;inset:auto 2px 2px auto;font-size:10px;color:#fff;background:rgba(0,0,0,.45);border-radius:5px;padding:0 3px;line-height:13px}
+.rvthumb{position:relative}
+#rv-lb{position:fixed;inset:0;z-index:10000;background:rgba(8,12,16,.95);display:flex;align-items:center;justify-content:center;padding:58px 8px 8px;overflow:hidden}
+#rv-lb[hidden]{display:none}
+#rv-lb .lb-bar{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 12px;color:#fff;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,0))}
+#rv-lb .lb-hint{font-size:12px;opacity:.78;font-family:Tahoma,Arial,sans-serif}
+#rv-lb-x{position:relative;z-index:3;margin-inline-start:auto;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+#rv-lb-img{max-width:100%;max-height:100%;object-fit:contain;touch-action:none;user-select:none;-webkit-user-drag:none;transform-origin:center center;will-change:transform}
 .rvmain{flex:1 1 auto;min-width:0}
 .rvtop{display:flex;align-items:center;gap:6px;justify-content:space-between}
 .rvtop b{font-size:13.5px;color:#1c2a3a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1514,7 +1523,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 60c — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 60d — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1712,6 +1721,10 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 </noscript>
 <div id="toast"></div>
 <div id="print-root"></div>
+<div id="rv-lb" hidden>
+  <div class="lb-bar"><span class="lb-hint">دوس مرتين للتكبير · اسحب بإصبعك · ✕ للإغلاق</span><button type="button" id="rv-lb-x" aria-label="إغلاق">✕</button></div>
+  <img id="rv-lb-img" alt="">
+</div>
 
 <script>
 'use strict';
@@ -4158,6 +4171,7 @@ async function writeJsonImport(mode, d, jobs){
 /* ===== مراجعة استيراد JSON جوه تاب التصوير ===== */
 let PP_REVIEW = null, PP_RV_URLS = [];
 function ppReviewClose(){
+  rvLbClose();
   PP_REVIEW = null;
   (PP_RV_URLS || []).forEach(u => { try{ URL.revokeObjectURL(u); }catch(e){} });
   PP_RV_URLS = [];
@@ -4182,6 +4196,77 @@ function ppReviewMode(mode){
     m.style.color = mode === 'replace' ? '#b42318' : '';
   }
 }
+/* ===== معاينة الصورة كبيرة من شاشة المراجعة ===== */
+const RVLB = { open:false, scale:1, tx:0, ty:0, drag:false, start:null, pinch:null, lastTap:0 };
+const RVLB_PTRS = new Map();
+function rvLbApply(){
+  const img = $('#rv-lb-img');
+  if(img) img.style.transform = 'translate(' + RVLB.tx + 'px,' + RVLB.ty + 'px) scale(' + RVLB.scale + ')';
+}
+function rvLbReset(){ RVLB.scale = 1; RVLB.tx = 0; RVLB.ty = 0; rvLbApply(); }
+function rvLbOpen(url){
+  const box = $('#rv-lb'), img = $('#rv-lb-img');
+  if(!box || !img || !url) return;
+  rvLbReset();
+  img.src = url;
+  box.hidden = false;
+  RVLB.open = true;
+  try{ document.body.style.overflow = 'hidden'; }catch(e){}
+}
+function rvLbClose(){
+  const box = $('#rv-lb'), img = $('#rv-lb-img');
+  if(box) box.hidden = true;
+  if(img){ img.removeAttribute('src'); img.style.transform = ''; }
+  RVLB.open = false; RVLB.drag = false; RVLB.start = null; RVLB.pinch = null; RVLB.lastTap = 0;
+  RVLB_PTRS.clear();
+  try{ document.body.style.overflow = ''; }catch(e){}
+}
+function rvLbDown(e){
+  const img = e.currentTarget;
+  try{ img.setPointerCapture(e.pointerId); }catch(err){}
+  RVLB_PTRS.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if(RVLB_PTRS.size === 1){
+    RVLB.drag = true;
+    RVLB.start = { x: e.clientX - RVLB.tx, y: e.clientY - RVLB.ty };
+    const now = Date.now();
+    if(now - RVLB.lastTap < 320){
+      if(RVLB.scale > 1) rvLbReset();
+      else { RVLB.scale = 2.5; rvLbApply(); }
+      RVLB.lastTap = 0;
+    }else{ RVLB.lastTap = now; }
+  }else if(RVLB_PTRS.size === 2){
+    const p = Array.from(RVLB_PTRS.values());
+    RVLB.pinch = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, s: RVLB.scale };
+    RVLB.drag = false;
+  }
+}
+function rvLbMove(e){
+  if(!RVLB_PTRS.has(e.pointerId)) return;
+  RVLB_PTRS.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if(RVLB_PTRS.size >= 2 && RVLB.pinch){
+    const p = Array.from(RVLB_PTRS.values());
+    const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
+    RVLB.scale = Math.min(6, Math.max(1, RVLB.pinch.s * (d / RVLB.pinch.d)));
+    if(RVLB.scale === 1){ RVLB.tx = 0; RVLB.ty = 0; }
+    rvLbApply();
+  }else if(RVLB.drag && RVLB.scale > 1 && RVLB.start){
+    RVLB.tx = e.clientX - RVLB.start.x;
+    RVLB.ty = e.clientY - RVLB.start.y;
+    rvLbApply();
+  }
+}
+function rvLbUp(e){
+  RVLB_PTRS.delete(e.pointerId);
+  if(RVLB_PTRS.size < 2) RVLB.pinch = null;
+  if(!RVLB_PTRS.size) RVLB.drag = false;
+}
+function rvLbWheel(e){
+  e.preventDefault();
+  const f = e.deltaY < 0 ? 1.12 : (1 / 1.12);
+  RVLB.scale = Math.min(6, Math.max(1, RVLB.scale * f));
+  if(RVLB.scale === 1){ RVLB.tx = 0; RVLB.ty = 0; }
+  rvLbApply();
+}
 function ppReviewThumbs(){
   if(!PP_REVIEW) return;
   const jobs = PP_REVIEW.jobs || [];
@@ -4203,6 +4288,7 @@ function ppReviewThumbs(){
       PP_RV_URLS.push(url);
       slot.innerHTML = '<img src="' + url + '" alt="">';
       slot.classList.add('has');
+      slot.dataset.url = url;
     }catch(e){}
   });
   if(pending.length > batch.length) setTimeout(ppReviewThumbs, 40);
@@ -8483,6 +8569,23 @@ function bind(){
   if(rvRep) rvRep.onclick = () => ppReviewMode('replace');
   if(rvCancel) rvCancel.onclick = () => { ppReviewClose(); toast('اتلغى الاستيراد — مفيش حاجة اتكتبت'); };
   if(rvMore) rvMore.onclick = () => ppReviewRender();
+  const rvListEl = $('#pp-rv-list');
+  if(rvListEl) rvListEl.addEventListener('click', e => {
+    const th = e.target && e.target.closest ? e.target.closest('.rvthumb.has') : null;
+    if(th && th.dataset.url) rvLbOpen(th.dataset.url);
+  });
+  const lbBox = $('#rv-lb'), lbImg = $('#rv-lb-img'), lbX = $('#rv-lb-x');
+  if(lbX) lbX.onclick = () => rvLbClose();
+  if(lbBox) lbBox.addEventListener('click', e => { if(e.target === lbBox) rvLbClose(); });
+  if(lbImg){
+    lbImg.addEventListener('pointerdown', rvLbDown);
+    lbImg.addEventListener('pointermove', rvLbMove);
+    lbImg.addEventListener('pointerup', rvLbUp);
+    lbImg.addEventListener('pointercancel', rvLbUp);
+    lbImg.addEventListener('wheel', rvLbWheel, { passive: false });
+    lbImg.addEventListener('dblclick', () => { if(RVLB.scale > 1) rvLbReset(); else { RVLB.scale = 2.5; rvLbApply(); } });
+  }
+  document.addEventListener('keydown', e => { if(RVLB.open && (e.key === 'Escape' || e.key === 'Esc')) rvLbClose(); });
   if(rvSave) rvSave.onclick = async () => {
     const R = PP_REVIEW;
     if(!R) return;
