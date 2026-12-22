@@ -133,6 +133,22 @@ main{padding-top:14px}
 .twotile.three{grid-template-columns:1fr 1fr 1fr}
 .tilebtn .tn{background:var(--brand);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:0 6px;margin-inline-start:4px;vertical-align:middle}
 .tilebtn .tn[hidden]{display:none}
+#pp-rv-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.rvrow{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:8px}
+.rvrow.warn{border-color:#f0c48a;background:#fffaf1}
+.rvthumb{flex:0 0 54px;width:54px;height:44px;border-radius:8px;background:#eef1f5;display:flex;align-items:center;justify-content:center;color:#8a94a6;font-size:12px;overflow:hidden}
+.rvthumb.has{background:#e6efe9}
+.rvthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.rvmain{flex:1 1 auto;min-width:0}
+.rvtop{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.rvtop b{font-size:13.5px;color:#1c2a3a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rvcode{font-size:12px;font-weight:800;color:var(--brand-dark);background:#eef5f2;border-radius:999px;padding:1px 8px;flex:0 0 auto}
+.rvsub{font-size:11.5px;color:#6b7788;margin-top:2px}
+.rvflags{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;align-items:center}
+.rvb{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
+.rvb.chk{background:#fdecec;color:#b42318}
+.rvb.ok{background:#e7f5ee;color:#0f6b5f}
+.rvnote{font-size:11.5px;color:#8a5a00;background:#fff4dd;border-radius:8px;padding:2px 8px}
 .tilebtn.on{border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,107,95,.10);background:#fff}
 .tilebtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:86px;
   border:1.5px solid var(--line);border-radius:14px;background:#f6f8f7;color:var(--brand-dark);font-weight:800;font-size:14px}
@@ -828,8 +844,30 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
         </div>
         <div id="pp-main">
         <p class="hint" id="pp-camhint" style="margin:8px 0 0">الكاميرا بتفضل مفتوحة: صوّر ورا بعض على طول، وكل صورة بتتجمّع لوحدها. لما تخلص ارجع/إلغاء من الكاميرا، وبعدين دوس «إرسال» — الصور تروح لـInstinct، واللي يخص فاتورة بيتعلّق عليها من زرار 📷 في تاب «كشوفات».</p>
+        <div class="actions" style="margin-top:10px">
+          <button type="button" class="btn wide" id="pp-import">استيراد ملف بيانات (JSON)</button>
+        </div>
         <input type="file" id="pp-cam" accept="image/*" capture="environment" hidden>
         <input type="file" id="pp-file" accept="image/*" multiple hidden>
+        <input type="file" id="pp-import-file" accept=".json,application/json" class="fileinput">
+        </div>
+
+        <div id="pp-review" hidden>
+          <div class="card-head" style="margin:12px 0 6px"><h2>مراجعة قبل الحفظ</h2><span class="hint" id="pp-rv-count"></span></div>
+          <p class="hint" id="pp-rv-sum" style="margin-bottom:8px"></p>
+          <div class="twotile" style="margin-bottom:8px">
+            <button type="button" class="tilebtn on" id="pp-rv-add" style="min-height:52px"><span class="ttl">إضافة</span></button>
+            <button type="button" class="tilebtn" id="pp-rv-replace" style="min-height:52px"><span class="ttl">استبدال</span></button>
+          </div>
+          <p class="hint" id="pp-rv-mode" style="margin-bottom:8px"></p>
+          <div id="pp-rv-list"></div>
+          <div class="actions" style="margin-top:10px">
+            <button type="button" class="btn sm primary" id="pp-rv-save">حفظ</button>
+            <button type="button" class="btn sm" id="pp-rv-cancel">إلغاء</button>
+          </div>
+          <div class="actions" style="margin-top:8px">
+            <button type="button" class="btn sm" id="pp-rv-more" hidden>اعرض الباقي</button>
+          </div>
         </div>
       </div>
 
@@ -1476,7 +1514,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 59zz — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 60a — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -4033,12 +4071,18 @@ function jsonImpClose(){
 async function applyJsonImport(mode){
   const P = PENDING_JSON;
   if(!P){ jsonImpClose(); return; }
-  const d = P.d, jobs = P.jobs || [];
   if(mode === 'replace'){
     const ok = confirm('هيتم مسح اللي على الجهاز (' + state.invoices.length + ' فاتورة، ' + state.customers.length +
-      ' عميل) واستبداله ببيانات الملف (' + d.invoices.length + ' فاتورة، ' + d.customers.length + ' عميل' +
-      (jobs.length ? '، و' + jobs.length + ' صورة' : '') + '). مفيش رجوع. أكمل؟');
+      ' عميل) واستبداله ببيانات الملف (' + P.d.invoices.length + ' فاتورة، ' + P.d.customers.length + ' عميل' +
+      (P.jobs && P.jobs.length ? '، و' + P.jobs.length + ' صورة' : '') + '). مفيش رجوع. أكمل؟');
     if(!ok) return;
+  }
+  jsonImpClose();
+  await writeJsonImport(mode, P.d, P.jobs || []);
+}
+
+async function writeJsonImport(mode, d, jobs){
+  if(mode === 'replace'){
     if(!d.meta) d.meta = state.meta;                 /* مفيش إعدادات في الملف؟ ما نلمسش إعدادات الجهاز */
     const next = normalize(d);
     /* نفس العميل (كود + نسبة) يفضل بنفس الـid — عشان صور كارنيهاته ما تتوهش */
@@ -4077,7 +4121,6 @@ async function applyJsonImport(mode){
     });
     if(skipped) toast(skipped + ' فاتورة كانت موجودة قبل كده واتخطت', '');
   }
-  jsonImpClose();
   save();
   render();
   if(!jobs.length){ toast('تم استيراد البيانات', 'ok'); return; }
@@ -4088,6 +4131,118 @@ async function applyJsonImport(mode){
   if(r.dup) msg += ' · ' + r.dup + ' صورة كانت موجودة قبل كده';
   if(r.bad) msg += ' · ' + r.bad + ' صورة مش مقروءة';
   toast(msg, 'ok');
+}
+
+/* ===== مراجعة استيراد JSON جوه تاب التصوير ===== */
+let PP_REVIEW = null, PP_RV_URLS = [];
+function ppReviewClose(){
+  PP_REVIEW = null;
+  (PP_RV_URLS || []).forEach(u => { try{ URL.revokeObjectURL(u); }catch(e){} });
+  PP_RV_URLS = [];
+  const box = $('#pp-review');
+  if(box) box.hidden = true;
+  const list = $('#pp-rv-list');
+  if(list) list.innerHTML = '';
+  const more = $('#pp-rv-more');
+  if(more) more.hidden = true;
+}
+function ppReviewMode(mode){
+  if(!PP_REVIEW) return;
+  PP_REVIEW.mode = mode;
+  const a = $('#pp-rv-add'), r = $('#pp-rv-replace');
+  if(a) a.classList.toggle('on', mode === 'add');
+  if(r) r.classList.toggle('on', mode === 'replace');
+  const m = $('#pp-rv-mode');
+  if(m){
+    m.textContent = mode === 'replace'
+      ? 'استبدال: هيتمسح اللي على الجهاز (' + state.invoices.length + ' فاتورة، ' + state.customers.length + ' عميل) ويتحط اللي في الملف مكانه. مفيش رجوع.'
+      : 'إضافة: الجديد بس هيتضاف على الموجود — الإعدادات والقائمة المرجعية وصور الكارنيهات مش هتتلمس.';
+    m.style.color = mode === 'replace' ? '#b42318' : '';
+  }
+}
+function ppReviewThumbs(){
+  if(!PP_REVIEW) return;
+  const jobs = PP_REVIEW.jobs || [];
+  const pending = Array.from(document.querySelectorAll('#pp-rv-list .rvrow[data-needthumb="1"]'));
+  const batch = pending.slice(0, 6);
+  batch.forEach(row => {
+    row.removeAttribute('data-needthumb');
+    const idx = Number(row.dataset.job);
+    const j = jobs[idx];
+    if(!j) return;
+    const slot = row.querySelector('.rvthumb');
+    if(!slot) return;
+    try{
+      const b64 = String(j.data || j.b64 || '').replace(/^data:[^,]*,/, '');
+      const bin = atob(b64);
+      const u8 = new Uint8Array(bin.length);
+      for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([u8], { type: j.type || 'image/jpeg' }));
+      PP_RV_URLS.push(url);
+      slot.innerHTML = '<img src="' + url + '" alt="">';
+      slot.classList.add('has');
+    }catch(e){}
+  });
+  if(pending.length > batch.length) setTimeout(ppReviewThumbs, 40);
+}
+function ppReviewRender(){
+  const R = PP_REVIEW;
+  if(!R) return;
+  const d = R.d;
+  const invs = (d.invoices || []).filter(i => i && normCode(i.code) && i.date);
+  const jobs = R.jobs || [];
+  const firstJob = {};
+  jobs.forEach((j, idx) => {
+    const k = normCode(j.code || '') + '|' + String(j.date || '').slice(0, 10);
+    if(firstJob[k] == null) firstJob[k] = idx;
+    if(j.code && firstJob[normCode(j.code) + '|'] == null) firstJob[normCode(j.code) + '|'] = idx;
+  });
+  const withNote = invs.filter(i => String(i.note || '').trim()).length;
+  const needChk = invs.filter(i => i.review !== 'ok').length;
+  const cEl = $('#pp-rv-count'); if(cEl) cEl.textContent = invs.length + ' فاتورة · ' + jobs.length + ' صورة';
+  const sEl = $('#pp-rv-sum');
+  if(sEl) sEl.textContent = 'الملف فيه ' + invs.length + ' فاتورة و' + jobs.length + ' صورة' +
+    (needChk ? ' · ' + needChk + ' محتاجة مراجعة' : '') + (withNote ? ' · ' + withNote + ' عليها ملاحظات' : '') +
+    ' · وعندك على الجهاز ' + state.invoices.length + ' فاتورة.';
+  ppReviewMode(R.mode || 'add');
+  const list = $('#pp-rv-list');
+  if(!list) return;
+  const start = R.shown || 0;
+  const CH = 40;
+  const chunk = invs.slice(start, start + CH);
+  const html = chunk.map(i => {
+    const code = normCode(i.code), date = String(i.date || '').slice(0, 10);
+    const jIdx = firstJob[code + '|' + date] != null ? firstJob[code + '|' + date] : firstJob[code + '|'];
+    const note = String(i.note || '').trim();
+    const chk = i.review !== 'ok';
+    return '<div class="rvrow' + (chk || note ? ' warn' : '') + '" data-job="' + (jIdx == null ? '' : jIdx) + '"' + (jIdx != null ? ' data-needthumb="1"' : '') + '>' +
+      '<div class="rvthumb' + (jIdx != null ? '' : ' empty') + '">' + (jIdx != null ? '…' : '—') + '</div>' +
+      '<div class="rvmain"><div class="rvtop"><b>' + esc(i.name || 'بدون اسم') + '</b><span class="rvcode">' + esc(code) + '</span></div>' +
+      '<div class="rvsub">' + esc(fmtDate(date)) + ' · الإجمالي ' + fmt(num(i.total)) + ' · المحلي ' + fmt(num(i.local)) + ' · ' + pct(num(i.share)) + '</div>' +
+      (chk || note ? '<div class="rvflags">' + (chk ? '<span class="rvb chk">يجب مراجعته</span>' : '<span class="rvb ok">تم التأكد</span>') +
+        (note ? '<span class="rvnote">⚠ ' + esc(note) + '</span>' : '') + '</div>' : '') +
+      '</div></div>';
+  }).join('');
+  if(start === 0) list.innerHTML = html; else list.insertAdjacentHTML('beforeend', html);
+  R.shown = start + chunk.length;
+  const more = $('#pp-rv-more');
+  if(more) more.hidden = R.shown >= invs.length;
+  setTimeout(ppReviewThumbs, 30);
+}
+function ppImportOpen(file){
+  const fr = new FileReader();
+  fr.onload = () => {
+    let d = null;
+    try{ d = JSON.parse(String(fr.result)); }catch(e){ toast('الملف مش JSON صالح', 'err'); return; }
+    if(!d || !Array.isArray(d.invoices) || !Array.isArray(d.customers)){ toast('الملف ده مش ملف بيانات البرنامج', 'err'); return; }
+    ppReviewClose();
+    PP_REVIEW = { d: d, jobs: importJsonPhotos(d), mode: 'add', shown: 0 };
+    const box = $('#pp-review');
+    if(box){ box.hidden = false; box.scrollIntoView({ block: 'start' }); }
+    ppReviewRender();
+  };
+  fr.onerror = () => toast('مش قادر أقرا الملف', 'err');
+  fr.readAsText(file);
 }
 
 /* حط صور الاستيراد على الفواتير: kind = screen / ticket / doc */
@@ -8207,6 +8362,31 @@ function bind(){
   }
   const tileSend = $('#tile-send');
   if(tileSend) tileSend.onclick = () => shareBatchPhotos();
+  const ppImp = $('#pp-import'), ppImpFile = $('#pp-import-file');
+  if(ppImp && ppImpFile) ppImp.onclick = () => { try{ ppImpFile.click(); }catch(e){} };
+  if(ppImpFile) ppImpFile.onchange = e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if(f) ppImportOpen(f);
+  };
+  const rvAdd = $('#pp-rv-add'), rvRep = $('#pp-rv-replace'), rvSave = $('#pp-rv-save'),
+        rvCancel = $('#pp-rv-cancel'), rvMore = $('#pp-rv-more');
+  if(rvAdd) rvAdd.onclick = () => ppReviewMode('add');
+  if(rvRep) rvRep.onclick = () => ppReviewMode('replace');
+  if(rvCancel) rvCancel.onclick = () => { ppReviewClose(); toast('اتلغى الاستيراد — مفيش حاجة اتكتبت'); };
+  if(rvMore) rvMore.onclick = () => ppReviewRender();
+  if(rvSave) rvSave.onclick = async () => {
+    const R = PP_REVIEW;
+    if(!R) return;
+    if((R.mode || 'add') === 'replace'){
+      const ok = confirm('هيتم مسح اللي على الجهاز (' + state.invoices.length + ' فاتورة، ' + state.customers.length +
+        ' عميل) واستبداله ببيانات الملف. مفيش رجوع. أكمل؟');
+      if(!ok) return;
+    }
+    const mode = R.mode || 'add', d = R.d, jobs = R.jobs || [];
+    ppReviewClose();
+    await writeJsonImport(mode, d, jobs);
+  };
   if(ppSkip) ppSkip.onclick = () => { pphotosClose(); setEntryMode('paste'); toast('تقدر تضيف الصور بعدين من زرار 📷 جنب الفاتورة في تاب «كشوفات»'); };
   if(ppSave) ppSave.onclick = pphotosSave;
   if(ppCancel) ppCancel.onclick = () => { pphotosClose(); };
