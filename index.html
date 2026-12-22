@@ -139,15 +139,16 @@ main{padding-top:14px}
 .rvthumb{flex:0 0 54px;width:54px;height:44px;border-radius:8px;background:#eef1f5;display:flex;align-items:center;justify-content:center;color:#8a94a6;font-size:12px;overflow:hidden}
 .rvthumb.has{background:#e6efe9}
 .rvthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.rvthumb{position:relative}
 .rvthumb.has{cursor:zoom-in}
 .rvthumb.has::after{content:'⤢';position:absolute;inset:auto 2px 2px auto;font-size:10px;color:#fff;background:rgba(0,0,0,.45);border-radius:5px;padding:0 3px;line-height:13px}
-.rvthumb{position:relative}
 #rv-lb{position:fixed;inset:0;z-index:10000;background:rgba(8,12,16,.95);display:flex;align-items:center;justify-content:center;padding:58px 8px 8px;overflow:hidden}
 #rv-lb[hidden]{display:none}
 #rv-lb .lb-bar{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 12px;color:#fff;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,0))}
-#rv-lb .lb-hint{font-size:12px;opacity:.78;font-family:Tahoma,Arial,sans-serif}
+#rv-lb .lb-hint{font-size:12px;opacity:.85;font-family:Tahoma,Arial,sans-serif}
 #rv-lb-x{position:relative;z-index:3;margin-inline-start:auto;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.45)}
 #rv-lb-img{max-width:100%;max-height:100%;object-fit:contain;touch-action:none;user-select:none;-webkit-user-drag:none;transform-origin:center center;will-change:transform}
+.rvb.nu{background:#eef1f5;color:#6b7787}
 .rvmain{flex:1 1 auto;min-width:0}
 .rvtop{display:flex;align-items:center;gap:6px;justify-content:space-between}
 .rvtop b{font-size:13.5px;color:#1c2a3a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1523,7 +1524,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 60d — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 60e — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1850,6 +1851,13 @@ function sumRows(rows){
 }
 
 /* ---------------- storage ---------------- */
+/* flags المراجعة: true = يجب مراجعته · false = تم التأكيد · مش موجود/null = مش متحدد */
+function normFlags(f){
+  if(!f || typeof f !== 'object') return null;
+  const out = {};
+  Object.keys(f).forEach(k => { if(typeof f[k] === 'boolean') out[k] = f[k]; });
+  return Object.keys(out).length ? out : null;
+}
 function normalize(d){
   const out = { meta: Object.assign({}, META_DEFAULT, d.meta || {}), customers: [], invoices: [],
     ref: { local: [], imported: [] }, cardPrint: {}, cardOrder: [], cardTrash: {}, cardSlotTrash: {}, trayHide: {}, cardLayout: [] };
@@ -1893,7 +1901,7 @@ function normalize(d){
       date: String(i.date).slice(0, 10), total: num(i.total), local: num(i.local),
       review: i.review === 'ok' ? 'ok' : 'check',
       note: String(i.note || '').slice(0, 200),
-      flags: (i.flags && typeof i.flags === 'object') ? i.flags : null,
+      flags: normFlags(i.flags),
       seq: Number(i.seq) || 0
     });
   });
@@ -2147,14 +2155,17 @@ function renderNotes(){
   const code = normCode(codeEl ? codeEl.value : '');
   const cust = pickedCustomer();
   const name = cust ? cust.name : '';
-  const share = ui.entryShare;
-  const iso = (dateEl && inputToISO(dateEl.value)) || todayISO();
   const notesId = ui.notesInv || ui.editId || '';
   const inv = notesId ? state.invoices.find(i => i.id === notesId) : null;
+  /* فاتورة محفوظة مربوطة؟ الكارت يعرض نسبتها وتاريخها هي، مش اللي في الخانات */
+  const share = inv ? num(inv.share) : ui.entryShare;
+  const iso = inv ? (String(inv.date || '').slice(0, 10) || todayISO())
+                  : ((dateEl && inputToISO(dateEl.value)) || todayISO());
   const f = (inv && inv.flags) ? inv.flags : {};
   const row = (label, val, bad) => {
     const dash = String(val || '').indexOf('—') === 0;
-    return '<tr class="' + (bad ? 'bad' : 'ok') + '"><th>' + label + '</th><td>' +
+    const cls = dash ? 'nu' : (bad ? 'bad' : 'ok');
+    return '<tr class="' + cls + '"><th>' + label + '</th><td>' +
       (bad || dash ? '' : '✓ ') + esc(val) + '</td></tr>';
   };
   const rows = [];
@@ -2164,8 +2175,9 @@ function renderNotes(){
   rows.push(row('رقم الأداء', dispCode || '—', !dispCode));
   rows.push(row('نسبة التحمل', pct(share), false));
   rows.push(row('التاريخ', dateToInput(iso), false));
-  const chk = (flag) => inv ? (flag ? 'يجب مراجعته' : 'تم التأكيد') : '— مش فاتورة محفوظة';
-  const chkBad = (flag) => inv ? !!flag : false;
+  const chk = (flag) => !inv ? '— مش فاتورة محفوظة'
+    : (flag === true ? 'يجب مراجعته' : (flag === false ? 'تم التأكيد' : '— مش متحدد'));
+  const chkBad = (flag) => (inv && flag === true) ? true : false;
   rows.push(row('مطابقة الأصناف للتذكرة', chk(f.items), chkBad(f.items)));
   rows.push(row('تعديل بالقلم بدون ختم', chk(f.pen), chkBad(f.pen)));
   rows.push(row('مطابقة المحلي والمستورد بالجدول المرجعي', chk(f.ref), chkBad(f.ref)));
@@ -4148,7 +4160,7 @@ async function writeJsonImport(mode, d, jobs){
       state.invoices.push({ id: i.id || uid(), code: code, name: String(i.name || '').trim(), share: num(i.share),
         date: date, total: num(i.total), local: num(i.local),
         review: i.review === 'ok' ? 'ok' : 'check', note: String(i.note || '').slice(0, 200),
-        flags: (i.flags && typeof i.flags === 'object') ? i.flags : null, seq: base + n + 1 });
+        flags: normFlags(i.flags), seq: base + n + 1 });
     });
     if(skipped) toast(skipped + ' فاتورة كانت موجودة قبل كده واتخطت', '');
   }
@@ -4372,12 +4384,17 @@ function ppReviewRender(){
                : (firstJob[code + '|' + date] != null ? firstJob[code + '|' + date] : firstJob[code + '|']);
     const note = String(i.note || '').trim();
     const chk = i.review !== 'ok';
+    const fl = i.flags || {};
+    const fchips = [['items', 'أصناف'], ['pen', 'قلم'], ['ref', 'مرجعي']]
+      .filter(p => typeof fl[p[0]] === 'boolean')
+      .map(p => '<span class="rvb ' + (fl[p[0]] ? 'chk' : 'ok') + '">' + p[1] + (fl[p[0]] ? ' ✗' : ' ✓') + '</span>')
+      .join('');
     return '<div class="rvrow' + (chk || note ? ' warn' : '') + '" data-job="' + (jIdx == null ? '' : jIdx) + '"' + (jIdx != null ? ' data-needthumb="1"' : '') + '>' +
       '<div class="rvthumb' + (jIdx != null ? '' : ' empty') + '">' + (jIdx != null ? '…' : '—') + '</div>' +
       '<div class="rvmain"><div class="rvtop"><b>' + esc(i.name || 'بدون اسم') + '</b><span class="rvcode">' + esc(code) + '</span></div>' +
       '<div class="rvsub">' + esc(fmtDate(date)) + ' · الإجمالي ' + fmt(num(i.total)) + ' · المحلي ' + fmt(num(i.local)) + ' · ' + pct(num(i.share)) + '</div>' +
-      (chk || note ? '<div class="rvflags">' + (chk ? '<span class="rvb chk">يجب مراجعته</span>' : '<span class="rvb ok">تم التأكد</span>') +
-        (note ? '<span class="rvnote">⚠ ' + esc(note) + '</span>' : '') + '</div>' : '') +
+      (chk || note || fchips ? '<div class="rvflags">' + (chk ? '<span class="rvb chk">يجب مراجعته</span>' : '<span class="rvb ok">تم التأكد</span>') +
+        fchips + (note ? '<span class="rvnote">⚠ ' + esc(note) + '</span>' : '') + '</div>' : '') +
       '</div></div>';
   }).join('');
   if(start === 0) list.innerHTML = html; else list.insertAdjacentHTML('beforeend', html);
@@ -5639,12 +5656,15 @@ function notesLive(){
 
   const rowHtml = (k, label) => {
     if(!src) return '<tr class="nu"><th>' + label + '</th><td>—</td></tr>';
-    let bad = !!f[k];
     const ns = byItem[k] || [];
-    if(ns.length) bad = true;
-    const txt = bad ? (ns.length ? ns.join(' · ') : 'يجب مراجعته') : 'تم التأكيد';
-    return '<tr class="' + (bad ? 'bad' : 'ok') + '"><th>' + label + '</th>' +
-      '<td>' + (bad ? '' : '✓ ') + esc(txt) + '</td></tr>';
+    const v = f[k];
+    let cls, txt;
+    if(ns.length){ cls = 'bad'; txt = ns.join(' · '); }
+    else if(v === true){ cls = 'bad'; txt = 'يجب مراجعته'; }
+    else if(v === false){ cls = 'ok'; txt = 'تم التأكيد'; }
+    else { cls = 'nu'; txt = '— مش متحدد'; }
+    return '<tr class="' + cls + '"><th>' + label + '</th>' +
+      '<td>' + (cls === 'ok' ? '✓ ' : '') + esc(txt) + '</td></tr>';
   };
 
   box.classList.toggle('done', confirmed);
