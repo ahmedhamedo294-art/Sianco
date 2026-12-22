@@ -129,6 +129,10 @@ main{padding-top:14px}
 .nvlive .nvp-code{font-weight:800;font-variant-numeric:tabular-nums;min-width:56px}
 .nvlive .nvp-name{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
 .nvlive .nvp-date{color:var(--muted);font-size:11px}
+.nvlive .nvp-h{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.nvlive .nvp-f{border:1px solid #cfd4f2;background:#fff;color:#2a2f8f;border-radius:999px;font-size:11px;font-weight:800;padding:4px 10px;cursor:pointer;font-family:inherit}
+.nvlive .nvp-f.on{background:#2a2f8f;color:#fff;border-color:#2a2f8f}
+.nvlive .nvp-flag{color:#b42318;font-size:12px;font-weight:800}
 .twotile{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .twotile.three{grid-template-columns:1fr 1fr 1fr}
 .tilebtn .tn{background:var(--brand);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:0 6px;margin-inline-start:4px;vertical-align:middle}
@@ -1524,7 +1528,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 60e — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 60f — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -2126,22 +2130,36 @@ function addCustomerInline(){
   renderData();
 }
 
+/* فاتورة عليها ملاحظة أو عليها بند «يجب مراجعته» */
+function invHasMarks(inv){
+  if(!inv) return false;
+  if(String(inv.note || '').trim()) return true;
+  const f = inv.flags || {};
+  return f.items === true || f.pen === true || f.ref === true;
+}
 function notesPickerList(){
   try{
-    return (state.invoices || []).slice()
-      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
-      .slice(0, 8);
+    let list = (state.invoices || []).slice();
+    if(ui.notesFlagOnly) list = list.filter(invHasMarks);
+    list.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    return list.slice(0, ui.notesFlagOnly ? 40 : 8);
   }catch(e){ return []; }
 }
 
 function pickerHTML(){
   const list = notesPickerList();
-  if(!list.length) return '<div class="nvpick"><div class="nvp-h">اختار فاتورة من تحت</div><div class="nvp-empty">مفيش فواتير محفوظة لسه</div></div>';
   const cur = ui.notesInv || ui.editId || '';
-  return '<div class="nvpick"><div class="nvp-h">اختار فاتورة من تحت</div>' +
+  const marked = (state.invoices || []).filter(invHasMarks).length;
+  const head = '<div class="nvp-h"><span>اختار فاتورة من تحت</span>' +
+    '<button type="button" class="nvp-f' + (ui.notesFlagOnly ? ' on' : '') + '" id="nvp-filter">' +
+    'اللي عليها ملاحظات' + (marked ? ' (' + marked + ')' : '') + '</button></div>';
+  if(!list.length) return '<div class="nvpick">' + head + '<div class="nvp-empty">' +
+    (ui.notesFlagOnly ? 'مفيش فواتير عليها ملاحظات' : 'مفيش فواتير محفوظة لسه') + '</div></div>';
+  return '<div class="nvpick">' + head +
     list.map(inv => '<button type="button" class="nvp-row' + (inv.id === cur ? ' on' : '') + '" data-nvpick="' + esc(inv.id) + '">' +
       '<span class="nvp-code">' + esc(inv.code || '') + '</span>' +
       '<span class="nvp-name">' + esc(inv.name || '') + '</span>' +
+      (invHasMarks(inv) ? '<span class="nvp-flag">⚠</span>' : '') +
       '<span class="nvp-date">' + esc(dateToInput(inv.date || '')) + '</span></button>').join('') + '</div>';
 }
 
@@ -2151,16 +2169,9 @@ function renderNotes(){
   box.hidden = false;
   const st = $('#notes-static');
   if(st) st.hidden = true;
-  const codeEl = $('#f-code'), dateEl = $('#f-date');
-  const code = normCode(codeEl ? codeEl.value : '');
-  const cust = pickedCustomer();
-  const name = cust ? cust.name : '';
+  /* كل حاجة بتتقرا من الفاتورة المربوطة نفسها — خانات الفورم فوق مش مصدر للكارت */
   const notesId = ui.notesInv || ui.editId || '';
   const inv = notesId ? state.invoices.find(i => i.id === notesId) : null;
-  /* فاتورة محفوظة مربوطة؟ الكارت يعرض نسبتها وتاريخها هي، مش اللي في الخانات */
-  const share = inv ? num(inv.share) : ui.entryShare;
-  const iso = inv ? (String(inv.date || '').slice(0, 10) || todayISO())
-                  : ((dateEl && inputToISO(dateEl.value)) || todayISO());
   const f = (inv && inv.flags) ? inv.flags : {};
   const row = (label, val, bad) => {
     const dash = String(val || '').indexOf('—') === 0;
@@ -2168,14 +2179,15 @@ function renderNotes(){
     return '<tr class="' + cls + '"><th>' + label + '</th><td>' +
       (bad || dash ? '' : '✓ ') + esc(val) + '</td></tr>';
   };
+  const nm = inv ? String(inv.name || '').trim() : '';
+  const cd = inv ? String(inv.code || '').trim() : '';
+  const dt = inv ? String(inv.date || '').slice(0, 10) : '';
   const rows = [];
-  const dispName = inv ? (inv.name || '') : name;
-  const dispCode = inv ? (inv.code || '') : code;
-  rows.push(row('اسم الشخص', dispName || '—', !dispName));
-  rows.push(row('رقم الأداء', dispCode || '—', !dispCode));
-  rows.push(row('نسبة التحمل', pct(share), false));
-  rows.push(row('التاريخ', dateToInput(iso), false));
-  const chk = (flag) => !inv ? '— مش فاتورة محفوظة'
+  rows.push(row('اسم الشخص', nm || '—', false));
+  rows.push(row('رقم الأداء', cd || '—', false));
+  rows.push(row('نسبة التحمل', inv ? pct(num(inv.share)) : '—', false));
+  rows.push(row('التاريخ', (inv && dt) ? dateToInput(dt) : '—', false));
+  const chk = (flag) => !inv ? '— مش فاتورة مربوطة'
     : (flag === true ? 'يجب مراجعته' : (flag === false ? 'تم التأكيد' : '— مش متحدد'));
   const chkBad = (flag) => (inv && flag === true) ? true : false;
   rows.push(row('مطابقة الأصناف للتذكرة', chk(f.items), chkBad(f.items)));
@@ -2183,14 +2195,16 @@ function renderNotes(){
   rows.push(row('مطابقة المحلي والمستورد بالجدول المرجعي', chk(f.ref), chkBad(f.ref)));
   const note = (inv && inv.note) ? String(inv.note) : '';
   box.innerHTML =
-    '<div class="nv-h"><b>' + (inv ? ('فاتورة · ' + esc(inv.name || 'بدون اسم') + ' · ' + esc(inv.code || '')) : 'الفاتورة الجديدة') +
-      '</b><span>' + (inv && inv.review === 'ok' ? '✓ تم التأكد' : 'راجعها قبل الحفظ') + '</span></div>' +
+    '<div class="nv-h"><b>' + (inv ? ('فاتورة · ' + esc(nm || 'بدون اسم') + ' · ' + esc(cd)) : 'مفيش فاتورة مربوطة') +
+      '</b><span>' + (inv ? (inv.review === 'ok' ? '✓ تم التأكد' : 'راجعها قبل الحفظ') : 'اختار فاتورة من تحت') + '</span></div>' +
     '<table class="nvtab"><tbody>' + rows.join('') + '</tbody></table>' +
     (note ? '<div class="nv-other"><span class="tri">⚠</span><span><b>ملاحظات أخرى:</b> ' + esc(note) + '</span></div>' : '') +
     pickerHTML();
   $$('#notes-live [data-nvpick]').forEach(b => {
     b.onclick = () => { ui.notesInv = b.dataset.nvpick; renderNotes(); };
   });
+  const fb = $('#nvp-filter');
+  if(fb) fb.onclick = () => { ui.notesFlagOnly = !ui.notesFlagOnly; renderNotes(); };
 }
 
 function renderCalc(){
@@ -2532,6 +2546,7 @@ async function submitEntry(e){
     const inv = state.invoices.find(i => i.id === ui.editId);
     if(inv){
       Object.assign(inv, { code, name, share, date, total, local });
+      ui.notesInv = inv.id;
       save();
       let added = 0;
       try{ added = await entryPhotosCommit(inv.id); }catch(err){ toast('الفاتورة اتحفظت بس الصور ما اتحفظتش', 'err'); }
@@ -2548,6 +2563,7 @@ async function submitEntry(e){
 
   const inv = { id: uid(), code, name, share, date, total, local, seq: Date.now() };
   state.invoices.push(inv);
+  ui.notesInv = inv.id;            /* الكارت يتعلّق بالفاتورة الجديدة على طول */
   save();
   let added = 0;
   try{ added = await entryPhotosCommit(inv.id); }catch(err){ toast('الفاتورة اتحفظت بس الصور ما اتحفظتش — جرّب تضيفها من زرار الكاميرا', 'err'); }
@@ -2561,6 +2577,7 @@ async function submitEntry(e){
   $('#f-local').value = '';
   entryPhotosClear();
   render();
+  try{ renderNotes(); }catch(e){}
   try{ $('#f-code').focus(); }catch(e){}
 }
 
@@ -4166,6 +4183,9 @@ async function writeJsonImport(mode, d, jobs){
   }
   save();
   render();
+  /* الكارت يتعلّق بآخر فاتورة وصلت من الملف على طول */
+  if(state.invoices.length) ui.notesInv = state.invoices[state.invoices.length - 1].id;
+  try{ renderNotes(); }catch(e){}
   if(!jobs.length){ toast('تم استيراد البيانات', 'ok'); return; }
   const r = await attachImportedPhotos(jobs);
   render();
