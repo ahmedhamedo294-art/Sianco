@@ -115,6 +115,21 @@ main{padding-top:14px}
 .nvlive .nverr .er-line:first-of-type{border-top:0}
 .nvlive .nverr .er-k{font-weight:800;flex:0 0 auto}
 .nvlive .nvtab tr.ack td{color:#0a4f46;font-weight:800;background:#eefaf6}
+.nvlive .nvtab tr.nvfixrow td{background:#f4f6ff;padding:8px}
+.nvlive .nvfixb{display:flex;flex-direction:column;gap:6px}
+.nvlive .nvfixl{font-size:11.5px;font-weight:800;color:#2a2f8f}
+.nvlive .nvfixr{display:flex;gap:6px;align-items:center}
+.nvlive .nvfixi{flex:1 1 auto;min-width:0;border:1px solid #cfd4f2;border-radius:8px;padding:6px 8px;font-family:inherit;font-size:13px;font-weight:700;color:#0a4f46;background:#fff}
+.nvlive .nvfixr .btn{flex:0 0 auto}
+.nvlive .nvfixtag{font-size:10.5px;font-weight:700;color:#8a5a00}
+.nvlive .nvit{margin-top:10px;border:1px solid #cfd4f2;border-radius:10px;background:#fff;padding:8px 9px}
+.nvlive .nvith{font-size:12px;font-weight:800;color:#2a2f8f;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.nvlive .nvitc{font-size:11px;font-weight:800;color:#b42318}
+.nvlive .nvitall{font-size:11.5px;color:#8a94a0;font-weight:700;margin:2px 0}
+.nvlive .nvitr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1px dashed #e3e6f7}
+.nvlive .nvitr:first-of-type{border-top:0}
+.nvlive .nvitn{font-size:12px;font-weight:800;color:#1d2b3a;word-break:break-word}
+.nvlive .nvitb{display:flex;gap:5px;flex:0 0 auto}
 .nvlive .nverr .er-v{font-weight:700;color:#7a1a12;text-align:left}
 .nvlive.done .nverr{display:none}
 .nvlive .nvtab tr:last-child th,.nvlive .nvtab tr:last-child td{border-bottom:0}
@@ -414,6 +429,21 @@ table.pv tr.warn td{background:#fff7e6}
 .nvlive .nverr .er-line:first-of-type{border-top:0}
 .nvlive .nverr .er-k{font-weight:800;flex:0 0 auto}
 .nvlive .nvtab tr.ack td{color:#0a4f46;font-weight:800;background:#eefaf6}
+.nvlive .nvtab tr.nvfixrow td{background:#f4f6ff;padding:8px}
+.nvlive .nvfixb{display:flex;flex-direction:column;gap:6px}
+.nvlive .nvfixl{font-size:11.5px;font-weight:800;color:#2a2f8f}
+.nvlive .nvfixr{display:flex;gap:6px;align-items:center}
+.nvlive .nvfixi{flex:1 1 auto;min-width:0;border:1px solid #cfd4f2;border-radius:8px;padding:6px 8px;font-family:inherit;font-size:13px;font-weight:700;color:#0a4f46;background:#fff}
+.nvlive .nvfixr .btn{flex:0 0 auto}
+.nvlive .nvfixtag{font-size:10.5px;font-weight:700;color:#8a5a00}
+.nvlive .nvit{margin-top:10px;border:1px solid #cfd4f2;border-radius:10px;background:#fff;padding:8px 9px}
+.nvlive .nvith{font-size:12px;font-weight:800;color:#2a2f8f;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.nvlive .nvitc{font-size:11px;font-weight:800;color:#b42318}
+.nvlive .nvitall{font-size:11.5px;color:#8a94a0;font-weight:700;margin:2px 0}
+.nvlive .nvitr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1px dashed #e3e6f7}
+.nvlive .nvitr:first-of-type{border-top:0}
+.nvlive .nvitn{font-size:12px;font-weight:800;color:#1d2b3a;word-break:break-word}
+.nvlive .nvitb{display:flex;gap:5px;flex:0 0 auto}
 .nvlive .nverr .er-v{font-weight:700;color:#7a1a12;text-align:left}
 .nvlive.done .nverr{display:none}
 .nvlive .nvtab tr:last-child th,.nvlive .nvtab tr:last-child td{border-bottom:0}
@@ -1572,7 +1602,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 60u — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 60w — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1833,7 +1863,7 @@ function ackSigs(d){
   const code = String(d.code == null ? '' : d.code).trim();
   const share = num(d.share);
   return {
-    name: String(d.name == null ? '' : d.name).trim() + '§' + code,
+    name: String(d.name == null ? '' : d.name).trim() + '§' + code + '§' + String(d.ticketName == null ? '' : d.ticketName).trim(),
     code: code,
     share: String(share) + '§' + code + '§' + String(d.ticketShare == null ? '' : d.ticketShare),
     date: String(d.date == null ? '' : d.date).trim() + '§' + String(d.ticketDate == null ? '' : d.ticketDate).trim(),
@@ -1855,6 +1885,70 @@ function ackOn(d, key){
 
 /* نسبة بالعربي: رقم + ٪ داخل عزل اتجاهي، عشان تظهر 20٪ صح في نص من اليمين */
 function pctTxt(v){ return '\u2066' + Math.round(Number(v) * 100) + '\u066A' + '\u2069'; }
+
+/* أصناف الفاتورة: مطابقة تامة بعد التطبيع — مفيش تشابه ولا تخمين */
+function refNorm(x){
+  return String(x == null ? '' : x).toUpperCase()
+    .replace(/[\u060C\u061B«»"'`.,;:!?()\[\]{}\-_\/\\|+*%#@~^&\u2013\u2014]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+function itemsArr(d){
+  const a = (d && Array.isArray(d.items)) ? d.items : [];
+  const out = [];
+  a.forEach(it => {
+    const t = String(it == null ? '' : it).trim().slice(0, 120);
+    if(t && !out.some(x => refNorm(x) === refNorm(t))) out.push(t);
+  });
+  return out;
+}
+function refHas(name){
+  const n = refNorm(name);
+  if(!n) return true;
+  const r = (state && state.ref) || {};
+  const has = arr => (Array.isArray(arr) ? arr : []).some(x => refNorm(x) === n);
+  return has(r.local) || has(r.imported);
+}
+function unmatchedItems(d){
+  return itemsArr(d).filter(it => !refHas(it));
+}
+function itemsRefHTML(d){
+  const all = itemsArr(d);
+  if(!all.length) return '';
+  const list = all.filter(it => !refHas(it));
+  if(!list.length)
+    return '<div class="nvit"><div class="nvith">أصناف مش في القائمة المرجعية</div>' +
+      '<p class="nvitall">كل الأصناف في القائمة</p></div>';
+  return '<div class="nvit"><div class="nvith">أصناف مش في القائمة المرجعية' +
+    '<span class="nvitc">' + arDigits(list.length) + '</span></div>' +
+    list.map((it, i) => '<div class="nvitr">' +
+      '<span class="nvitn">' + esc(it) + '</span>' +
+      '<span class="nvitb">' +
+        '<button type="button" class="btn sm" data-nvref="local" data-nvitem="' + i + '">محلي</button>' +
+        '<button type="button" class="btn sm" data-nvref="imported" data-nvitem="' + i + '">مستورد</button>' +
+      '</span></div>').join('') +
+    '</div>';
+}
+function addRefItem(item, kind){
+  const r = refList();
+  const key = kind === 'imported' ? 'imported' : 'local';
+  const n = refNorm(item);
+  if(!(r[key] || []).some(x => refNorm(x) === n)) r[key].push(String(item).trim());
+  save();
+}
+function bindItemRefs(d, onChange){
+  $$('#notes-live [data-nvref]').forEach(b => {
+    b.onclick = () => {
+      const list = unmatchedItems(d);
+      const it = list[Number(b.dataset.nvitem)];
+      if(!it) return;
+      addRefItem(it, b.dataset.nvref);
+      if(onChange) onChange();
+    };
+  });
+}
+
+/* اسم التذكرة: النص اللي مكتوب بالإيد على التذكرة */
+function ticketNameVal(v){ return String(v == null ? '' : v).trim().slice(0, 80); }
 
 /* نسبة التذكرة: فاضي = مش متسجلة، غير كده كسر (10 أو 0.1 يعني 10%) */
 function ticketShareVal(v){
@@ -1997,7 +2091,8 @@ function normalize(d){
       date: String(i.date).slice(0, 10),
       ticketDate: (function(){ const t = String(i.ticketDate || '').trim();
         return inputToISO(t) || (/^\d{4}-\d{2}-\d{2}$/.test(t) ? t : ''); })(),
-      ticketShare: ticketShareVal(i.ticketShare),
+      ticketShare: ticketShareVal(i.ticketShare), ticketName: ticketNameVal(i.ticketName),
+      items: itemsArr(i),
       paid: paidVal(i.paid), ack: normAck(i.ack),
       total: num(i.total), local: num(i.local),
       review: i.review === 'ok' ? 'ok' : 'check',
@@ -2280,7 +2375,7 @@ async function ppReviewCommit(mode){
 }
 
 /* ===== مراجعة الاستيراد جوه كارت «ملاحظات» ===== */
-let IMPORT_Q = null, NV_URLS = [];
+let IMPORT_Q = null, NV_URLS = [], NV_FIX = null;
 function arDigits(n){ return String(n == null ? '' : n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]); }
 function b64url(data, type){
   const b64 = String(data || '').replace(/^data:[^,]*,/, '');
@@ -2297,7 +2392,8 @@ function importQueueStart(d, jobs){
     const tkRaw = String(i.ticketDate || '').trim();
     const ticketDate = inputToISO(tkRaw) || (/^\d{4}-\d{2}-\d{2}$/.test(tkRaw) ? tkRaw : '');
     const dr = { code: code, name: String(i.name || '').trim(), share: num(i.share), date: date,
-      ticketDate: ticketDate, ticketShare: ticketShareVal(i.ticketShare),
+      ticketDate: ticketDate, ticketShare: ticketShareVal(i.ticketShare), ticketName: ticketNameVal(i.ticketName),
+      items: itemsArr(i),
       paid: paidVal(i.paid), ack: normAck(i.ack),
       total: num(i.total), local: num(i.local), review: i.review === 'ok' ? 'ok' : 'check',
       note: String(i.note || '').slice(0, 2000), flags: normFlags(i.flags) || {}, photos: [] };
@@ -2330,6 +2426,7 @@ async function importQueueSaveOne(){
   const ticketDate = inputToISO(tkRaw2) || (/^\d{4}-\d{2}-\d{2}$/.test(tkRaw2) ? tkRaw2 : '');
   const inv = { id: uid(), code: code, name: String(d.name || '').trim(), share: num(d.share),
     date: String(date).slice(0, 10), ticketDate: ticketDate, ticketShare: ticketShareVal(d.ticketShare),
+    ticketName: ticketNameVal(d.ticketName), items: itemsArr(d),
     paid: paidVal(d.paid), ack: normAck(d.ack),
     total: num(d.total), local: num(d.local),
     review: d.review === 'ok' ? 'ok' : 'check', note: String(d.note || '').slice(0, 2000),
@@ -2391,7 +2488,15 @@ function noteChecks(d){
   const okFmt = /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(raw) || /^\d{4}-\d{2}-\d{2}$/.test(raw);
   return {
     /* الرقم مش في الشيت → مفيش حاجة نقارن بيها، فالاسم والنسبة بيبقوا «مش متحقق» مش غلط */
-    name: !code
+    name: (function(){
+      /* اسم التذكرة (لو متسجل) بيتقارن بالاسم اللي في الفاتورة الأول */
+      const tn = ticketNameVal(d.ticketName);
+      if(tn){
+        if(normName(tn) === nm) return { ok: true, label: 'اسم الشخص', txt: 'الاسم مطابق للتذكرة' };
+        const txt = 'التذكرة: ' + tn + ' · الفاتورة: ' + (invName || 'بدون اسم');
+        return { ok: false, label: 'اسم الشخص', inv: invName || 'بدون اسم', sh: tn, er: txt, txt: txt };
+      }
+      return !code
       ? { ok: false, label: 'اسم الشخص', inv: invName || '—', sh: '—', txt: 'مفيش رقم أداء في الفاتورة' }
       : (!custs.length
           ? { ok: null, label: 'اسم الشخص', txt: 'مش متحقق — الرقم مش في الشيت' }
@@ -2399,7 +2504,8 @@ function noteChecks(d){
               ? { ok: null, label: 'اسم الشخص', txt: 'مش متحقق — مفيش صف بالنسبة دي' }
               : (hit ? { ok: true, label: 'اسم الشخص', txt: 'مطابق للشيت' }
                      : { ok: false, label: 'اسم الشخص', inv: invName || 'بدون اسم', sh: sheetName || 'بدون اسم',
-                         txt: 'الفاتورة: ' + (invName || 'بدون اسم') + ' — الشيت: ' + (sheetName || 'بدون اسم') }))),
+                         txt: 'الفاتورة: ' + (invName || 'بدون اسم') + ' — الشيت: ' + (sheetName || 'بدون اسم') })));
+    })(),
     code: custs.length
       ? { ok: true, label: 'رقم الأداء', txt: 'موجود في شيت البيانات' }
       : (rawCode
@@ -2466,20 +2572,39 @@ function noteErrBanner(d, neutral){
     }).join('') +
     '</div>';
 }
+/* صف تصحيح رقم الأداء جوه الجدول */
+function codeFixRow(d){
+  const seen = {};
+  const opts = (state.customers || []).filter(c => c.code && !seen[c.code] && (seen[c.code] = 1))
+    .slice(0, 300).map(c => '<option value="' + esc(c.code) + '">' + esc(String(c.name || '')) + '</option>').join('');
+  return '<tr class="nvfixrow"><td colspan="2"><div class="nvfixb">' +
+    '<span class="nvfixl">صحّح رقم الأداء</span>' +
+    '<div class="nvfixr">' +
+      '<input class="nvfixi" data-nvfixinp list="nv-code-list" inputmode="numeric" placeholder="اكتب الرقم الصح" value="' +
+        esc(String(NV_FIX.value == null ? '' : NV_FIX.value)) + '">' +
+      '<datalist id="nv-code-list">' + opts + '</datalist>' +
+      '<button type="button" class="btn sm primary" data-nvfixsave>تأكيد</button>' +
+      '<button type="button" class="btn sm" data-nvfixcancel>إلغاء</button>' +
+    '</div>' +
+    '</div></td></tr>';
+}
 /* جدول السبعة: 4 مطابقة حقيقية + 3 حالات (لو tap = تتبدّل بالكبس) */
 function noteTableHTML(d, flags, tap, neutral){
   const f = flags || {};
   const c = noteChecks(d);
-  const nrow = (label, r, key) => {
+  const nrow = (label, r, key, act) => {
+    const attr = act === 'fix' ? ' data-nvcode="1"' : (key ? ' data-nvack="' + key + '"' : '');
+    const tappable = act === 'fix' || (!r.ok && key);
     if(neutral) return '<tr class="nu"><th>' + label + '</th><td>—</td></tr>';
-    if(r.ok === null) return '<tr class="nu"><th>' + label + '</th><td>' +
+    if(r.ok === null) return '<tr class="nu"' + (act === 'fix' ? ' data-nvcode="1" style="cursor:pointer"' : '') +
+      '><th>' + label + '</th><td>' +
       (/^(مش متحقق|المفروض)/.test(r.txt) ? esc(r.txt) : '— ' + esc(r.txt)) + '</td></tr>';
     if(!r.ok && key && ackOn(d, key))
-      return '<tr class="ok ack" data-nvack="' + key + '" style="cursor:pointer"><th>' + label + '</th>' +
+      return '<tr class="ok ack"' + attr + ' style="cursor:pointer"><th>' + label + '</th>' +
         '<td>✓ مؤكد يدويًا</td></tr>';
-    if(!r.ok && key)
-      return '<tr class="bad" data-nvack="' + key + '" style="cursor:pointer"><th>' + label + '</th>' +
-        '<td>' + esc(r.txt) + '</td></tr>';
+    if(tappable)
+      return '<tr class="' + (r.ok ? 'ok' : 'bad') + '"' + attr + ' style="cursor:pointer"><th>' + label + '</th>' +
+        '<td>' + esc(r.ok ? '✓ ' + r.txt : r.txt) + (act === 'fix' && !r.ok ? ' <span class="nvfixtag">· اضغط لتصحيح الرقم</span>' : '') + '</td></tr>';
     return '<tr class="' + (r.ok ? 'ok' : 'bad') + '"><th>' + label + '</th><td>' +
       esc(r.ok ? '✓ ' + r.txt : r.txt) + '</td></tr>';
   };
@@ -2492,7 +2617,8 @@ function noteTableHTML(d, flags, tap, neutral){
   };
   return '<table class="nvtab"><tbody id="nv-check-rows">' +
     nrow('اسم الشخص', c.name, 'name') +
-    nrow('رقم الأداء', c.code, 'code') +
+    nrow('رقم الأداء', c.code, 'code', 'fix') +
+    (NV_FIX ? codeFixRow(d) : '') +
     nrow('نسبة التحمل', c.share, 'share') +
     nrow('التاريخ', c.date, 'date') +
     nrow('المدفوع = نسبة التحمل', c.paid, 'paid') +
@@ -2500,6 +2626,21 @@ function noteTableHTML(d, flags, tap, neutral){
     frow('pen', 'تعديل بالقلم بدون ختم') +
     frow('ref', 'مطابقة المحلي والمستورد بالجدول المرجعي') +
     '</tbody></table>';
+}
+/* صف رقم الأداء: الكبس يفتح خانة تصحيح، والتأكيد يغيّر الرقم ويشغّل الفحص تاني */
+function bindNoteCodeFix(refresh, getCode, applyCode){
+  $$('#notes-live [data-nvcode]').forEach(tr => {
+    tr.onclick = () => { NV_FIX = { value: String(getCode() || '') }; if(refresh) refresh(); };
+  });
+  const inp = document.querySelector('#notes-live [data-nvfixinp]');
+  if(inp){
+    inp.oninput = () => { NV_FIX = NV_FIX || { value: '' }; NV_FIX.value = inp.value; };
+    setTimeout(() => { try{ inp.focus(); inp.select(); }catch(e){} }, 40);
+  }
+  const sv = document.querySelector('#notes-live [data-nvfixsave]');
+  if(sv) sv.onclick = () => { const v = (NV_FIX && NV_FIX.value) || ''; NV_FIX = null; if(applyCode) applyCode(String(v).trim()); };
+  const cn = document.querySelector('#notes-live [data-nvfixcancel]');
+  if(cn) cn.onclick = () => { NV_FIX = null; if(refresh) refresh(); };
 }
 function bindNoteAckRows(onChange){
   $$('#notes-live [data-nvack]').forEach(tr => {
@@ -2571,6 +2712,7 @@ function renderImportReview(){
       fld('code', 'رقم الأداء', d.code, ' inputmode="numeric"') +
       fld('date', 'التاريخ', dateToInput(String(d.date || '').slice(0, 10)), ' inputmode="numeric"') +
       fld('ticketDate', 'تاريخ التذكرة', d.ticketDate ? dateToInput(String(d.ticketDate).slice(0, 10)) : '', ' inputmode="numeric"') +
+      fld('ticketName', 'اسم التذكرة', d.ticketName) +
       fld('ticketShare', 'نسبة التذكرة %', (d.ticketShare === '' || d.ticketShare == null) ? '' : Math.round(num(d.ticketShare) * 100), ' inputmode="numeric"') +
       fld('share', 'النسبة %', Math.round(num(d.share) * 100), ' inputmode="numeric"') +
       fld('total', 'الإجمالي', d.total, ' inputmode="decimal"') +
@@ -2591,7 +2733,8 @@ function renderImportReview(){
     '<div class="actions" style="margin-top:8px">' +
       '<button type="button" class="btn sm primary" id="nv-save1">حفظ الفاتورة دي</button>' +
       '<button type="button" class="btn sm" id="nv-saveall">حفظ الكل (' + arDigits(n) + ')</button>' +
-    '</div>';
+    '</div>' +
+    itemsRefHTML(d);
   const refreshTable = () => {
     if(!IMPORT_Q) return;
     const dr = IMPORT_Q.drafts[IMPORT_Q.i];
@@ -2600,6 +2743,15 @@ function renderImportReview(){
     wrap.innerHTML = noteErrBanner(dr) + noteTableHTML(dr, dr.flags || {}, true, false);
     bindNoteFlagRows(refreshTable);
     bindNoteAckRows(refreshTable);
+    bindNoteCodeFix(refreshTable,
+      () => (IMPORT_Q && IMPORT_Q.drafts[IMPORT_Q.i] ? IMPORT_Q.drafts[IMPORT_Q.i].code : ''),
+      v => {
+        const d0 = IMPORT_Q && IMPORT_Q.drafts[IMPORT_Q.i];
+        if(!d0) return;
+        d0.code = normCode(v);
+        if(d0.ack) delete d0.ack.code;
+        refreshTable();
+      });
   };
   $$('#notes-live [data-nvfld]').forEach(el => {
     el.oninput = () => {
@@ -2615,10 +2767,20 @@ function renderImportReview(){
   });
   bindNoteFlagRows(refreshTable);
   bindNoteAckRows(refreshTable);
+  bindNoteCodeFix(refreshTable,
+    () => (IMPORT_Q && IMPORT_Q.drafts[IMPORT_Q.i] ? IMPORT_Q.drafts[IMPORT_Q.i].code : ''),
+    v => {
+      const d0 = IMPORT_Q && IMPORT_Q.drafts[IMPORT_Q.i];
+      if(!d0) return;
+      d0.code = normCode(v);
+      if(d0.ack) delete d0.ack.code;
+      refreshTable();
+    });
+  bindItemRefs(d, () => renderImportReview());
   $$('#notes-live [data-nvimg]').forEach(el => { el.onclick = () => rvLbOpen(el.dataset.nvimg); });
   noteAutoGrow();
-  const pv = $('#nv-prev'); if(pv) pv.onclick = () => { IMPORT_Q.i--; renderImportReview(); };
-  const nx = $('#nv-next'); if(nx) nx.onclick = () => { IMPORT_Q.i++; renderImportReview(); };
+  const pv = $('#nv-prev'); if(pv) pv.onclick = () => { NV_FIX = null; IMPORT_Q.i--; renderImportReview(); };
+  const nx = $('#nv-next'); if(nx) nx.onclick = () => { NV_FIX = null; IMPORT_Q.i++; renderImportReview(); };
   const s1 = $('#nv-save1'); if(s1) s1.onclick = () => { importQueueSaveOne(); };
   const sa = $('#nv-saveall'); if(sa) sa.onclick = () => { importQueueSaveAll(); };
 }
@@ -2644,13 +2806,15 @@ function renderNotes(){
       '</b><span>' + (inv ? (inv.review === 'ok' ? '✓ تم التأكد' : 'راجعها قبل الحفظ') : 'اختار فاتورة من تحت') + '</span></div>' +
     noteErrBanner(inv || {}, !inv) +
     noteTableHTML(inv || {}, f, false, !inv) +
-    (inv && (inv.ticketDate || inv.ticketShare === 0 || inv.ticketShare) ? '<div class="nv-other"><span class="tri">🎫</span><span>' +
+    (inv && (inv.ticketDate || inv.ticketShare === 0 || inv.ticketShare || inv.ticketName) ? '<div class="nv-other"><span class="tri">🎫</span><span>' +
       (inv.ticketDate ? '<b>تاريخ التذكرة:</b> ' + esc(dateToInput(String(inv.ticketDate).slice(0, 10))) : '') +
       (inv.ticketDate && (inv.ticketShare === 0 || inv.ticketShare) ? ' · ' : '') +
       ((inv.ticketShare === 0 || inv.ticketShare) ? '<b>نسبة التذكرة:</b> ' + esc(pctTxt(inv.ticketShare)) : '') +
+      (inv.ticketName ? ' · <b>اسم التذكرة:</b> ' + esc(inv.ticketName) : '') +
       '</span></div>' : '') +
     (note ? '<div class="nv-other"><span class="tri">⚠</span><span><b>ملاحظات أخرى:</b> ' + esc(note) + '</span></div>' : '') +
-    pickerHTML();
+    pickerHTML() +
+    itemsRefHTML(inv || {});
   $$('#notes-live [data-nvack]').forEach(tr => {
     tr.onclick = () => {
       const id = ui.notesInv || ui.editId || '';
@@ -2664,8 +2828,20 @@ function renderNotes(){
       renderNotes();
     };
   });
+  bindItemRefs(inv || {}, () => renderNotes());
+  bindNoteCodeFix(renderNotes,
+    () => { const id0 = ui.notesInv || ui.editId || ''; const iv0 = state.invoices.find(i => i.id === id0); return iv0 ? iv0.code : ''; },
+    v => {
+      const id0 = ui.notesInv || ui.editId || '';
+      const iv0 = state.invoices.find(i => i.id === id0);
+      if(!iv0) return;
+      iv0.code = normCode(v);
+      if(iv0.ack) delete iv0.ack.code;
+      save();
+      renderNotes();
+    });
   $$('#notes-live [data-nvpick]').forEach(b => {
-    b.onclick = () => { ui.notesInv = b.dataset.nvpick; renderNotes(); };
+    b.onclick = () => { NV_FIX = null; ui.notesInv = b.dataset.nvpick; renderNotes(); };
   });
   const fb = $('#nvp-filter');
   if(fb) fb.onclick = () => { ui.notesFlagOnly = !ui.notesFlagOnly; renderNotes(); };
