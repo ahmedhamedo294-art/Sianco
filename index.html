@@ -121,6 +121,7 @@ main{padding-top:14px}
 .nvlive .nvfixr{display:flex;gap:6px;align-items:center}
 .nvlive .nvfixi{flex:1 1 auto;min-width:0;border:1px solid #cfd4f2;border-radius:8px;padding:6px 8px;font-family:inherit;font-size:13px;font-weight:700;color:#0a4f46;background:#fff}
 .nvlive .nvfixr .btn{flex:0 0 auto}
+.nvlive .nvfld textarea.nvtxtsm{min-height:40px;max-height:140px;font-size:12px}
 .nvlive .nvfixtag{font-size:10.5px;font-weight:700;color:#8a5a00}
 .nvlive .nvit{margin-top:10px;border:1px solid #cfd4f2;border-radius:10px;background:#fff;padding:8px 9px}
 .nvlive .nvith{font-size:12px;font-weight:800;color:#2a2f8f;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
@@ -435,6 +436,7 @@ table.pv tr.warn td{background:#fff7e6}
 .nvlive .nvfixr{display:flex;gap:6px;align-items:center}
 .nvlive .nvfixi{flex:1 1 auto;min-width:0;border:1px solid #cfd4f2;border-radius:8px;padding:6px 8px;font-family:inherit;font-size:13px;font-weight:700;color:#0a4f46;background:#fff}
 .nvlive .nvfixr .btn{flex:0 0 auto}
+.nvlive .nvfld textarea.nvtxtsm{min-height:40px;max-height:140px;font-size:12px}
 .nvlive .nvfixtag{font-size:10.5px;font-weight:700;color:#8a5a00}
 .nvlive .nvit{margin-top:10px;border:1px solid #cfd4f2;border-radius:10px;background:#fff;padding:8px 9px}
 .nvlive .nvith{font-size:12px;font-weight:800;color:#2a2f8f;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
@@ -1602,7 +1604,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 60w — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 60x — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1867,13 +1869,15 @@ function ackSigs(d){
     code: code,
     share: String(share) + '§' + code + '§' + String(d.ticketShare == null ? '' : d.ticketShare),
     date: String(d.date == null ? '' : d.date).trim() + '§' + String(d.ticketDate == null ? '' : d.ticketDate).trim(),
-    paid: String(d.paid == null ? '' : d.paid).trim() + '§' + String(num(d.total)) + '§' + String(share)
+    paid: String(d.paid == null ? '' : d.paid).trim() + '§' + String(num(d.total)) + '§' + String(share),
+    items: itemsArr(d).join('|') + '§' + ticketItemLines(d).join('|'),
+    ref: itemsArr(d).join('|') + '§' + ((state.ref && state.ref.local) || []).length + '/' + ((state.ref && state.ref.imported) || []).length
   };
 }
 function normAck(a){
   const out = {};
   if(!a || typeof a !== 'object') return out;
-  ['name','code','share','date','paid'].forEach(k => {
+  ['name','code','share','date','paid','items','ref'].forEach(k => {
     if(typeof a[k] === 'string' && a[k]) out[k] = a[k].slice(0, 120);
   });
   return out;
@@ -1908,13 +1912,69 @@ function refHas(name){
   const has = arr => (Array.isArray(arr) ? arr : []).some(x => refNorm(x) === n);
   return has(r.local) || has(r.imported);
 }
+/* سطر صنف: الاسم والعدد اللي في آخره («TAVANIC 10») */
+function parseItemLine(line){
+  const raw = toLatin(String(line == null ? '' : line)).trim();
+  if(!raw) return null;
+  const m = raw.match(/^(.*?)[\s×xX*:\-]*([0-9]+(?:\.[0-9]+)?)\s*$/);
+  if(!m) return { name: raw, qty: null, raw: raw };
+  const name = m[1].replace(/[\s×xX*:\-]+$/, '').trim();
+  const qty = parseFloat(m[2]);
+  if(!name || !isFinite(qty)) return { name: raw, qty: null, raw: raw };
+  return { name: name, qty: qty, raw: raw };
+}
+function ticketItemLines(d){
+  const t = (d && d.ticketItems != null) ? d.ticketItems : '';
+  const arr = Array.isArray(t) ? t : String(t).split('\n');
+  return arr.map(x => String(x == null ? '' : x)).filter(x => x.trim()).slice(0, 200);
+}
+function fmtQty(n){ return String(Math.round(Number(n) * 1000) / 1000); }
+/* الأصناف اللي في الفاتورة ضد اللي مكتوب على التذكرة */
+function itemsTicketCheck(d){
+  const invItems = itemsArr(d).map(parseItemLine).filter(Boolean);
+  const tk = ticketItemLines(d).map(parseItemLine).filter(Boolean);
+  if(!tk.length) return { ok: null, label: 'مطابقة الأصناف للتذكرة', txt: 'مفيش أصناف من التذكرة' };
+  if(!invItems.length) return { ok: null, label: 'مطابقة الأصناف للتذكرة', txt: 'مفيش أصناف في الفاتورة دي' };
+  const diffs = [];
+  tk.forEach(t => {
+    const hit = invItems.find(i => refNorm(i.name) === refNorm(t.name));
+    if(!hit){ diffs.push(t.name + ': في التذكرة · مش في الفاتورة'); return; }
+    if(t.qty != null && hit.qty != null && Math.abs(t.qty - hit.qty) > 1e-9)
+      diffs.push(t.name + ': التذكرة ' + fmtQty(t.qty) + ' · الفاتورة ' + fmtQty(hit.qty));
+  });
+  invItems.forEach(i => {
+    if(!tk.some(t => refNorm(t.name) === refNorm(i.name)))
+      diffs.push(i.name + ': في الفاتورة · مش في التذكرة');
+  });
+  if(!diffs.length) return { ok: true, label: 'مطابقة الأصناف للتذكرة', txt: 'مطابقة للتذكرة' };
+  const txt = diffs.slice(0, 2).join(' — ') +
+    (diffs.length > 2 ? ' — و' + arDigits(diffs.length - 2) + ' غيرهم' : '');
+  return { ok: false, label: 'مطابقة الأصناف للتذكرة', er: txt, txt: txt };
+}
+/* أصناف الفاتورة ضد القائمة المرجعية (محلي/مستورد) */
+function itemsRefCheck(d){
+  const all = itemsArr(d);
+  const label = 'مطابقة المحلي والمستورد بالجدول المرجعي';
+  if(!all.length) return { ok: null, label: label, txt: 'مفيش أصناف في الفاتورة دي' };
+  const missing = all.filter(it => !refHasItem(it));
+  if(!missing.length) return { ok: true, label: label, txt: 'كل الأصناف في القائمة المرجعية' };
+  const txt = arDigits(missing.length) + (missing.length === 1 ? ' صنف مش في القائمة: ' : ' أصناف مش في القائمة: ') +
+    missing.slice(0, 2).join(' · ') +
+    (missing.length > 2 ? ' — و' + arDigits(missing.length - 2) + ' غيرهم' : '');
+  return { ok: false, label: label, er: txt, txt: txt };
+}
+function refHasItem(it){
+  if(refHas(it)) return true;
+  const p = parseItemLine(it);
+  return !!(p && p.name && refNorm(p.name) !== refNorm(it) && refHas(p.name));
+}
 function unmatchedItems(d){
-  return itemsArr(d).filter(it => !refHas(it));
+  return itemsArr(d).filter(it => !refHasItem(it));
 }
 function itemsRefHTML(d){
   const all = itemsArr(d);
   if(!all.length) return '';
-  const list = all.filter(it => !refHas(it));
+  const list = all.filter(it => !refHasItem(it));
   if(!list.length)
     return '<div class="nvit"><div class="nvith">أصناف مش في القائمة المرجعية</div>' +
       '<p class="nvitall">كل الأصناف في القائمة</p></div>';
@@ -2092,7 +2152,7 @@ function normalize(d){
       ticketDate: (function(){ const t = String(i.ticketDate || '').trim();
         return inputToISO(t) || (/^\d{4}-\d{2}-\d{2}$/.test(t) ? t : ''); })(),
       ticketShare: ticketShareVal(i.ticketShare), ticketName: ticketNameVal(i.ticketName),
-      items: itemsArr(i),
+      items: itemsArr(i), ticketItems: ticketItemLines(i),
       paid: paidVal(i.paid), ack: normAck(i.ack),
       total: num(i.total), local: num(i.local),
       review: i.review === 'ok' ? 'ok' : 'check',
@@ -2393,7 +2453,7 @@ function importQueueStart(d, jobs){
     const ticketDate = inputToISO(tkRaw) || (/^\d{4}-\d{2}-\d{2}$/.test(tkRaw) ? tkRaw : '');
     const dr = { code: code, name: String(i.name || '').trim(), share: num(i.share), date: date,
       ticketDate: ticketDate, ticketShare: ticketShareVal(i.ticketShare), ticketName: ticketNameVal(i.ticketName),
-      items: itemsArr(i),
+      items: itemsArr(i), ticketItems: ticketItemLines(i),
       paid: paidVal(i.paid), ack: normAck(i.ack),
       total: num(i.total), local: num(i.local), review: i.review === 'ok' ? 'ok' : 'check',
       note: String(i.note || '').slice(0, 2000), flags: normFlags(i.flags) || {}, photos: [] };
@@ -2426,7 +2486,7 @@ async function importQueueSaveOne(){
   const ticketDate = inputToISO(tkRaw2) || (/^\d{4}-\d{2}-\d{2}$/.test(tkRaw2) ? tkRaw2 : '');
   const inv = { id: uid(), code: code, name: String(d.name || '').trim(), share: num(d.share),
     date: String(date).slice(0, 10), ticketDate: ticketDate, ticketShare: ticketShareVal(d.ticketShare),
-    ticketName: ticketNameVal(d.ticketName), items: itemsArr(d),
+    ticketName: ticketNameVal(d.ticketName), items: itemsArr(d), ticketItems: ticketItemLines(d),
     paid: paidVal(d.paid), ack: normAck(d.ack),
     total: num(d.total), local: num(d.local),
     review: d.review === 'ok' ? 'ok' : 'check', note: String(d.note || '').slice(0, 2000),
@@ -2525,6 +2585,8 @@ function noteChecks(d){
         txt: 'الرقم ' + (rawCode || '—') + ' مش مسجل بنسبة ' + pctTxt(share) + ' — الموجود ' + shareList };
       return { ok: true, label: 'نسبة التحمل', txt: (ts !== null ? 'مطابقة للتذكرة' : 'مطابقة للشيت') };
     })(),
+    titems: itemsTicketCheck(d),
+    tref: itemsRefCheck(d),
     /* المدفوع = الإجمالي × النسبة (نفس مبلغ التحمل) — بسماحية نص جنيه للتقريب */
     paid: (function(){
       const pv = String(d.paid == null ? '' : d.paid).trim();
@@ -2558,8 +2620,8 @@ function noteChecks(d){
 function noteErrBanner(d, neutral){
   if(neutral) return '';
   const c = noteChecks(d || {});
-  const bad = ['name', 'code', 'share', 'paid'].map(k => c[k])
-    .filter((r, i) => r && r.ok === false && !ackOn(d, ['name', 'code', 'share', 'paid'][i]));
+  const BKEYS = ['name', 'code', 'share', 'paid', 'titems', 'tref'];
+  const bad = BKEYS.map(k => c[k]).filter((r, i) => r && r.ok === false && !ackOn(d, BKEYS[i]));
   if(!bad.length) return '';
   return '<div class="nverr"><b>⚠ ' + arDigits(bad.length) + (bad.length === 1 ? ' غلط في التذكرة' : ' أخطاء في التذكرة') +
     ' — راجع الورقة</b>' +
@@ -2622,9 +2684,9 @@ function noteTableHTML(d, flags, tap, neutral){
     nrow('نسبة التحمل', c.share, 'share') +
     nrow('التاريخ', c.date, 'date') +
     nrow('المدفوع = نسبة التحمل', c.paid, 'paid') +
-    frow('items', 'مطابقة الأصناف للتذكرة') +
+    nrow('مطابقة الأصناف للتذكرة', c.titems, 'items') +
     frow('pen', 'تعديل بالقلم بدون ختم') +
-    frow('ref', 'مطابقة المحلي والمستورد بالجدول المرجعي') +
+    nrow('مطابقة المحلي والمستورد بالجدول المرجعي', c.tref, 'ref') +
     '</tbody></table>';
 }
 /* صف رقم الأداء: الكبس يفتح خانة تصحيح، والتأكيد يغيّر الرقم ويشغّل الفحص تاني */
@@ -2713,6 +2775,9 @@ function renderImportReview(){
       fld('date', 'التاريخ', dateToInput(String(d.date || '').slice(0, 10)), ' inputmode="numeric"') +
       fld('ticketDate', 'تاريخ التذكرة', d.ticketDate ? dateToInput(String(d.ticketDate).slice(0, 10)) : '', ' inputmode="numeric"') +
       fld('ticketName', 'اسم التذكرة', d.ticketName) +
+      '<label class="nvfld" style="grid-column:1 / -1"><span>أصناف التذكرة (اسم الصنف والعدد في كل سطر)</span>' +
+        '<textarea data-nvfld="ticketItems" class="nvtxt nvtxtsm" dir="rtl" rows="2">' +
+          esc(ticketItemLines(d).join('\n')) + '</textarea></label>' +
       fld('ticketShare', 'نسبة التذكرة %', (d.ticketShare === '' || d.ticketShare == null) ? '' : Math.round(num(d.ticketShare) * 100), ' inputmode="numeric"') +
       fld('share', 'النسبة %', Math.round(num(d.share) * 100), ' inputmode="numeric"') +
       fld('total', 'الإجمالي', d.total, ' inputmode="decimal"') +
@@ -2760,7 +2825,8 @@ function renderImportReview(){
       if(!dr) return;
       /* النسبة بتتكتب بالنسبة المئوية (25 يعني 25%) */
       dr[el.dataset.nvfld] = (el.dataset.nvfld === 'share' || el.dataset.nvfld === 'ticketShare')
-        ? num(el.value) / 100 : el.value;
+        ? num(el.value) / 100
+        : (el.dataset.nvfld === 'ticketItems' ? String(el.value).split('\n') : el.value);
       if(el.tagName === 'TEXTAREA') noteAutoGrow();
       refreshTable();
     };
@@ -4604,8 +4670,8 @@ function slicePages(from, to){
 function pvRange(){
   const all = filePages();
   const fEl = $('#pv-from'), tEl = $('#pv-to');
-  let f = parseInt((fEl && fEl.value) || '', 10);
-  let t = parseInt((tEl && tEl.value) || '', 10);
+  let f = parseInt(toLatin((fEl && fEl.value) || ''), 10);
+  let t = parseInt(toLatin((tEl && tEl.value) || ''), 10);
   if(!(f > 0)) f = 1;
   if(!(t > 0)) t = all.length;
   f = Math.max(1, Math.min(all.length, f));
@@ -8520,8 +8586,8 @@ function cardPagesToPrint(onlyMissing){ return cardsPagesForPrint(onlyMissing); 
 /* ===== «الملف كامل» في الكارنيهات: مدى الصفحات زي تاب الطباعة بالظبط ===== */
 function cardRangeOf(all, fSel, tSel){
   const fEl = $(fSel), tEl = $(tSel);
-  let f = parseInt((fEl && fEl.value) || '', 10);
-  let t = parseInt((tEl && tEl.value) || '', 10);
+  let f = parseInt(toLatin((fEl && fEl.value) || ''), 10);
+  let t = parseInt(toLatin((tEl && tEl.value) || ''), 10);
   const total = (all || []).length;
   if(!total) return { pages: [], from: 0, to: 0, total: 0 };
   if(!(f > 0)) f = 1;
