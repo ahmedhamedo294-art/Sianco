@@ -122,6 +122,9 @@ main{padding-top:14px}
 .nvlive .nvfixi{flex:1 1 auto;min-width:0;border:1px solid #cfd4f2;border-radius:8px;padding:6px 8px;font-family:inherit;font-size:13px;font-weight:700;color:#0a4f46;background:#fff}
 .nvlive .nvfixr .btn{flex:0 0 auto}
 .nvlive .nvfld textarea.nvtxtsm{min-height:40px;max-height:140px;font-size:12px}
+.nvlive .nvph.empty{cursor:pointer;border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nvlive .nvph.empty .nvph-add{font-weight:800;font-size:12px;color:#2a2f8f}
+.nvlive .nvph.empty .nvph-sub{font-size:10.5px;color:#8a94a0;font-weight:700}
 .nvlive .nvfixtag{font-size:10.5px;font-weight:700;color:#8a5a00}
 .nvlive .nvit{margin-top:10px;border:1px solid #cfd4f2;border-radius:10px;background:#fff;padding:8px 9px}
 .nvlive .nvith{font-size:12px;font-weight:800;color:#2a2f8f;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
@@ -437,6 +440,9 @@ table.pv tr.warn td{background:#fff7e6}
 .nvlive .nvfixi{flex:1 1 auto;min-width:0;border:1px solid #cfd4f2;border-radius:8px;padding:6px 8px;font-family:inherit;font-size:13px;font-weight:700;color:#0a4f46;background:#fff}
 .nvlive .nvfixr .btn{flex:0 0 auto}
 .nvlive .nvfld textarea.nvtxtsm{min-height:40px;max-height:140px;font-size:12px}
+.nvlive .nvph.empty{cursor:pointer;border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nvlive .nvph.empty .nvph-add{font-weight:800;font-size:12px;color:#2a2f8f}
+.nvlive .nvph.empty .nvph-sub{font-size:10.5px;color:#8a94a0;font-weight:700}
 .nvlive .nvfixtag{font-size:10.5px;font-weight:700;color:#8a5a00}
 .nvlive .nvit{margin-top:10px;border:1px solid #cfd4f2;border-radius:10px;background:#fff;padding:8px 9px}
 .nvlive .nvith{font-size:12px;font-weight:800;color:#2a2f8f;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
@@ -1604,7 +1610,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 60x — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 60y — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1835,6 +1841,8 @@ let state = null;
 const ui = { tab:'entry', share:0.1, entryShare:0.1, dtab:'io', iotab:'in', editId:null, custEditId:null, custQuery:'',
   photoInvoiceId:null, sheetPhotos:{}, photoCounts:{}, sheetUrls:[],
   entryPhotos:[], sheetDocs:[], nameSelId:null, refTab:'local', refQ:'', cardPage:10, custTab:'data', codePickMode:'entry', pvShare:0, pvPage:0, cpvIdx:0, trPage:0, pasteOpen:false, cardCopies:1, trayDuplex:false };
+/* فلتر «اللي عليها ملاحظات» بيفضل زي ما هو بعد إعادة التحميل */
+try{ ui.notesFlagOnly = localStorage.getItem('sianco.notesFilter') === '1'; }catch(e){ ui.notesFlagOnly = false; }
 
 /* ---------------- helpers ---------------- */
 const $  = (s, r) => (r||document).querySelector(s);
@@ -2704,6 +2712,36 @@ function bindNoteCodeFix(refresh, getCode, applyCode){
   const cn = document.querySelector('#notes-live [data-nvfixcancel]');
   if(cn) cn.onclick = () => { NV_FIX = null; if(refresh) refresh(); };
 }
+/* اختيار صورة من الجهاز وإضافتها للفاتورة */
+function pickPhotoFile(cb){
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0];
+    if(!f) return;
+    const r = new FileReader();
+    r.onload = () => cb(String(r.result || ''), f.type || 'image/jpeg');
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+function addDraftPhoto(kind){
+  pickPhotoFile((dataUrl, type) => {
+    if(!IMPORT_Q) return;
+    const dr = IMPORT_Q.drafts[IMPORT_Q.i];
+    if(!dr) return;
+    dr.photos = (dr.photos || []).filter(p => p.kind !== kind);
+    dr.photos.push({ kind: kind, data: String(dataUrl).replace(/^data:[^,]*,/, ''), type: type });
+    renderImportReview();
+    toast('اتضافت صورة ' + (kind === 'screen' ? 'الشاشة' : 'التذكرة'), 'ok');
+  });
+}
+function bindPhotoSlots(){
+  $$('#notes-live [data-nvph]').forEach(el => {
+    el.onclick = () => addDraftPhoto(el.dataset.nvph);
+  });
+}
 function bindNoteAckRows(onChange){
   $$('#notes-live [data-nvack]').forEach(tr => {
     tr.onclick = () => {
@@ -2760,7 +2798,9 @@ function renderImportReview(){
     Math.abs(num(i.total) - num(d.total)) < 0.01 && Math.abs(num(i.local) - num(d.local)) < 0.01);
   const ph = k => {
     const p = (d.photos || []).find(x => x.kind === k);
-    if(!p) return '<div class="nvph empty"><span>' + (k === 'screen' ? 'مفيش صورة شاشة' : 'مفيش صورة تذكرة') + '</span></div>';
+    if(!p) return '<div class="nvph empty" data-nvph="' + k + '">' +
+      '<span class="nvph-add">+ ضيف صورة ' + (k === 'screen' ? 'الشاشة' : 'التذكرة') + '</span>' +
+      '<span class="nvph-sub">مفيش صورة</span></div>';
     const url = b64url(p.data, p.type); NV_URLS.push(url);
     return '<div class="nvph" data-nvimg="' + url + '"><img src="' + url + '" alt=""></div>';
   };
@@ -2785,7 +2825,7 @@ function renderImportReview(){
       fld('paid', 'المدفوع', d.paid, ' inputmode="decimal"') +
     '</div>' +
     '<div id="nv-table-wrap">' + noteErrBanner(d) + noteTableHTML(d, f, true, false) + '</div>' +
-    '<p class="hint" style="margin:4px 0 0">دوس على أي صف أحمر تأكده يدويًا، ودوس تاني ترجّعه. والتلاتة الأخيرة بتتبدّل بالكبس.</p>' +
+    '<p class="hint" style="margin:4px 0 0">الصف الأحمر بيتكبس يتأكد يدويًا (والكبس تاني يرجّعه) — ما عدا «رقم الأداء» بيفتح خانة تصحيح الرقم. وصف «تعديل بالقلم» بيتكبس يتبدّل.</p>' +
     '<label class="nvfld" style="margin-top:8px"><span>ملاحظة</span>' +
       '<textarea data-nvfld="note" class="nvtxt" dir="rtl" rows="2">' + esc(String(d.note || '')) + '</textarea></label>' +
     '<div class="nvph2">' + ph('screen') + ph('ticket') + '</div>' +
@@ -2843,6 +2883,7 @@ function renderImportReview(){
       refreshTable();
     });
   bindItemRefs(d, () => renderImportReview());
+  bindPhotoSlots();
   $$('#notes-live [data-nvimg]').forEach(el => { el.onclick = () => rvLbOpen(el.dataset.nvimg); });
   noteAutoGrow();
   const pv = $('#nv-prev'); if(pv) pv.onclick = () => { NV_FIX = null; IMPORT_Q.i--; renderImportReview(); };
@@ -2871,7 +2912,7 @@ function renderNotes(){
     '<div class="nv-h"><b>' + (inv ? ('فاتورة · ' + esc(nm || 'بدون اسم') + ' · ' + esc(cd)) : 'مفيش فاتورة مربوطة') +
       '</b><span>' + (inv ? (inv.review === 'ok' ? '✓ تم التأكد' : 'راجعها قبل الحفظ') : 'اختار فاتورة من تحت') + '</span></div>' +
     noteErrBanner(inv || {}, !inv) +
-    noteTableHTML(inv || {}, f, false, !inv) +
+    noteTableHTML(inv || {}, f, true, !inv) +
     (inv && (inv.ticketDate || inv.ticketShare === 0 || inv.ticketShare || inv.ticketName) ? '<div class="nv-other"><span class="tri">🎫</span><span>' +
       (inv.ticketDate ? '<b>تاريخ التذكرة:</b> ' + esc(dateToInput(String(inv.ticketDate).slice(0, 10))) : '') +
       (inv.ticketDate && (inv.ticketShare === 0 || inv.ticketShare) ? ' · ' : '') +
@@ -2894,6 +2935,22 @@ function renderNotes(){
       renderNotes();
     };
   });
+  /* صفوف الحالات في الكارت المحفوظ بتتكبس وتتحفظ */
+  $$('#notes-live [data-nvf]').forEach(tr => {
+    tr.onclick = () => {
+      const id0 = ui.notesInv || ui.editId || '';
+      const iv0 = state.invoices.find(i => i.id === id0);
+      if(!iv0) return;
+      const k = tr.dataset.nvf;
+      iv0.flags = iv0.flags || {};
+      const v = iv0.flags[k];
+      if(v === true) iv0.flags[k] = false;
+      else if(v === false) delete iv0.flags[k];
+      else iv0.flags[k] = true;
+      save();
+      renderNotes();
+    };
+  });
   bindItemRefs(inv || {}, () => renderNotes());
   bindNoteCodeFix(renderNotes,
     () => { const id0 = ui.notesInv || ui.editId || ''; const iv0 = state.invoices.find(i => i.id === id0); return iv0 ? iv0.code : ''; },
@@ -2910,7 +2967,11 @@ function renderNotes(){
     b.onclick = () => { NV_FIX = null; ui.notesInv = b.dataset.nvpick; renderNotes(); };
   });
   const fb = $('#nvp-filter');
-  if(fb) fb.onclick = () => { ui.notesFlagOnly = !ui.notesFlagOnly; renderNotes(); };
+  if(fb) fb.onclick = () => {
+    ui.notesFlagOnly = !ui.notesFlagOnly;
+    try{ localStorage.setItem('sianco.notesFilter', ui.notesFlagOnly ? '1' : '0'); }catch(e){}
+    renderNotes();
+  };
 }
 
 function renderCalc(){
