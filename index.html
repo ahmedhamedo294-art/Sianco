@@ -133,6 +133,22 @@ main{padding-top:14px}
 .nvlive .nvp-f{border:1px solid #cfd4f2;background:#fff;color:#2a2f8f;border-radius:999px;font-size:11px;font-weight:800;padding:4px 10px;cursor:pointer;font-family:inherit}
 .nvlive .nvp-f.on{background:#2a2f8f;color:#fff;border-color:#2a2f8f}
 .nvlive .nvp-flag{color:#b42318;font-size:12px;font-weight:800}
+.nvlive .nvgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.nvlive .nvfld{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:800;color:#2a2f8f}
+.nvlive .nvfld input{border:1px solid #cfd4f2;border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit;font-weight:700;color:#0a4f46;background:#fff;width:100%}
+.nvlive .nvf3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.nvlive .nvf{border:1px solid #cfd4f2;border-radius:9px;background:#fff;padding:6px 4px;font-family:inherit;font-size:10.5px;display:flex;flex-direction:column;gap:2px;align-items:center;cursor:pointer}
+.nvlive .nvf span{color:#5a6180;font-weight:700}
+.nvlive .nvf b{font-size:10.5px}
+.nvlive .nvf.ok{background:#e7f5ee;border-color:#9fd8c3;color:#0f6b5f}
+.nvlive .nvf.chk{background:#fdecec;border-color:#f3b4b4;color:#b42318}
+.nvlive .nvf.nu{background:#eef1f5;border-color:#dbe1e9;color:#6b7787}
+.nvlive .nvph2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.nvlive .nvph{border:1px solid #dbe1e9;border-radius:9px;overflow:hidden;height:110px;display:flex;align-items:center;justify-content:center;background:#eef1f5;cursor:zoom-in;position:relative}
+.nvlive .nvph.empty{cursor:default;color:#8a94a6;font-size:11px}
+.nvlive .nvph img{width:100%;height:100%;object-fit:cover}
+.nvlive .nvnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.nvlive .nvcnt{font-size:12px;font-weight:800;color:#2a2f8f}
 .twotile{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .twotile.three{grid-template-columns:1fr 1fr 1fr}
 .tilebtn .tn{background:var(--brand);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:0 6px;margin-inline-start:4px;vertical-align:middle}
@@ -146,11 +162,13 @@ main{padding-top:14px}
 .rvthumb{position:relative}
 .rvthumb.has{cursor:zoom-in}
 .rvthumb.has::after{content:'⤢';position:absolute;inset:auto 2px 2px auto;font-size:10px;color:#fff;background:rgba(0,0,0,.45);border-radius:5px;padding:0 3px;line-height:13px}
-#rv-lb{position:fixed;inset:0;z-index:10000;background:rgba(8,12,16,.95);display:flex;align-items:center;justify-content:center;padding:58px 8px 8px;overflow:hidden}
+#rv-lb{position:fixed;inset:0;z-index:10000;background:rgba(8,12,16,.95);display:flex;align-items:center;justify-content:center;padding:10px 8px calc(88px + env(safe-area-inset-bottom));overflow:hidden}
 #rv-lb[hidden]{display:none}
-#rv-lb .lb-bar{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 12px;color:#fff;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,0))}
-#rv-lb .lb-hint{font-size:12px;opacity:.85;font-family:Tahoma,Arial,sans-serif}
-#rv-lb-x{position:relative;z-index:3;margin-inline-start:auto;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+#rv-lb .lb-bar{position:absolute;bottom:0;left:0;right:0;top:auto;z-index:3;display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));color:#fff;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.82))}
+#rv-lb .lb-btn{width:46px;height:46px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.62);color:#fff;font-size:20px;font-weight:800;cursor:pointer;font-family:inherit;line-height:1;display:flex;align-items:center;justify-content:center}
+#rv-lb .lb-x{margin-inline-start:auto}
+#rv-lb .lb-hint{flex:1 1 auto;font-size:12px;opacity:.85;font-family:Tahoma,Arial,sans-serif}
+#rv-lb-x{position:relative;z-index:3;width:46px;height:46px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.62);color:#fff;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.45)}
 #rv-lb-img{max-width:100%;max-height:100%;object-fit:contain;touch-action:none;user-select:none;-webkit-user-drag:none;transform-origin:center center;will-change:transform}
 .rvb.nu{background:#eef1f5;color:#6b7787}
 .rvmain{flex:1 1 auto;min-width:0}
@@ -1528,7 +1546,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 60f — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 60h — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1727,8 +1745,13 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 <div id="toast"></div>
 <div id="print-root"></div>
 <div id="rv-lb" hidden>
-  <div class="lb-bar"><span class="lb-hint">دوس مرتين للتكبير · اسحب بإصبعك · ✕ للإغلاق</span><button type="button" id="rv-lb-x" aria-label="إغلاق">✕</button></div>
   <img id="rv-lb-img" alt="">
+  <div class="lb-bar">
+    <button type="button" class="lb-btn" id="rv-lb-out" aria-label="تصغير">−</button>
+    <button type="button" class="lb-btn" id="rv-lb-in" aria-label="تكبير">+</button>
+    <span class="lb-hint">دوس مرتين للتكبير · اسحب بإصبعك</span>
+    <button type="button" class="lb-btn lb-x" id="rv-lb-x" aria-label="إغلاق">✕</button>
+  </div>
 </div>
 
 <script>
@@ -2163,9 +2186,166 @@ function pickerHTML(){
       '<span class="nvp-date">' + esc(dateToInput(inv.date || '')) + '</span></button>').join('') + '</div>';
 }
 
+/* ===== مراجعة الاستيراد جوه كارت «ملاحظات» ===== */
+let IMPORT_Q = null, NV_URLS = [];
+function arDigits(n){ return String(n == null ? '' : n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]); }
+function b64url(data, type){
+  const b64 = String(data || '').replace(/^data:[^,]*,/, '');
+  const bin = atob(b64);
+  const u8 = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([u8], { type: type || 'image/jpeg' }));
+}
+function importQueueStart(d, jobs){
+  const drafts = [], byCode = {};
+  (d.invoices || []).forEach(i => {
+    const code = normCode(i.code), date = String(i.date || '').slice(0, 10);
+    if(!code || !date) return;
+    const dr = { code: code, name: String(i.name || '').trim(), share: num(i.share), date: date,
+      total: num(i.total), local: num(i.local), review: i.review === 'ok' ? 'ok' : 'check',
+      note: String(i.note || '').slice(0, 200), flags: normFlags(i.flags) || {}, photos: [] };
+    drafts.push(dr);
+    (byCode[code] = byCode[code] || []).push(dr);
+  });
+  if(!drafts.length) return;
+  const byId = {};
+  (jobs || []).forEach(j => {
+    const m = matchPhotoInvoice(j, byId, byCode);
+    if(!m.inv) return;
+    const kind = String(j.kind || 'doc');
+    m.inv.photos.push({ kind: (kind === 'screen' || kind === 'ticket') ? kind : 'doc', data: j.data || j.b64, type: j.type });
+  });
+  IMPORT_Q = { drafts: drafts, i: 0 };
+  try{ go('entry'); setEntryMode('photo'); }catch(e){}
+  try{ renderNotes(); }catch(e){}
+  toast('الملف فيه ' + drafts.length + ' فاتورة — راجعها واحدة واحدة قبل الحفظ', 'ok');
+}
+async function importQueueSaveOne(){
+  const Q = IMPORT_Q;
+  if(!Q || !Q.drafts.length) return;
+  const d = Q.drafts[Q.i];
+  if(!d) return;
+  const code = normCode(d.code);
+  const date = inputToISO(String(d.date || '')) || String(d.date || '').slice(0, 10);
+  if(!code){ toast('رقم الأداء مطلوب', 'err'); return; }
+  if(!date){ toast('التاريخ مطلوب', 'err'); return; }
+  const inv = { id: uid(), code: code, name: String(d.name || '').trim(), share: num(d.share),
+    date: String(date).slice(0, 10), total: num(d.total), local: num(d.local),
+    review: d.review === 'ok' ? 'ok' : 'check', note: String(d.note || '').slice(0, 200),
+    flags: normFlags(d.flags), seq: Date.now() };
+  state.invoices.push(inv);
+  ui.notesInv = inv.id;
+  save();
+  if(d.photos && d.photos.length){
+    const jobs = d.photos.map(p => ({ invoiceId: inv.id, kind: p.kind, data: p.data, type: p.type }));
+    try{ await attachImportedPhotos(jobs); }catch(e){}
+  }
+  Q.drafts.splice(Q.i, 1);
+  if(Q.i >= Q.drafts.length) Q.i = Math.max(0, Q.drafts.length - 1);
+  if(!Q.drafts.length) IMPORT_Q = null;
+  try{ render(); }catch(e){}
+  try{ renderNotes(); }catch(e){}
+  toast('اتحفظت فاتورة ' + code, 'ok');
+}
+async function importQueueSaveAll(){
+  if(!IMPORT_Q) return;
+  let n = 0;
+  while(IMPORT_Q && IMPORT_Q.drafts.length){
+    IMPORT_Q.i = 0;
+    const before = IMPORT_Q.drafts.length;
+    await importQueueSaveOne();
+    if(IMPORT_Q && IMPORT_Q.drafts.length === before) break;
+    n++;
+  }
+  if(n) toast('اتحفظ ' + n + ' فاتورة من الملف', 'ok');
+}
+function renderImportReview(){
+  const box = $('#notes-live');
+  if(!box) return;
+  /* كارت طويل — شيل اللزق في وضع المراجعة عشان تقدر توصل لكل حاجة */
+  const nc0 = $('#notes-card'); if(nc0) nc0.classList.remove('stick');
+  box.hidden = false;
+  const st = $('#notes-static'); if(st) st.hidden = true;
+  (NV_URLS || []).forEach(u => { try{ URL.revokeObjectURL(u); }catch(e){} });
+  NV_URLS = [];
+  const Q = IMPORT_Q;
+  if(!Q || !Q.drafts.length){ IMPORT_Q = null; renderNotes(); return; }
+  if(Q.i < 0) Q.i = 0;
+  if(Q.i >= Q.drafts.length) Q.i = Q.drafts.length - 1;
+  const d = Q.drafts[Q.i], f = d.flags || {};
+  const pos = Q.i + 1, n = Q.drafts.length;
+  const dup = state.invoices.some(i => i.code === normCode(d.code) && String(i.date || '') === String(d.date || '').slice(0, 10) &&
+    Math.abs(num(i.total) - num(d.total)) < 0.01 && Math.abs(num(i.local) - num(d.local)) < 0.01);
+  const fbtn = (k, label) => {
+    const v = f[k];
+    const cls = v === true ? 'chk' : (v === false ? 'ok' : 'nu');
+    const txt = v === true ? 'يجب مراجعته' : (v === false ? 'تم التأكيد' : 'مش متحدد');
+    return '<button type="button" class="nvf ' + cls + '" data-nvf="' + k + '"><span>' + label + '</span><b>' + txt + '</b></button>';
+  };
+  const ph = k => {
+    const p = (d.photos || []).find(x => x.kind === k);
+    if(!p) return '<div class="nvph empty"><span>' + (k === 'screen' ? 'مفيش صورة شاشة' : 'مفيش صورة تذكرة') + '</span></div>';
+    const url = b64url(p.data, p.type); NV_URLS.push(url);
+    return '<div class="nvph" data-nvimg="' + url + '"><img src="' + url + '" alt=""></div>';
+  };
+  const fld = (k, label, val, extra) => '<label class="nvfld"><span>' + label + '</span>' +
+    '<input data-nvfld="' + k + '" value="' + esc(String(val == null ? '' : val)) + '"' + (extra || '') + '></label>';
+  box.innerHTML =
+    '<div class="nv-h"><b>مراجعة الاستيراد</b><span class="nvcnt">' + arDigits(pos) + ' من ' + arDigits(n) + '</span></div>' +
+    '<p class="hint" style="margin:2px 0 6px">فاتورة من الملف — لسه مااتحفظتش. عدّل أي حاجة قبل الحفظ.</p>' +
+    '<div class="nvgrid">' +
+      fld('name', 'الاسم', d.name) +
+      fld('code', 'رقم الأداء', d.code, ' inputmode="numeric"') +
+      fld('share', 'النسبة %', Math.round(num(d.share) * 100), ' inputmode="numeric"') +
+      fld('date', 'التاريخ', dateToInput(String(d.date || '').slice(0, 10)), ' inputmode="numeric"') +
+      fld('total', 'الإجمالي', d.total, ' inputmode="decimal"') +
+      fld('local', 'المحلي', d.local, ' inputmode="decimal"') +
+    '</div>' +
+    '<div class="nvf3">' + fbtn('items', 'أصناف') + fbtn('pen', 'قلم') + fbtn('ref', 'مرجعي') + '</div>' +
+    '<label class="nvfld" style="margin-top:8px"><span>ملاحظة</span><input data-nvfld="note" value="' + esc(String(d.note || '')) + '"></label>' +
+    '<div class="nvph2">' + ph('screen') + ph('ticket') + '</div>' +
+    (dup ? '<div class="nv-other"><span class="tri">⚠</span><span>نفس الكود والتاريخ والإجمالي موجودين قبل كده — لو حفظتها هتبقى مكررة</span></div>' : '') +
+    '<div class="nvnav">' +
+      '<button type="button" class="btn sm" id="nv-prev"' + (Q.i <= 0 ? ' disabled' : '') + '>السابق</button>' +
+      '<span class="nvcnt">' + arDigits(pos) + ' من ' + arDigits(n) + '</span>' +
+      '<button type="button" class="btn sm" id="nv-next"' + (Q.i >= n - 1 ? ' disabled' : '') + '>التالي</button>' +
+    '</div>' +
+    '<div class="actions" style="margin-top:8px">' +
+      '<button type="button" class="btn sm primary" id="nv-save1">حفظ الفاتورة دي</button>' +
+      '<button type="button" class="btn sm" id="nv-saveall">حفظ الكل (' + arDigits(n) + ')</button>' +
+    '</div>';
+  $$('#notes-live [data-nvfld]').forEach(el => {
+    el.oninput = () => {
+      if(!IMPORT_Q) return;
+      const dr = IMPORT_Q.drafts[IMPORT_Q.i];
+      if(dr) dr[el.dataset.nvfld] = el.value;
+    };
+  });
+  $$('#notes-live [data-nvf]').forEach(b => {
+    b.onclick = () => {
+      if(!IMPORT_Q) return;
+      const dr = IMPORT_Q.drafts[IMPORT_Q.i];
+      if(!dr) return;
+      dr.flags = dr.flags || {};
+      const k = b.dataset.nvf, v = dr.flags[k];
+      if(v === true) dr.flags[k] = false;
+      else if(v === false) delete dr.flags[k];
+      else dr.flags[k] = true;
+      renderImportReview();
+    };
+  });
+  $$('#notes-live [data-nvimg]').forEach(el => { el.onclick = () => rvLbOpen(el.dataset.nvimg); });
+  const pv = $('#nv-prev'); if(pv) pv.onclick = () => { IMPORT_Q.i--; renderImportReview(); };
+  const nx = $('#nv-next'); if(nx) nx.onclick = () => { IMPORT_Q.i++; renderImportReview(); };
+  const s1 = $('#nv-save1'); if(s1) s1.onclick = () => { importQueueSaveOne(); };
+  const sa = $('#nv-saveall'); if(sa) sa.onclick = () => { importQueueSaveAll(); };
+}
+
 function renderNotes(){
   const box = $('#notes-live');
   if(!box) return;
+  if(IMPORT_Q){ renderImportReview(); return; }
+  const nc1 = $('#notes-card'); if(nc1) nc1.classList.add('stick');
   box.hidden = false;
   const st = $('#notes-static');
   if(st) st.hidden = true;
@@ -4142,6 +4322,23 @@ async function applyJsonImport(mode){
 
 async function writeJsonImport(mode, d, jobs){
   if(mode === 'replace' && !(d.invoices || []).length && !(d.customers || []).length) mode = 'add';
+  /* إضافة فواتير: العملاء بيتضافوا على طول، والفواتير تروح لكارت «ملاحظات» تراجعها واحدة واحدة */
+  if(mode === 'add' && (d.invoices || []).length){
+    const ckey = {};
+    state.customers.forEach(c => { ckey[c.code + '|' + c.share] = c; });
+    (d.customers || []).forEach(c => {
+      const code = normCode(c.code);
+      if(!code || !c.name) return;
+      const k = code + '|' + num(c.share);
+      if(ckey[k]) return;
+      const rec = { id: c.id || uid(), code: code, name: String(c.name).trim(), share: num(c.share) };
+      ckey[k] = rec;
+      state.customers.push(rec);
+    });
+    save(); render();
+    importQueueStart(d, jobs || []);
+    return;
+  }
   if(mode === 'replace'){
     if(!d.meta) d.meta = state.meta;                 /* مفيش إعدادات في الملف؟ ما نلمسش إعدادات الجهاز */
     const next = normalize(d);
@@ -4292,12 +4489,14 @@ function rvLbUp(e){
   if(RVLB_PTRS.size < 2) RVLB.pinch = null;
   if(!RVLB_PTRS.size) RVLB.drag = false;
 }
-function rvLbWheel(e){
-  e.preventDefault();
-  const f = e.deltaY < 0 ? 1.12 : (1 / 1.12);
+function rvLbZoom(f){
   RVLB.scale = Math.min(6, Math.max(1, RVLB.scale * f));
   if(RVLB.scale === 1){ RVLB.tx = 0; RVLB.ty = 0; }
   rvLbApply();
+}
+function rvLbWheel(e){
+  e.preventDefault();
+  rvLbZoom(e.deltaY < 0 ? 1.12 : (1 / 1.12));
 }
 function ppReviewThumbs(){
   if(!PP_REVIEW) return;
@@ -8616,6 +8815,9 @@ function bind(){
   });
   const lbBox = $('#rv-lb'), lbImg = $('#rv-lb-img'), lbX = $('#rv-lb-x');
   if(lbX) lbX.onclick = () => rvLbClose();
+  const lbIn = $('#rv-lb-in'), lbOut = $('#rv-lb-out');
+  if(lbIn) lbIn.onclick = () => rvLbZoom(1.4);
+  if(lbOut) lbOut.onclick = () => rvLbZoom(1 / 1.4);
   if(lbBox) lbBox.addEventListener('click', e => { if(e.target === lbBox) rvLbClose(); });
   if(lbImg){
     lbImg.addEventListener('pointerdown', rvLbDown);
