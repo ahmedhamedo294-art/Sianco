@@ -1546,7 +1546,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 60h — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 60i — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -2184,6 +2184,25 @@ function pickerHTML(){
       '<span class="nvp-name">' + esc(inv.name || '') + '</span>' +
       (invHasMarks(inv) ? '<span class="nvp-flag">⚠</span>' : '') +
       '<span class="nvp-date">' + esc(dateToInput(inv.date || '')) + '</span></button>').join('') + '</div>';
+}
+
+/* تنفيذ الاستيراد من شاشة المراجعة — أي خطأ بيظهر للمستخدم بدل ما يتبلع */
+async function ppReviewCommit(mode){
+  const R = PP_REVIEW;
+  if(!R){ toast('مفيش ملف مستورد — اختار الملف تاني', 'err'); return; }
+  mode = (mode === 'replace') ? 'replace' : 'add';
+  if(mode === 'replace'){
+    const ok = confirm('هيتم مسح اللي على الجهاز (' + state.invoices.length + ' فاتورة، ' + state.customers.length +
+      ' عميل) واستبداله ببيانات الملف. مفيش رجوع. أكمل؟');
+    if(!ok) return;
+  }
+  const d = R.d, jobs = R.jobs || [];
+  ppReviewClose();
+  try{
+    await writeJsonImport(mode, d, jobs);
+  }catch(e){
+    toast('حصل خطأ أثناء الاستيراد: ' + ((e && e.message) ? e.message : e), 'err');
+  }
 }
 
 /* ===== مراجعة الاستيراد جوه كارت «ملاحظات» ===== */
@@ -4317,7 +4336,11 @@ async function applyJsonImport(mode){
     if(!ok) return;
   }
   jsonImpClose();
-  await writeJsonImport(mode, P.d, P.jobs || []);
+  try{
+    await writeJsonImport(mode, P.d, P.jobs || []);
+  }catch(e){
+    toast('حصل خطأ أثناء الاستيراد: ' + ((e && e.message) ? e.message : e), 'err');
+  }
 }
 
 async function writeJsonImport(mode, d, jobs){
@@ -4336,7 +4359,11 @@ async function writeJsonImport(mode, d, jobs){
       state.customers.push(rec);
     });
     save(); render();
-    importQueueStart(d, jobs || []);
+    try{
+      importQueueStart(d, jobs || []);
+    }catch(e){
+      toast('حصل خطأ في تجهيز المراجعة: ' + ((e && e.message) ? e.message : e), 'err');
+    }
     return;
   }
   if(mode === 'replace'){
@@ -4550,6 +4577,8 @@ function ppReviewRender(){
       (needChk ? ' · ' + needChk + ' محتاجة مراجعة' : '') + (withNote ? ' · ' + withNote + ' عليها ملاحظات' : '') +
       ' · وعندك على الجهاز ' + state.invoices.length + ' فاتورة.';
   const addBtn = $('#pp-rv-add'), repBtn2 = $('#pp-rv-replace'), modeP = $('#pp-rv-mode');
+  const saveBtn0 = $('#pp-rv-save');
+  if(saveBtn0) saveBtn0.hidden = !photosOnly;
   if(photosOnly){
     R.mode = 'add';
     if(addBtn) addBtn.hidden = true;
@@ -8804,8 +8833,8 @@ function bind(){
   };
   const rvAdd = $('#pp-rv-add'), rvRep = $('#pp-rv-replace'), rvSave = $('#pp-rv-save'),
         rvCancel = $('#pp-rv-cancel'), rvMore = $('#pp-rv-more');
-  if(rvAdd) rvAdd.onclick = () => ppReviewMode('add');
-  if(rvRep) rvRep.onclick = () => ppReviewMode('replace');
+  if(rvAdd) rvAdd.onclick = () => { ppReviewCommit('add'); };
+  if(rvRep) rvRep.onclick = () => { ppReviewCommit('replace'); };
   if(rvCancel) rvCancel.onclick = () => { ppReviewClose(); toast('اتلغى الاستيراد — مفيش حاجة اتكتبت'); };
   if(rvMore) rvMore.onclick = () => ppReviewRender();
   const rvListEl = $('#pp-rv-list');
@@ -8828,18 +8857,7 @@ function bind(){
     lbImg.addEventListener('dblclick', () => { if(RVLB.scale > 1) rvLbReset(); else { RVLB.scale = 2.5; rvLbApply(); } });
   }
   document.addEventListener('keydown', e => { if(RVLB.open && (e.key === 'Escape' || e.key === 'Esc')) rvLbClose(); });
-  if(rvSave) rvSave.onclick = async () => {
-    const R = PP_REVIEW;
-    if(!R) return;
-    if((R.mode || 'add') === 'replace'){
-      const ok = confirm('هيتم مسح اللي على الجهاز (' + state.invoices.length + ' فاتورة، ' + state.customers.length +
-        ' عميل) واستبداله ببيانات الملف. مفيش رجوع. أكمل؟');
-      if(!ok) return;
-    }
-    const mode = R.mode || 'add', d = R.d, jobs = R.jobs || [];
-    ppReviewClose();
-    await writeJsonImport(mode, d, jobs);
-  };
+  if(rvSave) rvSave.onclick = () => { ppReviewCommit(PP_REVIEW ? (PP_REVIEW.mode || 'add') : 'add'); };
   if(ppSkip) ppSkip.onclick = () => { pphotosClose(); setEntryMode('paste'); toast('تقدر تضيف الصور بعدين من زرار 📷 جنب الفاتورة في تاب «كشوفات»'); };
   if(ppSave) ppSave.onclick = pphotosSave;
   if(ppCancel) ppCancel.onclick = () => { pphotosClose(); };
