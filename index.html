@@ -172,6 +172,11 @@ main{padding-top:14px}
 .nvlive .nvgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .nvlive .nvfld{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:800;color:#2a2f8f}
 .nvlive .nvfld input{border:1px solid #cfd4f2;border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit;font-weight:700;color:#0a4f46;background:#fff;width:100%}
+.nvlive .nvpaired{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.nvlive .nvpaired .nvrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.nvlive .nvpaired .nvc{min-width:0}
+.nvlive .nvpaired .nvfull{width:100%}
+.nvlive .nvfldro b{display:block;border:1px dashed #b9c0ee;border-radius:8px;padding:7px 9px;font-size:13px;font-weight:800;color:#2a2f8f;background:#eef0ff;width:100%}
 .nvlive .nvfld textarea.nvtxt{border:1px solid #cfd4f2;border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit;font-weight:700;color:#0a4f46;background:#fff;width:100%;
   box-sizing:border-box;min-height:46px;max-height:240px;overflow-y:auto;resize:none;line-height:1.75;white-space:pre-wrap;word-break:break-word}
 .nvlive .nvf3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
@@ -2045,6 +2050,20 @@ function ticketRelationVal(v){
   if(n.indexOf('ابن') >= 0) return 'الابن';
   return raw;
 }
+/* سجل العميل في الشيت: بالرقم الأداء، ولو مش موجود بالاسم */
+function regCustomer(d){
+  d = d || {};
+  const tCode = ticketCodeVal(d.ticketCode);
+  const tBase = baseCode(tCode);
+  const custs = tBase ? state.customers.filter(c => baseCode(c.code) === tBase) : [];
+  if(custs.length) return custs[0];
+  const n = normName(ticketNameVal(d.ticketName));
+  if(!n) return null;
+  const byName = state.customers.filter(c => normName(c.name) === n);
+  return byName.length ? byName[0] : null;
+}
+function regCodeOf(d){ const c = regCustomer(d); return c ? String(c.code || '') : ''; }
+
 /* هل النسبة دي متوقعة لصلة القرابة دي؟ */
 function relationShareOdd(rel, share){
   if(!rel || share === null) return false;
@@ -2599,19 +2618,38 @@ function noteChecks(d){
     /* الاسم: من التذكرة، ومقارنته بالشيت على نفس رقم الأداء */
     name: (function(){
       if(!tName) return { ok: null, label: 'اسم الشخص', txt: 'محتاج اسم التذكرة' };
-      if(!tCode) return { ok: null, label: 'اسم الشخص', txt: 'مش متحقق — مفيش رقم أداء على التذكرة' };
-      if(!custs.length) return { ok: null, label: 'اسم الشخص', txt: 'مش متحقق — الرقم مش في الشيت' };
+      /* لو الرقم مش في الشيت، الاسم بيدوّر لوحده — الفحص مالوش لازمة يقع عشان الرقم */
+      const byName = (function(){
+        const n = normName(tName);
+        return n ? state.customers.filter(c => normName(c.name) === n) : [];
+      })();
+      const codesOf = arr => {
+        const out = [];
+        arr.forEach(c => { if(c.code && out.indexOf(c.code) < 0) out.push(c.code); });
+        return out;
+      };
+      const byNameRow = () => {
+        const cs = codesOf(byName);
+        return { ok: true, label: 'اسم الشخص',
+          txt: 'الاسم موجود في الشيت' + (cs.length ? ' — الشيت مسجّل بكود ' + cs.slice(0, 3).join(' · ') +
+            (cs.length > 3 ? ' و' + arDigits(cs.length - 3) : '') : '') };
+      };
+      if(!custs.length) return byName.length ? byNameRow()
+        : { ok: null, label: 'اسم الشخص',
+            txt: tCode ? 'مش متحقق — الاسم والرقم مش في الشيت' : 'مش متحقق — مفيش رقم أداء والاسم مش في الشيت' };
       if(!exact.length) return { ok: null, label: 'اسم الشخص', txt: 'مش متحقق — مفيش صف بالنسبة دي' };
       if(normName(tName) === normName(sheetName)) return { ok: true, label: 'اسم الشخص', txt: 'مطابق للشيت' };
       const txt = 'التذكرة: ' + tName + ' — الشيت: ' + (sheetName || 'بدون اسم');
       return { ok: false, label: 'اسم الشخص', inv: tName, sh: sheetName || 'بدون اسم', er: txt, txt: txt };
     })(),
-    /* رقم الأداء: من التذكرة، وموجود في الشيت ولا لأ */
+    /* رقم الأداء: رقم التذكرة ضد الرقم المسجل للعميل في الشيت */
     code: (function(){
       if(!tCode) return { ok: null, label: 'رقم الأداء', txt: 'محتاج رقم الأداء من التذكرة' };
-      if(custs.length) return { ok: true, label: 'رقم الأداء', txt: 'موجود في شيت البيانات' };
-      return { ok: false, label: 'رقم الأداء', inv: tCode, sh: '—',
-        txt: 'رقم الأداء ' + tCode + ' مش في الشيت' };
+      const reg = regCodeOf(d);
+      if(!reg) return { ok: null, label: 'رقم الأداء', txt: 'مش متحقق — مفيش رقم مسجل للعميل ده' };
+      if(baseCode(reg) === baseCode(tCode)) return { ok: true, label: 'رقم الأداء', txt: 'مطابق للرقم المسجل' };
+      return { ok: false, label: 'رقم الأداء', inv: tCode, sh: reg,
+        txt: 'التذكرة ' + tCode + ' · المسجل ' + reg };
     })(),
     /* النسبة: اللي مكتوبة على التذكرة، والفرق مع الشيت بيبان للعين — القرار للمستخدم */
     share: (function(){
@@ -2623,13 +2661,13 @@ function noteChecks(d){
         if(tRel === 'الموظف') parts.push('صلة القرابة «الموظف» — والموظف بيدفع ' + pctTxt(0.1) + ' مش ' + pctTxt(tShare));
         else parts.push('صلة القرابة «' + tRel + '» — المتوقع ' + pctTxt(0.2) + ' أو ' + pctTxt(0.3) + ' مش ' + pctTxt(tShare));
       }
-      if(!tCode) return odd ? { ok: 'warn', label: 'نسبة التحمل', txt: parts.join(' — ') }
-        : { ok: null, label: 'نسبة التحمل', txt: 'مش متحقق — مفيش رقم أداء على التذكرة' };
-      if(!custs.length){
+      const reg = regCustomer(d);
+      if(!reg){
         return parts.length ? { ok: 'warn', label: 'نسبة التحمل', txt: parts.join(' — ') }
-          : { ok: null, label: 'نسبة التحمل', txt: 'مش متحقق — الرقم مش في الشيت' };
+          : { ok: null, label: 'نسبة التحمل', txt: 'مش متحقق — مفيش سجل للعميل ده في الشيت' };
       }
-      if(!exact.length) parts.unshift('الشيت ' + shareList + ' · التذكرة ' + pctTxt(tShare));
+      if(Math.abs(num(reg.share) - tShare) > 1e-9)
+        parts.unshift('الشيت ' + pctTxt(num(reg.share)) + ' · التذكرة ' + pctTxt(tShare));
       if(parts.length) return { ok: 'warn', label: 'نسبة التحمل', txt: parts.join(' — ') };
       return { ok: true, label: 'نسبة التحمل', txt: 'مطابقة للشيت' };
     })(),
@@ -2649,23 +2687,26 @@ function noteChecks(d){
         er: 'دفع ' + fmt(paidN) + ' · التحمل ' + fmt(needN),
         txt: (paidN < needN ? 'مدفوع أقل: دفع ' : 'مدفوع أكتر: دفع ') + fmt(paidN) + ' · التحمل ' + fmt(needN) };
     })(),
-    /* التاريخ: تاريخ التذكرة، والفرق عن تاريخ الفاتورة */
+    /* التاريخ: تاريخ التذكرة، والفرق عن تاريخ الفاتورة — الصف بيقول التاريخين بنفسه */
     date: (function(){
       const raw = String(d.ticketDate || '').trim();
       if(!raw) return { ok: false, label: 'التاريخ', txt: 'مفيش تاريخ على التذكرة' };
       const tkIso = inputToISO(raw) || (/^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : '');
-      if(!tkIso) return { ok: false, label: 'التاريخ', txt: 'تاريخ التذكرة مش مقروء' };
-      if(tkIso > todayISO()) return { ok: false, label: 'التاريخ', txt: 'تاريخ التذكرة في المستقبل' };
+      if(!tkIso) return { ok: false, label: 'التاريخ', txt: 'تاريخ التذكرة مش مقروء: ' + raw };
+      if(tkIso > todayISO()) return { ok: false, label: 'التاريخ',
+        txt: 'التذكرة ' + fmtDate(tkIso) + ' — تاريخ في المستقبل' };
       const invRaw = String(d.date || '').trim();
       const invIso = inputToISO(invRaw) || (/^\d{4}-\d{2}-\d{2}$/.test(invRaw) ? invRaw : '');
-      if(!invIso) return { ok: null, label: 'التاريخ', txt: 'تاريخ الفاتورة مش متسجل — مفيش مقارنة' };
+      if(!invIso) return { ok: null, label: 'التاريخ',
+        txt: 'التذكرة ' + fmtDate(tkIso) + ' — تاريخ الفاتورة مش متسجل' };
       const n = dayDiff(invIso, tkIso);
       if(n === null) return { ok: null, label: 'التاريخ', txt: 'مفيش مقارنة' };
       const ad = Math.abs(n);
+      const pair = 'التذكرة ' + fmtDate(tkIso) + ' · الفاتورة ' + fmtDate(invIso);
       if(ad > 7) return { ok: false, label: 'التاريخ',
-        txt: 'الفرق ' + arDigits(ad) + ' يوم — أكتر من أسبوع' };
+        txt: pair + ' — الفرق ' + ad + ' يوم (أكتر من أسبوع)' };
       return { ok: true, label: 'التاريخ',
-        txt: 'في خلال أسبوع من الفاتورة' + (ad ? ' (الفرق ' + arDigits(ad) + ' يوم)' : '') };
+        txt: pair + ' — ' + (ad === 0 ? 'نفس اليوم' : 'الفرق ' + ad + ' يوم') };
     })()
   };
 }
@@ -2825,6 +2866,11 @@ function noteAutoGrow(){
     el.style.height = Math.min(el.scrollHeight + 2, 240) + 'px';
   });
 }
+/* صف مزدوج: يمين = الفاتورة/المسجل، شمال = التذكرة (الفاضي بيسيب خانته) */
+function nvpair(right, left){
+  return '<div class="nvrow"><div class="nvc">' + (right || '') + '</div>' +
+    '<div class="nvc">' + (left || '') + '</div></div>';
+}
 function renderImportReview(){
   const box = $('#notes-live');
   if(!box) return;
@@ -2856,24 +2902,25 @@ function renderImportReview(){
   box.innerHTML =
     '<div class="nv-h"><b>مراجعة الاستيراد</b><span class="nvcnt">' + arDigits(pos) + ' من ' + arDigits(n) + '</span></div>' +
     '<p class="hint" style="margin:2px 0 6px">فاتورة من الملف — لسه مااتحفظتش. عدّل أي حاجة قبل الحفظ.</p>' +
-    '<div class="nvgrid">' +
-      fld('ticketName', 'الاسم في التذكرة', d.ticketName) +
-      fld('ticketCode', 'رقم الأداء في التذكرة', d.ticketCode, ' inputmode="numeric"') +
-      fld('ticketRelation', 'صلة القرابة في التذكرة', d.ticketRelation, ' list="nv-rel-list"') +
+    /* كل خانة قصاد اللي بتقابلها: التذكرة شمال، الفاتورة/المسجل يمين — والمفقود بيسيب خانته فاضية */
+    '<div class="nvpaired">' +
+      nvpair(fld('name', 'الاسم في الفاتورة', d.name),
+             fld('ticketName', 'الاسم في التذكرة', d.ticketName)) +
+      nvpair('<div class="nvfld nvfldro"><span>رقم الأداء المسجل</span><b>' + esc(regCodeOf(d) || '—') + '</b></div>',
+             fld('ticketCode', 'رقم الأداء في التذكرة', d.ticketCode, ' inputmode="numeric"')) +
+      nvpair(fld('date', 'تاريخ الفاتورة', dateToInput(String(d.date || '').slice(0, 10)), ' inputmode="numeric"'),
+             fld('ticketDate', 'تاريخ التذكرة', d.ticketDate ? dateToInput(String(d.ticketDate).slice(0, 10)) : '', ' inputmode="numeric"')) +
+      nvpair(fld('share', 'النسبة %', Math.round(num(d.share) * 100), ' inputmode="numeric"'),
+             fld('ticketShare', 'نسبة التذكرة %', (d.ticketShare === '' || d.ticketShare == null) ? '' : Math.round(num(d.ticketShare) * 100), ' inputmode="numeric"')) +
+      nvpair('', fld('ticketRelation', 'صلة القرابة في التذكرة', d.ticketRelation, ' list="nv-rel-list"')) +
       '<datalist id="nv-rel-list"><option value="الموظف"></option><option value="الابن"></option>' +
         '<option value="الابنة"></option><option value="الزوجة"></option></datalist>' +
-      fld('ticketDate', 'تاريخ التذكرة', d.ticketDate ? dateToInput(String(d.ticketDate).slice(0, 10)) : '', ' inputmode="numeric"') +
-      fld('name', 'الاسم في الفاتورة', d.name) +
-      fld('code', 'رقم الأداء في الفاتورة', d.code, ' inputmode="numeric"') +
-      fld('date', 'تاريخ الفاتورة', dateToInput(String(d.date || '').slice(0, 10)), ' inputmode="numeric"') +
-      '<label class="nvfld" style="grid-column:1 / -1"><span>أصناف التذكرة (اسم الصنف والعدد في كل سطر)</span>' +
+      '<div class="nvfull"><label class="nvfld"><span>أصناف التذكرة (اسم الصنف والعدد في كل سطر)</span>' +
         '<textarea data-nvfld="ticketItems" class="nvtxt nvtxtsm" dir="rtl" rows="2">' +
-          esc(ticketItemLines(d).join('\n')) + '</textarea></label>' +
-      fld('ticketShare', 'نسبة التذكرة %', (d.ticketShare === '' || d.ticketShare == null) ? '' : Math.round(num(d.ticketShare) * 100), ' inputmode="numeric"') +
-      fld('share', 'النسبة %', Math.round(num(d.share) * 100), ' inputmode="numeric"') +
-      fld('total', 'الإجمالي', d.total, ' inputmode="decimal"') +
-      fld('local', 'المحلي', d.local, ' inputmode="decimal"') +
-      fld('paid', 'المدفوع', d.paid, ' inputmode="decimal"') +
+          esc(ticketItemLines(d).join('\n')) + '</textarea></label></div>' +
+      '<div class="nvfull">' + fld('total', 'الإجمالي', d.total, ' inputmode="decimal"') + '</div>' +
+      '<div class="nvfull">' + fld('local', 'المحلي', d.local, ' inputmode="decimal"') + '</div>' +
+      '<div class="nvfull">' + fld('paid', 'المدفوع', d.paid, ' inputmode="decimal"') + '</div>' +
     '</div>' +
     '<div id="nv-table-wrap">' + noteErrBanner(d) + noteTableHTML(d, f, true, false) + '</div>' +
     '<p class="hint" style="margin:4px 0 0">الصف الأحمر غلط وبيتكبس يتأكد يدويًا (والكبس تاني يرجّعه) — والأصفر فرق بيبان والقرار ليك، بيتكبس هو كمان. ما عدا «رقم الأداء» بيفتح خانة تصحيح رقم التذكرة. وصف «تعديل بالقلم» بيتكبس يتبدّل.</p>' +
@@ -2910,16 +2957,31 @@ function renderImportReview(){
       });
   };
   $$('#notes-live [data-nvfld]').forEach(el => {
-    el.oninput = () => {
+    const key = el.dataset.nvfld;
+    const isDate = (key === 'date' || key === 'ticketDate');
+    const isCode = (key === 'ticketCode');
+    const store = () => {
       if(!IMPORT_Q) return;
       const dr = IMPORT_Q.drafts[IMPORT_Q.i];
       if(!dr) return;
+      /* التاريخ بيتخزن ISO أول ما يتقرا — عشان الصف والخانة ما يختلفوش أبدًا */
+      let v = el.value;
+      if(isDate){ const iso = inputToISO(v); if(iso) v = iso; }
+      if(isCode) v = ticketCodeVal(v);
       /* النسبة بتتكتب بالنسبة المئوية (25 يعني 25%) */
-      dr[el.dataset.nvfld] = (el.dataset.nvfld === 'share' || el.dataset.nvfld === 'ticketShare')
+      dr[key] = (key === 'share' || key === 'ticketShare')
         ? num(el.value) / 100
-        : (el.dataset.nvfld === 'ticketItems' ? String(el.value).split('\n') : el.value);
+        : (key === 'ticketItems' ? String(el.value).split('\n') : v);
       if(el.tagName === 'TEXTAREA') noteAutoGrow();
+      const ro = document.querySelector('#notes-live .nvfldro b');
+      if(ro) ro.textContent = regCodeOf(dr) || '—';
       refreshTable();
+    };
+    el.oninput = store;
+    el.onchange = () => {
+      store();
+      if(isDate){ const iso = inputToISO(el.value); if(iso) el.value = dateToInput(iso); }
+      if(isCode) el.value = ticketCodeVal(el.value);
     };
   });
   bindNoteFlagRows(refreshTable);
@@ -2966,13 +3028,14 @@ function renderNotes(){
     '<div class="nv-h"><b>' + (inv ? ('فاتورة · ' + esc(tnm || nm || 'بدون اسم') + ' · ' + esc(tcd || cd || '—')) : 'مفيش فاتورة مربوطة') +
       '</b><span>' + (inv ? (inv.review === 'ok' ? '✓ تم التأكد' : 'راجعها قبل الحفظ') : 'اختار فاتورة من تحت') + '</span></div>' +
     (inv ? '<div class="nv-invref"><b>الفاتورة (مرجع):</b> ' + esc(nm || 'بدون اسم') + ' · ' +
-      esc(cd || '—') + ' · ' + esc(dateToInput(String(inv.date || '').slice(0, 10)) || '—') + '</div>' : '') +
+      esc(dateToInput(String(inv.date || '').slice(0, 10)) || '—') + '</div>' : '') +
     noteErrBanner(inv || {}, !inv) +
     noteTableHTML(inv || {}, f, true, !inv) +
     (inv && (inv.ticketDate || inv.ticketShare === 0 || inv.ticketShare || inv.ticketName || inv.ticketCode || inv.ticketRelation) ? '<div class="nv-other"><span class="tri">🎫</span><span>' +
       (inv.ticketName ? '<b>اسم التذكرة:</b> ' + esc(inv.ticketName) : '') +
       (inv.ticketName && inv.ticketCode ? ' · ' : '') +
-      (inv.ticketCode ? '<b>رقم التذكرة:</b> ' + esc(inv.ticketCode) : '') +
+      (inv.ticketCode ? '<b>رقم الأداء في التذكرة:</b> ' + esc(inv.ticketCode) : '') +
+      (inv.ticketCode && regCodeOf(inv) ? ' · <b>المسجل:</b> ' + esc(regCodeOf(inv)) : '') +
       ((inv.ticketName || inv.ticketCode) && inv.ticketRelation ? ' · ' : '') +
       (inv.ticketRelation ? '<b>صلة القرابة:</b> ' + esc(inv.ticketRelation) : '') +
       ((inv.ticketName || inv.ticketCode || inv.ticketRelation) && inv.ticketDate ? ' · ' : '') +
