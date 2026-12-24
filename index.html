@@ -176,6 +176,7 @@ main{padding-top:14px}
 .nvlive .nvpaired .nvrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
 .nvlive .nvpaired .nvc{min-width:0}
 .nvlive .nvpaired .nvfull{width:100%}
+.nvlive .nvfldro .nvromiss{color:#b42318;font-weight:800}
 .nvlive .nvfldro b{display:block;border:1px dashed #b9c0ee;border-radius:8px;padding:7px 9px;font-size:13px;font-weight:800;color:#2a2f8f;background:#eef0ff;width:100%}
 .nvlive .nvfld textarea.nvtxt{border:1px solid #cfd4f2;border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit;font-weight:700;color:#0a4f46;background:#fff;width:100%;
   box-sizing:border-box;min-height:46px;max-height:240px;overflow-y:auto;resize:none;line-height:1.75;white-space:pre-wrap;word-break:break-word}
@@ -884,6 +885,25 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 .c2row.one .side{width:100%}
 </style>
 <style id="page-orient"></style>
+<style id="v61a-fill">
+/* التابات التلاتة في سطر واحد على الموبايل — تصغير الخط بدل ما ينزلوا سطرين */
+#print-tabs{flex-wrap:nowrap;gap:6px}
+#print-tabs button{font-size:11.5px;padding:9px 3px;min-width:0;white-space:nowrap;line-height:1.25;gap:4px}
+#print-tabs .n{margin-inline-start:2px;padding:1px 5px;font-size:10.5px}
+@media (max-width:400px){
+  #print-tabs button{font-size:10.5px;padding:8px 2px;gap:3px}
+  #print-tabs .n{font-size:9.5px;padding:1px 4px;margin-inline-start:1px}
+}
+@media (max-width:370px){
+  #print-tabs button{font-size:10px;padding:7px 2px}
+  #print-tabs .n{display:none}
+}
+/* خانات «من صف / لـ صف» في تاب استكمال الكارنيهات */
+.pfin{width:100%;border:1.5px solid #dfe5ec;border-radius:10px;padding:10px 8px;font-size:14px;
+  font-family:inherit;background:#fff;text-align:center;box-sizing:border-box;min-width:0;-moz-appearance:textfield}
+.pfin::-webkit-outer-spin-button,.pfin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+</style>
+
 <script src="./vendor/pdf.min.js"></script>
 </head>
 <body>
@@ -1127,6 +1147,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="innertabs" id="print-tabs">
         <button type="button" class="on" data-ptab="stmt">كشوفات صيانكو</button>
         <button type="button" data-ptab="cards">كارنيهات العملاء <span class="n" id="print-cards-n">0</span></button>
+        <button type="button" data-ptab="fill">استكمال كارنيهات</button>
       </div>
 
       <div class="dsub" id="pt-stmt">
@@ -1216,6 +1237,19 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
           </div>
         </div>
         <p class="hint" style="margin:0 0 10px">على الآيفون «اطبع» بيجهّز نفس ملف الـPDF ويفتح ورقة المشاركة — اطبع منه أو احفظه في الملفات. الطباعة من المتصفح نفسه بتطلع بمقاس غلط وبهيدر سفاري.</p>
+      </div>
+
+      <div class="dsub" id="pt-fill" hidden>
+        <div class="card">
+          <div class="card-head"><h2>استكمال كارنيهات</h2><span class="hint">اختار مدى الصفوف لكل نسبة</span></div>
+          <div id="pf-rows"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0">
+            <button type="button" class="btn primary" id="pf-print">طباعة</button>
+            <button type="button" class="btn" id="pf-pdf">ملف PDF</button>
+          </div>
+          <div id="pf-sum" style="margin:12px 0 0;border:1.5px solid #e3e8ef;background:#f8fafc;border-radius:12px;padding:10px 12px;text-align:center"></div>
+        </div>
+        <p class="hint" style="margin:0 0 10px">الطباعة من التاب ده مستقلة — مبتعلمش «اتطبع» على كروت العملاء. الترتيب 10% ثم 20% ثم 30%، وجوه كل نسبة بترتيب الصف، و10 كارنيهات في الصفحة. على الآيفون «طباعة» بتجهّز نفس ملف الـPDF وتفتح ورقة المشاركة.</p>
       </div>
 
     </section>
@@ -1625,7 +1659,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 60z — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 61b — استكمال كارنيهات (تلات نسب + مدى صفوف)، ومعاه تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -2050,19 +2084,65 @@ function ticketRelationVal(v){
   if(n.indexOf('ابن') >= 0) return 'الابن';
   return raw;
 }
-/* سجل العميل في الشيت: بالرقم الأداء، ولو مش موجود بالاسم */
-function regCustomer(d){
-  d = d || {};
-  const tCode = ticketCodeVal(d.ticketCode);
-  const tBase = baseCode(tCode);
-  const custs = tBase ? state.customers.filter(c => baseCode(c.code) === tBase) : [];
-  if(custs.length) return custs[0];
-  const n = normName(ticketNameVal(d.ticketName));
-  if(!n) return null;
-  const byName = state.customers.filter(c => normName(c.name) === n);
-  return byName.length ? byName[0] : null;
+/* مطابقة الأسماء: اسم التذكرة كلماته كلها موجودة في اسم الشيت بنفس الترتيب
+   (الشيت ممكن يكون فيه كلمات زيادة، زي اسم تالت) — أي كلمة مختلفة = مش مطابق */
+function nameWords(v){ return normName(v).split(' ').filter(Boolean); }
+/* درجة المطابقة: كلمات التذكرة كلها موجودة في اسم الشيت بنفس الترتيب،
+   والدرجة = عدد الكلمات الزيادة (0 يعني الاسم نفسه بالحرف) */
+function nameMatchScore(ticketName, sheetName){
+  const a = nameWords(ticketName), b = nameWords(sheetName);
+  if(!a.length || !b.length) return -1;
+  let i = 0;
+  for(let k = 0; k < b.length && i < a.length; k++){ if(b[k] === a[i]) i++; }
+  return i >= a.length ? (b.length - a.length) : -1;
 }
-function regCodeOf(d){ const c = regCustomer(d); return c ? String(c.code || '') : ''; }
+function nameMatches(ticketName, sheetName){ return nameMatchScore(ticketName, sheetName) >= 0; }
+/* أفضل السجلات للاسم: الأقل كلمات زيادة (الاسم نفسه يكسب على «سيف حسن عبده») */
+function nameRecords(d){
+  const n = ticketNameVal((d || {}).ticketName);
+  if(!nameWords(n).length) return { list: [], exact: false };
+  const scored = [];
+  state.customers.forEach(c => {
+    const sc = nameMatchScore(n, c.name);
+    if(sc >= 0) scored.push({ c: c, s: sc });
+  });
+  if(!scored.length) return { list: [], exact: false };
+  const min = Math.min.apply(null, scored.map(x => x.s));
+  return { list: scored.filter(x => x.s === min).map(x => x.c), exact: min === 0 };
+}
+
+/* الرقم المسجل بيتحل من سجل الشيت بالاسم اللي على التذكرة بس —
+   مش من رقم التذكرة ولا من كود الاستيراد ولا من أي فاتورة محفوظة */
+function regCustomers(d){ return nameRecords(d).list; }
+function regCodesOf(d){
+  const out = [];
+  nameRecords(d).list.forEach(c => {
+    const k = String(c.code || '').trim();
+    if(k && out.indexOf(k) < 0) out.push(k);
+  });
+  return out;
+}
+function regCodeOf(d){ return regCodesOf(d).join(' · '); }
+function regBoxInner(d){
+  if(!nameWords(ticketNameVal((d || {}).ticketName)).length) return '—';
+  const cs = regCodesOf(d);
+  if(!cs.length) return '<span class="nvromiss">مش موجود في الشيت</span>';
+  return esc(cs.join(' · '));
+}
+
+/* النسبة المشتقة: الموظف ١٠٪ دايمًا (بنطنّش أي نسبة في الشيت)،
+   وغير الموظف بياخد نسبة التذكرة، ولو التذكرة ساكتة بياخد نسبة سجل الشيت */
+function derivedShare(d){
+  d = d || {};
+  const rel = ticketRelationVal(d.ticketRelation);
+  const tsRaw = String(d.ticketShare == null ? '' : d.ticketShare).trim();
+  const ts = tsRaw === '' ? null : num(tsRaw);
+  if(rel === 'الموظف') return { share: 0.1, rel: rel, tShare: ts, src: 'rule' };
+  if(ts !== null) return { share: ts, rel: rel, tShare: ts, src: 'ticket' };
+  const rec = nameRecords(d).list[0] || null;
+  if(rec) return { share: num(rec.share), rel: rel, tShare: null, src: 'sheet' };
+  return { share: null, rel: rel, tShare: null, src: 'none' };
+}
 
 /* هل النسبة دي متوقعة لصلة القرابة دي؟ */
 function relationShareOdd(rel, share){
@@ -2618,67 +2698,71 @@ function noteChecks(d){
     /* الاسم: من التذكرة، ومقارنته بالشيت على نفس رقم الأداء */
     name: (function(){
       if(!tName) return { ok: null, label: 'اسم الشخص', txt: 'محتاج اسم التذكرة' };
-      /* لو الرقم مش في الشيت، الاسم بيدوّر لوحده — الفحص مالوش لازمة يقع عشان الرقم */
-      const byName = (function(){
-        const n = normName(tName);
-        return n ? state.customers.filter(c => normName(c.name) === n) : [];
-      })();
-      const codesOf = arr => {
-        const out = [];
-        arr.forEach(c => { if(c.code && out.indexOf(c.code) < 0) out.push(c.code); });
-        return out;
-      };
-      const byNameRow = () => {
-        const cs = codesOf(byName);
-        return { ok: true, label: 'اسم الشخص',
-          txt: 'الاسم موجود في الشيت' + (cs.length ? ' — الشيت مسجّل بكود ' + cs.slice(0, 3).join(' · ') +
-            (cs.length > 3 ? ' و' + arDigits(cs.length - 3) : '') : '') };
-      };
-      if(!custs.length) return byName.length ? byNameRow()
-        : { ok: null, label: 'اسم الشخص',
-            txt: tCode ? 'مش متحقق — الاسم والرقم مش في الشيت' : 'مش متحقق — مفيش رقم أداء والاسم مش في الشيت' };
-      if(!exact.length) return { ok: null, label: 'اسم الشخص', txt: 'مش متحقق — مفيش صف بالنسبة دي' };
-      if(normName(tName) === normName(sheetName)) return { ok: true, label: 'اسم الشخص', txt: 'مطابق للشيت' };
-      const txt = 'التذكرة: ' + tName + ' — الشيت: ' + (sheetName || 'بدون اسم');
-      return { ok: false, label: 'اسم الشخص', inv: tName, sh: sheetName || 'بدون اسم', er: txt, txt: txt };
+      /* الاسم هو المفتاح: بندوّر عليه في الشيت بكلمات التذكرة */
+      const byName = nameRecords(d).list;
+      if(byName.length) return { ok: true, label: 'اسم الشخص', txt: 'مطابق للشيت' };
+      /* مش موجود بالاسم — لو رقم التذكرة مسجل باسم تاني، قول الاسم اللي في الشيت */
+      const byCode = tCode ? state.customers.filter(c => baseCode(c.code) === baseCode(tCode)) : [];
+      if(byCode.length){
+        const t2 = 'التذكرة: ' + tName + ' — الشيت: ' + String(byCode[0].name || 'بدون اسم');
+        return { ok: false, label: 'اسم الشخص', er: t2, txt: t2 };
+      }
+      const t3 = tName + ' — مش موجود في الشيت';
+      return { ok: false, label: 'اسم الشخص', er: t3, txt: t3 };
     })(),
     /* رقم الأداء: رقم التذكرة ضد الرقم المسجل للعميل في الشيت */
     code: (function(){
       if(!tCode) return { ok: null, label: 'رقم الأداء', txt: 'محتاج رقم الأداء من التذكرة' };
-      const reg = regCodeOf(d);
-      if(!reg) return { ok: null, label: 'رقم الأداء', txt: 'مش متحقق — مفيش رقم مسجل للعميل ده' };
-      if(baseCode(reg) === baseCode(tCode)) return { ok: true, label: 'رقم الأداء', txt: 'مطابق للرقم المسجل' };
-      return { ok: false, label: 'رقم الأداء', inv: tCode, sh: reg,
-        txt: 'التذكرة ' + tCode + ' · المسجل ' + reg };
+      const cs = regCodesOf(d);
+      if(!cs.length) return { ok: null, label: 'رقم الأداء', txt: 'مش متحقق — الاسم مش موجود في الشيت' };
+      if(cs.some(c => baseCode(c) === baseCode(tCode)))
+        return { ok: true, label: 'رقم الأداء', txt: 'مطابق للرقم المسجل' };
+      return { ok: false, label: 'رقم الأداء', inv: tCode, sh: cs.join(' · '),
+        txt: 'التذكرة ' + tCode + ' · المسجل ' + cs.join(' · ') };
     })(),
-    /* النسبة: اللي مكتوبة على التذكرة، والفرق مع الشيت بيبان للعين — القرار للمستخدم */
+    /* النسبة: الموظف ١٠٪ مقفولة، وغيره من التذكرة — والصف بيقارن المكتوب بالنسبة المشتقة */
     share: (function(){
-      if(tShare === null) return { ok: null, label: 'نسبة التحمل', txt: 'محتاج نسبة التذكرة' };
-      const parts = [];
-      const odd = relationShareOdd(tRel, tShare);
-      if(odd){
-        const pc = Math.round(tShare * 100);
-        if(tRel === 'الموظف') parts.push('صلة القرابة «الموظف» — والموظف بيدفع ' + pctTxt(0.1) + ' مش ' + pctTxt(tShare));
-        else parts.push('صلة القرابة «' + tRel + '» — المتوقع ' + pctTxt(0.2) + ' أو ' + pctTxt(0.3) + ' مش ' + pctTxt(tShare));
+      const dv = derivedShare(d);
+      const ts = dv.tShare;
+      if(dv.rel === 'الموظف'){
+        if(ts === null) return { ok: true, label: 'نسبة التحمل', txt: 'الموظف دايمًا ' + pctTxt(0.1) };
+        if(Math.round(ts * 100) === 10)
+          return { ok: true, label: 'نسبة التحمل', txt: 'مطابقة — الموظف دايمًا ' + pctTxt(0.1) };
+        return { ok: 'warn', label: 'نسبة التحمل',
+          txt: 'التذكرة ' + pctTxt(ts) + ' — والموظف دايمًا ' + pctTxt(0.1) };
       }
-      const reg = regCustomer(d);
-      if(!reg){
-        return parts.length ? { ok: 'warn', label: 'نسبة التحمل', txt: parts.join(' — ') }
-          : { ok: null, label: 'نسبة التحمل', txt: 'مش متحقق — مفيش سجل للعميل ده في الشيت' };
+      if(ts === null){
+        if(dv.share === null) return { ok: null, label: 'نسبة التحمل', txt: 'محتاج نسبة التذكرة' };
+        return { ok: null, label: 'نسبة التحمل',
+          txt: 'التذكرة مش كاتبة نسبة — الشيت ' + pctTxt(dv.share) };
       }
-      if(Math.abs(num(reg.share) - tShare) > 1e-9)
-        parts.unshift('الشيت ' + pctTxt(num(reg.share)) + ' · التذكرة ' + pctTxt(tShare));
-      if(parts.length) return { ok: 'warn', label: 'نسبة التحمل', txt: parts.join(' — ') };
-      return { ok: true, label: 'نسبة التحمل', txt: 'مطابقة للشيت' };
+      if(dv.rel && Math.round(ts * 100) !== 20 && Math.round(ts * 100) !== 30)
+        return { ok: 'warn', label: 'نسبة التحمل',
+          txt: 'التذكرة ' + pctTxt(ts) + ' — و«' + dv.rel + '» المتوقع ' + pctTxt(0.2) + ' أو ' + pctTxt(0.3) };
+      if(!dv.rel){
+        /* من غير صلة قرابة: نقارن بسجل الشيت، ومفيش متوسط ولا اختيار صامت */
+        let cand = nameRecords(d).list;
+        if(!cand.length && tCode) cand = state.customers.filter(c => baseCode(c.code) === baseCode(tCode));
+        const sh = [];
+        cand.forEach(c => { const v = Math.round(num(c.share) * 100); if(sh.indexOf(v) < 0) sh.push(v); });
+        sh.sort((a, b) => a - b);
+        if(!sh.length) return { ok: null, label: 'نسبة التحمل', txt: 'مش متحقق — الاسم مش موجود في الشيت' };
+        if(sh.length > 1) return { ok: 'warn', label: 'نسبة التحمل',
+          txt: 'أكتر من سجل: ' + sh.map(v => pctTxt(v / 100)).join(' · ') + ' — النسبة مش مؤكدة' };
+        if(Math.abs(sh[0] / 100 - ts) > 1e-9) return { ok: 'warn', label: 'نسبة التحمل',
+          txt: 'الشيت ' + pctTxt(sh[0] / 100) + ' · التذكرة ' + pctTxt(ts) };
+      }
+      return { ok: true, label: 'نسبة التحمل', txt: 'مطابقة' };
     })(),
     titems: itemsTicketCheck(d),
     tref: itemsRefCheck(d),
     /* المدفوع = الإجمالي × النسبة (نفس مبلغ التحمل) — بالقرش */
     paid: (function(){
       const pv = String(d.paid == null ? '' : d.paid).trim();
-      if(tShare === null) return { ok: null, label: 'المدفوع = نسبة التحمل',
+      const eff = derivedShare(d).share;
+      if(eff === null) return { ok: null, label: 'المدفوع = نسبة التحمل',
         txt: 'محتاج نسبة التذكرة عشان تتحسب' };
-      const needN = Math.round(num(d.total) * tShare * 100) / 100;
+      const needN = Math.round(num(d.total) * eff * 100) / 100;
       if(pv === '') return { ok: null, label: 'المدفوع = نسبة التحمل',
         txt: 'المفروض يدفع ' + fmt(needN) + ' — راجع الشاشة' };
       const paidN = Math.round(num(pv) * 100) / 100;
@@ -2906,7 +2990,7 @@ function renderImportReview(){
     '<div class="nvpaired">' +
       nvpair(fld('name', 'الاسم في الفاتورة', d.name),
              fld('ticketName', 'الاسم في التذكرة', d.ticketName)) +
-      nvpair('<div class="nvfld nvfldro"><span>رقم الأداء المسجل</span><b>' + esc(regCodeOf(d) || '—') + '</b></div>',
+      nvpair('<div class="nvfld nvfldro"><span>رقم الأداء المسجل</span><b>' + regBoxInner(d) + '</b></div>',
              fld('ticketCode', 'رقم الأداء في التذكرة', d.ticketCode, ' inputmode="numeric"')) +
       nvpair(fld('date', 'تاريخ الفاتورة', dateToInput(String(d.date || '').slice(0, 10)), ' inputmode="numeric"'),
              fld('ticketDate', 'تاريخ التذكرة', d.ticketDate ? dateToInput(String(d.ticketDate).slice(0, 10)) : '', ' inputmode="numeric"')) +
@@ -2974,7 +3058,7 @@ function renderImportReview(){
         : (key === 'ticketItems' ? String(el.value).split('\n') : v);
       if(el.tagName === 'TEXTAREA') noteAutoGrow();
       const ro = document.querySelector('#notes-live .nvfldro b');
-      if(ro) ro.textContent = regCodeOf(dr) || '—';
+      if(ro) ro.innerHTML = regBoxInner(dr);
       refreshTable();
     };
     el.oninput = store;
@@ -8660,7 +8744,8 @@ async function cardCanvas(page, opts){
   const pad = px(6);
   const gap = Math.round(3 * MM2PX);
   const n = page.cells.length;
-  const cols = n === 1 ? 1 : 2;
+  /* التاب الجديد بيطلب شبكة ثابتة (عمودين × 5) — الكارت الأخير بمقاسه مش مكبّر */
+  const cols = (n === 1 && !opts.fixedGrid) ? 1 : 2;
   const rows = Math.ceil(n / cols);
   const RATIO = 85.6 / 54;
   let cw = (W - pad * 2 - gap * (cols - 1)) / cols;
@@ -8670,7 +8755,7 @@ async function cardCanvas(page, opts){
   const blockW = cw * cols + gap * (cols - 1);
   const blockH = chh * rows + gap * (rows - 1);
   const x0 = pad + Math.max(0, (W - pad * 2 - blockW) / 2);
-  const y0 = pad + Math.max(0, (H - pad * 2 - blockH) / 2);
+  const y0 = opts.topAlign ? pad : pad + Math.max(0, (H - pad * 2 - blockH) / 2);
   page.cells.forEach((cell, i) => {
     const col = i % cols, row = Math.floor(i / cols);
     const x = x0 + (cols - 1 - col) * (cw + gap);
@@ -8938,12 +9023,197 @@ function setCustTab(name){
   window.scrollTo(0, 0);
 }
 function setPrintTab(name){
-  if(name !== 'cards') name = 'stmt';
+  if(name !== 'cards' && name !== 'fill') name = 'stmt';
   ui.printTab = name;
   $$('#view-print .dsub').forEach(d => { d.hidden = d.id !== 'pt-' + name; });
   $$('#print-tabs [data-ptab]').forEach(b => b.classList.toggle('on', b.dataset.ptab === name));
   window.scrollTo(0, 0);
   if(name === 'cards') renderPrintCards();
+  if(name === 'fill') renderFillTab();
+}
+
+/* ==================================================================
+   استكمال كارنيهات — تلات نسب، مدى صفوف لكل نسبة، طباعة واحدة
+   ================================================================== */
+const FILL_SHS = [0.1, 0.2, 0.3];
+function fillId(sh, side){ return '#pf-' + Math.round(sh * 100) + '-' + side; }
+function fillGet(sh, side){
+  const el = $(fillId(sh, side));
+  return el ? String(el.value == null ? '' : el.value).trim() : '';
+}
+function fillNum(txt){
+  const t = toLatin(String(txt || '')).replace(/[^\d]/g, '');
+  if(!t) return null;
+  const n = parseInt(t, 10);
+  return (isFinite(n) && n > 0) ? n : null;
+}
+/* خطة الطباعة: الصفوف المختارة من التلات نسب بالترتيب، واللي مالوش كارنيه بيتشال */
+function fillPlan(){
+  const out = { segs: [], bad: [], cells: [], missing: [], rows: 0 };
+  FILL_SHS.forEach(sh => {
+    const aTxt = fillGet(sh, 'a'), bTxt = fillGet(sh, 'b');
+    if(!aTxt && !bTxt) return;                                  /* النسبة مش داخلة */
+    const a = fillNum(aTxt), b = fillNum(bTxt);
+    if(a === null || b === null){ out.bad.push({ share: sh, why: 'incomplete' }); return; }
+    if(a > b){ out.bad.push({ share: sh, why: 'order', a: a, b: b }); return; }
+    const rows = statement(sh).rows.filter(r => r.no >= a && r.no <= b);
+    if(!rows.length){ out.bad.push({ share: sh, why: 'empty', a: a, b: b }); return; }
+    out.rows += rows.length;
+    let n = 0;
+    rows.forEach(r => {
+      const c = custOfInv(r.inv);
+      const rowKey = cardsRowKey(r);
+      const gone = !!(state.cardSlotTrash && state.cardSlotTrash[rowKey]);
+      const img = (c && !gone) ? (cardsOf(c.id)[0] || null) : null;
+      if(!img){
+        out.missing.push({ name: c ? c.name : ((r.inv && r.inv.name) || '—'),
+          code: (r.inv && r.inv.code) || '', share: sh, no: r.no });
+        return;
+      }
+      n++;
+      out.cells.push({ cust: c, inv: r.inv, img: img, share: sh, no: r.no, ord: out.cells.length + 1, key: rowKey });
+    });
+    out.segs.push({ share: sh, from: a, to: b, rows: rows.length, count: n });
+  });
+  return out;
+}
+function fillPages(){
+  const plan = fillPlan();
+  const pages = [];
+  for(let i = 0; i < plan.cells.length; i += CARDS_PER){
+    pages.push({ share: '', pageNo: pages.length + 1, per: CARDS_PER, cells: plan.cells.slice(i, i + CARDS_PER) });
+  }
+  pages.forEach(p => { p.pageCount = pages.length; });
+  return pages;
+}
+function fillCardsTxt(n){
+  if(n === 1) return 'كارنيه واحد';
+  return n + ' كارنيه';
+}
+function fillPagesTxt(n){
+  if(n === 1) return 'صفحة واحدة';
+  if(n === 2) return 'صفحتين';
+  return n + (n <= 10 ? ' صفحات' : ' صفحة');
+}
+function fillBadTxt(b){
+  const p = pctTxt(b.share);
+  if(b.why === 'incomplete') return p + ': اكتب «من صف» و«لـ صف» مع بعض';
+  if(b.why === 'order') return p + ': «من صف» أكبر من «لـ صف»';
+  return p + ': مفيش صفوف في المدى ده';
+}
+function fillStore(){
+  ui.cardFill = {};
+  FILL_SHS.forEach(sh => { ui.cardFill[String(sh)] = { a: fillGet(sh, 'a'), b: fillGet(sh, 'b') }; });
+}
+function fillSummaryHtml(){
+  const plan = fillPlan();
+  const pages = plan.cells.length ? Math.ceil(plan.cells.length / CARDS_PER) : 0;
+  let head;
+  if(plan.cells.length) head = 'هيطبع ' + fillCardsTxt(plan.cells.length) + ' في ' + fillPagesTxt(pages);
+  else if(plan.bad.length) head = 'ظبط الخانات الأول';
+  else head = 'لسه مختارتش صفوف';
+  const chips = plan.segs.length
+    ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:9px 0 0">' +
+      plan.segs.map(sg => '<div style="border:1.5px solid #e3e8ef;background:#fff;border-radius:10px;padding:7px 4px">' +
+        '<b style="font-size:13px">' + pctTxt(sg.share) + '</b>' +
+        '<div class="hint" style="margin:3px 0 0">' + fillCardsTxt(sg.count) + '</div></div>').join('') + '</div>'
+    : '';
+  const warns = plan.bad.map(b => '<div style="color:#b45309">' + fillBadTxt(b) + '</div>').join('') +
+    (plan.missing.length ? '<div style="color:#b45309">' + plan.missing.length + ' صف مختار من غير صورة كارنيه — هيتشالوا من الطباعة</div>' : '');
+  return { ok: !plan.bad.length && plan.cells.length > 0, head: head, chips: chips, warns: warns, plan: plan };
+}
+function fillUpdateSummary(){
+  const box = $('#pf-sum');
+  if(!box) return;
+  const r = fillSummaryHtml();
+  box.style.borderColor = r.ok ? '#cfe3de' : '#e3e8ef';
+  box.style.background = r.ok ? '#f2f8f6' : '#f8fafc';
+  box.innerHTML = '<b style="font-size:14px' + (r.ok ? '' : ';color:#41506a') + '">' + r.head + '</b>' + r.chips +
+    (r.warns ? '<div class="hint" style="margin:9px 0 0;line-height:1.7">' + r.warns + '</div>' : '');
+  const p1 = $('#pf-print'), p2 = $('#pf-pdf');
+  if(p1) p1.disabled = !r.plan.cells.length;
+  if(p2) p2.disabled = !r.plan.cells.length;
+}
+function renderFillTab(){
+  const wrap = $('#pf-rows');
+  if(!wrap) return;
+  if(!ui.cardFill || typeof ui.cardFill !== 'object') ui.cardFill = {};
+  wrap.innerHTML = FILL_SHS.map(sh => {
+    const v = ui.cardFill[String(sh)] || {};
+    const n = statement(sh).rows.length;
+    const pid = Math.round(sh * 100);
+    return '<div style="border:1.5px solid #e3e8ef;border-radius:14px;padding:10px 12px;background:#f8fafc;margin:0 0 9px;min-width:0">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 8px">' +
+        '<b style="font-size:14px">' + pct(sh) + '</b>' +
+        '<span class="hint" style="margin:0">' + (n ? n + ' صف' : 'مفيش صفوف') + '</span>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0">' +
+        '<label style="display:block;min-width:0"><span class="hint" style="display:block;margin:0 0 4px">من صف</span>' +
+          '<input class="pfin" id="pf-' + pid + '-a" type="number" inputmode="numeric" min="1" placeholder="—" value="' + esc(v.a || '') + '"></label>' +
+        '<label style="display:block;min-width:0"><span class="hint" style="display:block;margin:0 0 4px">لـ صف</span>' +
+          '<input class="pfin" id="pf-' + pid + '-b" type="number" inputmode="numeric" min="1" placeholder="—" value="' + esc(v.b || '') + '"></label>' +
+      '</div></div>';
+  }).join('');
+  $$('#pf-rows .pfin').forEach(el => {
+    const on = () => { fillStore(); fillUpdateSummary(); };
+    el.oninput = on; el.onchange = on;
+  });
+  fillUpdateSummary();
+  const p1 = $('#pf-print');
+  if(p1) p1.onclick = () => fillRun('print');
+  const p2 = $('#pf-pdf');
+  if(p2) p2.onclick = () => fillRun('pdf');
+}
+function fillRun(kind){
+  const plan = fillPlan();
+  if(plan.bad.length){ toast('ظبط خانات النسب الأول', 'err'); return; }
+  if(!plan.cells.length){ toast('مفيش صفوف مختارة فيها كارنيهات', 'err'); return; }
+  const go2 = () => { if(kind === 'pdf') fillPdfNow(); else fillPrintNow(); };
+  if(plan.missing.length) fillWarn(plan, go2); else go2();
+}
+/* نفس تحذير تاب الكارنيهات: الصفوف اللي من غير صورة بتتشال قبل الطباعة */
+function fillWarn(plan, proceed){
+  const sh = $('#cm-sheet'), list = $('#cm-list');
+  if(!sh || !list){ proceed(); return; }
+  const sub = $('#cm-sub');
+  if(sub) sub.textContent = plan.missing.length + ' صف مختار من غير صورة كارنيه — هيتشالوا من الطباعة، والباقي بيتزحزح ورا بعضه.';
+  list.innerHTML = plan.missing.map(m =>
+    '<div class="crow"><div class="who"><b>' + esc(m.name) + '</b>' +
+    '<span>' + esc(m.code) + ' · ' + pct(m.share) + ' · صف ' + m.no + '</span></div>' +
+    '<span class="state no">مفيش صورة</span></div>').join('');
+  sh.hidden = false;
+  const close = () => { sh.hidden = true; };
+  const bg = $('#cm-bg'); if(bg) bg.onclick = close;
+  const x = $('#cm-x'); if(x) x.onclick = close;
+  const goBtn = $('#cm-go'); if(goBtn) goBtn.onclick = () => { close(); go('cards'); };
+  const ok = $('#cm-ok'); if(ok) ok.onclick = () => { close(); proceed(); };
+}
+function fillFileName(){ return 'استكمال-كارنيهات-' + todayISO() + '.pdf'; }
+async function fillPrintPdf(pages, name){
+  const canvases = [];
+  for(const p of pages) canvases.push({ cv: await cardCanvas(p, { fixedGrid: true, topAlign: true }), wMm: 210, hMm: 297 });
+  return exportPdfCanvases(canvases, name, 'اطبع من قائمة المشاركة');
+}
+async function fillPrintNow(){
+  const pages = fillPages();
+  if(!pages.length){ toast('مفيش كارنيهات تتطبع', 'err'); return; }
+  const name = fillFileName();
+  if(mustUsePdf()){ await fillPrintPdf(pages, name); return; }
+  try{
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    const urls = [];
+    for(const p of pages) urls.push((await cardCanvas(p, { fixedGrid: true, topAlign: true })).toDataURL('image/jpeg', 0.92));
+    fillPrintRoot(urls, 'portrait');
+    setPrintOrientation('portrait');
+    doPrint();
+  }catch(e){
+    toast('مش قادر أجهّز الطباعة — استخدم PDF', 'err');
+  }
+}
+async function fillPdfNow(){
+  const pages = fillPages();
+  if(!pages.length){ toast('مفيش كارنيهات تتصدّر', 'err'); return; }
+  return fillPrintPdf(pages, fillFileName());
 }
 
 
