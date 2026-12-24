@@ -884,6 +884,13 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 .c2row .side.ph{border-style:dashed;background:#f6f8fa;height:60px}
 .c2row.one .side{width:100%}
 </style>
+<style id="v61g-type">
+/* iOS بيكبّر الصفحة لوخانة خطها أقل من 16px — وده اللي بيخلي التحديد يطلع كبير ومش مظبوط */
+.nvlive .nvfld input{font-size:16px;line-height:1.4}
+.nvlive .nvfld textarea.nvtxt,.nvlive .nvfld textarea.nvtxtsm{font-size:16px;line-height:1.7}
+.nvlive .nvfld textarea,.nvlive .nvfld input{-webkit-user-select:text;user-select:text;-webkit-text-size-adjust:100%}
+.nvlive .nvfld textarea{scroll-margin:90px}
+</style>
 <style id="page-orient"></style>
 <style id="v61c-notes">
 /* كارت الملاحظات: بيوري المشاكل بس — والحالة النضيفة سطر واحد */
@@ -1668,7 +1675,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 61f — نسبة التحمل من التذكرة (مقارنة بالفاتورة + المفروض يدفع مقابل المدفوع)، وصف كمية لوحده، والأصناف بالتركيز والشكل، والملاحظة بتتولد من الصفوف، وكارت الملاحظات بيوري المشاكل بس، + استكمال كارنيهات (تلات نسب + مدى صفوف)، تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 61h — تعديلات الكارت بتتحفظ على الفاتورة وترجع بعد القفل، والاستيراد بيكمّل على المحفوظ، والكمية زي بزي، وصف كمية لوحده، والأصناف بالتركيز والشكل، والملاحظة بتتولد من الصفوف، وكارت الملاحظات بيوري المشاكل بس، + استكمال كارنيهات (تلات نسب + مدى صفوف)، تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -2035,11 +2042,30 @@ function itemsTicketCheck(d){
       diffs.push(i.name + ': في الفاتورة · مش في التذكرة');
   });
   if(!diffs.length) return { ok: true, label: 'مطابقة الأصناف للتذكرة', txt: 'مطابقة للتذكرة' };
-  const txt = diffs.slice(0, 2).join(' — ') +
-    (diffs.length > 2 ? ' — و' + arDigits(diffs.length - 2) + ' غيرهم' : '');
+  /* كل صنف باسمه — مفيش «و٢ غيرهم» */
+  const txt = diffs.join(' — ');
   return { ok: false, label: 'مطابقة الأصناف للتذكرة', er: txt, txt: txt };
 }
-/* الكمية: التذكرة مش أكتر من الفاتورة — الأقل بواحد أو اتنين مش خطأ */
+/* الوحدة المكتوبة في نص الصنف: شريط/علبة/قرص/أمبول… — مش مكتوبة = null */
+const QTY_UNITS = [
+  [/^(شريط|شرايط|شرائط|strip|strips)$/i, 'شريط'],
+  [/^(علبة|علب|box|boxes|pack|packs)$/i, 'علبة'],
+  [/^(قرص|اقراص|أقراص|tab|tabs|tablet|tablets)$/i, 'قرص'],
+  [/^(كبسولة|كبسولات|cap|caps|capsule|capsules)$/i, 'كبسولة'],
+  [/^(امبول|أمبول|امبولات|amp|amps|ampoule|ampoules)$/i, 'أمبول'],
+  [/^(فيال|فيالات|vial|vials)$/i, 'فيال'],
+  [/^(زجاجة|زجاجات|bottle|bottles)$/i, 'زجاجة'],
+  [/^(انبوبة|أنبوبة|انابيب|tubes?|tube)$/i, 'أنبوبة'],
+  [/^(ساشيه|sachet|sachets|sach)$/i, 'ساشيه']
+];
+function itemUnit(p){
+  const toks = String((p && p.name) || '').replace(/[.,]/g, ' ').split(/\s+/).filter(Boolean);
+  for(let i = toks.length - 1; i >= 0; i--){
+    for(const pair of QTY_UNITS){ if(pair[0].test(toks[i])) return pair[1]; }
+  }
+  return null;
+}
+/* الكمية: بنقارن زي بزي. لو الوحدة مختلفة (أو الرقم مضاعف بالظبط) دي مش غلطة كمية */
 function itemsQtyCheck(d){
   const label = 'الكمية';
   const invItems = itemsArr(d).map(parseItemLine).filter(Boolean);
@@ -2047,19 +2073,30 @@ function itemsQtyCheck(d){
   if(!tk.length) return { ok: null, label: label, txt: 'مفيش أصناف من التذكرة' };
   if(!invItems.length) return { ok: null, label: label, txt: 'مفيش أصناف في الفاتورة دي' };
   const baseOf = p => refNorm(itemBaseName(p));
-  const over = [], short = [];
+  const over = [], short = [], unitDiff = [];
   tk.forEach(t => {
     const hits = invItems.filter(i => baseOf(i) === baseOf(t));
     if(!hits.length) return;                       /* مش في الفاتورة — دي شغل صف الأصناف */
     const same = hits.find(i => refNorm(itemSpecTxt(i)) === refNorm(itemSpecTxt(t))) || hits[0];
     if(t.qty == null || same.qty == null) return;
-    const line = itemBaseName(t) + ': التذكرة ' + fmtQty(t.qty) + ' · الفاتورة ' + fmtQty(same.qty);
+    const tu = itemUnit(t), iu = itemUnit(same);
+    const line = itemBaseName(t) + ': التذكرة ' + fmtQty(t.qty) + (tu ? ' ' + tu : '') +
+      ' · الفاتورة ' + fmtQty(same.qty) + (iu ? ' ' + iu : '');
+    /* وحدة مكتوبة ومختلفة = مش خطأ كمية، بنوري الاتنين وخلاص */
+    if(tu && iu && tu !== iu){ unitDiff.push(line); return; }
+    /* الرقم مضاعف بالظبط: 36 = 6 × 6 — غالبًا وحدة مختلفة (قرص/شريط) مش كمية زيادة */
+    const big = Math.max(t.qty, same.qty), small = Math.min(t.qty, same.qty);
+    if(small > 0 && big > small && Math.abs(big / small - Math.round(big / small)) < 1e-9 && Math.round(big / small) >= 2){
+      unitDiff.push(line + ' — ' + fmtQty(big) + ' = ' + fmtQty(small) + ' × ' + arDigits(Math.round(big / small)) + '، غالبًا الوحدة مختلفة');
+      return;
+    }
     if(t.qty > same.qty + 1e-9) over.push(line);
     else if(same.qty - t.qty > 2) short.push(line);
   });
-  const join = arr => arr.slice(0, 2).join(' — ') + (arr.length > 2 ? ' — و' + arDigits(arr.length - 2) + ' غيرهم' : '');
+  const join = arr => arr.join(' — ');
   if(over.length) return { ok: false, label: label, er: join(over), txt: join(over) };
   if(short.length) return { ok: 'warn', label: label, txt: 'الفاتورة أكتر من التذكرة بـ3 أو أكتر — ' + join(short) };
+  if(unitDiff.length) return { ok: null, label: label, txt: 'الوحدة مختلفة — مش كمية ناقصة: ' + join(unitDiff) };
   return { ok: true, label: label, txt: 'الكمية مطابقة أو أقل بواحد/اتنين' };
 }
 /* أصناف الفاتورة ضد القائمة المرجعية (محلي/مستورد) */
@@ -2069,9 +2106,9 @@ function itemsRefCheck(d){
   if(!all.length) return { ok: null, label: label, txt: 'مفيش أصناف في الفاتورة دي' };
   const missing = all.filter(it => !refHasItem(it));
   if(!missing.length) return { ok: true, label: label, txt: 'كل الأصناف في القائمة المرجعية' };
+  /* كل صنف باسمه — مفيش «وN غيرهم» */
   const txt = arDigits(missing.length) + (missing.length === 1 ? ' صنف مش في القائمة: ' : ' أصناف مش في القائمة: ') +
-    missing.slice(0, 2).join(' · ') +
-    (missing.length > 2 ? ' — و' + arDigits(missing.length - 2) + ' غيرهم' : '');
+    missing.join(' · ');
   return { ok: false, label: label, er: txt, txt: txt };
 }
 function refHasItem(it){
@@ -2393,6 +2430,13 @@ function save(){
     return false;
   }
 }
+/* لو التطبيق اتقفل أو راح للخلفية بنحفظ اللي في الإيد على طول */
+try{
+  window.addEventListener('pagehide', () => { try{ if(SKEY) saveNow(); }catch(e){} });
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState === 'hidden'){ try{ if(SKEY) saveNow(); }catch(e){} }
+  });
+}catch(e){}
 function saveNow(){
   const snap = JSON.stringify(state);
   SAVE_CHAIN = SAVE_CHAIN.then(() => encText(snap, SKEY)).then(env => { writeCipher(env); });
@@ -2655,6 +2699,27 @@ function importQueueStart(d, jobs){
       paid: paidVal(i.paid), ack: normAck(i.ack),
       total: num(i.total), local: num(i.local), review: i.review === 'ok' ? 'ok' : 'check',
       note: String(i.note || '').slice(0, 2000), flags: normFlags(i.flags) || {}, photos: [] };
+    /* الفاتورة دي محفوظة على الجهاز؟ نبدأ من المحفوظ — تعديلاته ما تتلغيش برفع الملف تاني */
+    const dkey = dr.code + '|' + dr.date + '|' + num(dr.total) + '|' + num(dr.local);
+    const exist = (state.invoices || []).find(x =>
+      (String(x.code) + '|' + String(x.date || '').slice(0, 10) + '|' + num(x.total) + '|' + num(x.local)) === dkey);
+    if(exist){
+      dr.dupOf = exist.id;
+      dr.name = String(exist.name || dr.name);
+      dr.share = (exist.share == null || exist.share === '') ? dr.share : num(exist.share);
+      dr.ticketDate = exist.ticketDate || dr.ticketDate;
+      dr.ticketShare = (exist.ticketShare === '' || exist.ticketShare == null) ? dr.ticketShare : exist.ticketShare;
+      dr.ticketName = exist.ticketName || dr.ticketName;
+      dr.ticketCode = exist.ticketCode || dr.ticketCode;
+      dr.ticketRelation = exist.ticketRelation || dr.ticketRelation;
+      dr.ticketItems = (exist.ticketItems && exist.ticketItems.length) ? exist.ticketItems.slice() : dr.ticketItems;
+      dr.items = (exist.items && exist.items.length) ? exist.items.slice() : dr.items;
+      dr.paid = (exist.paid === '' || exist.paid == null) ? dr.paid : exist.paid;
+      dr.note = exist.note || dr.note;
+      dr.flags = Object.assign({}, exist.flags || dr.flags || {});
+      dr.ack = Object.assign({}, exist.ack || {});
+      dr.review = exist.review || dr.review;
+    }
     drafts.push(dr);
     (byCode[code] = byCode[code] || []).push(dr);
   });
@@ -2682,18 +2747,38 @@ async function importQueueSaveOne(){
   if(!date){ toast('التاريخ مطلوب', 'err'); return; }
   const tkRaw2 = String(d.ticketDate || '').trim();
   const ticketDate = inputToISO(tkRaw2) || (/^\d{4}-\d{2}-\d{2}$/.test(tkRaw2) ? tkRaw2 : '');
-  const inv = { id: uid(), code: code, name: String(d.name || '').trim(), share: num(d.share),
+  const fresh = { code: code, name: String(d.name || '').trim(), share: num(d.share),
     date: String(date).slice(0, 10), ticketDate: ticketDate, ticketShare: ticketShareVal(d.ticketShare),
     ticketName: ticketNameVal(d.ticketName), ticketCode: ticketCodeVal(d.ticketCode),
     ticketRelation: ticketRelationVal(d.ticketRelation),
     items: itemsArr(d), ticketItems: ticketItemLines(d),
     paid: paidVal(d.paid), ack: normAck(d.ack),
     total: num(d.total), local: num(d.local),
-    review: d.review === 'ok' ? 'ok' : 'check', note: String(d.note || '').slice(0, 2000),
-    flags: normFlags(d.flags), seq: Date.now() };
-  state.invoices.push(inv);
+    note: String(d.note || '').slice(0, 2000), flags: normFlags(d.flags) };
+  /* لو الفاتورة محفوظة قبل كده: بنكمّل عليها بدل ما نعمل نسخة تانية */
+  const exist = d.dupOf ? state.invoices.find(i => i.id === d.dupOf) : null;
+  let inv;
+  if(exist){
+    Object.assign(exist, fresh, { id: exist.id, seq: exist.seq || Date.now() });
+    inv = exist;
+  } else {
+    inv = Object.assign({ id: uid(), seq: Date.now(), review: 'check' }, fresh);
+    state.invoices.push(inv);
+  }
+  /* علامة «راجعها قبل الحفظ» بتتشال لو مفيش صف مشكلة — عشان ما يفضلش يقول حفظ وهي محفوظة */
+  inv.review = (function(){
+    try{
+      const c = noteChecks(inv);
+      const bad = ['name', 'code', 'share', 'date', 'qty', 'titems', 'tref']
+        .some(k => c[k] && (c[k].ok === false || c[k].ok === 'warn') && !ackOn(inv, k));
+      return bad ? 'check' : 'ok';
+    }catch(e){ return 'check'; }
+  })();
   ui.notesInv = inv.id;
-  save();
+  inv.savedAt = Date.now();
+  state.meta = state.meta || {};
+  state.meta.notesInv = inv.id;
+  try{ await saveNow(); }catch(e){ save(); }
   if(d.photos && d.photos.length){
     const jobs = d.photos.map(p => ({ invoiceId: inv.id, kind: p.kind, data: p.data, type: p.type }));
     try{ await attachImportedPhotos(jobs); }catch(e){}
@@ -2899,7 +2984,7 @@ function noteTableHTML(d, flags, tap, neutral){
     if((!r.ok || soft) && key && ackOn(d, key)) return '';
     if(r.ok === null) return '<tr class="nu"' + (act === 'fix' ? ' data-nvcode="1" style="cursor:pointer"' : '') +
       '><th>' + label + '</th><td>' +
-      (/^(مش متحقق|المفروض|محتاج)/.test(r.txt) ? esc(r.txt) : '— ' + esc(r.txt)) + '</td></tr>';
+      (/^(مش متحقق|المفروض|محتاج|الوحدة)/.test(r.txt) ? esc(r.txt) : '— ' + esc(r.txt)) + '</td></tr>';
     const cls = soft ? 'warn' : (r.ok ? 'ok' : 'bad');
     const txt = (r.ok === true ? '✓ ' + r.txt : r.txt);
     if(tappable)
@@ -3017,6 +3102,31 @@ function nvpair(right, left){
   return '<div class="nvrow"><div class="nvc">' + (right || '') + '</div>' +
     '<div class="nvc">' + (left || '') + '</div></div>';
 }
+/* خانات الفاتورة/التذكرة — نفس الشكل في كارت المراجعة وكارت الفاتورة المحفوظة */
+function noteFieldsHTML(d){
+  d = d || {};
+  const fld = (k, label, val, extra) => '<label class="nvfld"><span>' + label + '</span>' +
+    '<input data-nvfld="' + k + '" value="' + esc(String(val == null ? '' : val)) + '"' + (extra || '') + '></label>';
+  return '<div class="nvpaired">' +
+    nvpair(fld('name', 'الاسم في الفاتورة', d.name),
+           fld('ticketName', 'الاسم في التذكرة', d.ticketName)) +
+    nvpair('<div class="nvfld nvfldro"><span>رقم الأداء المسجل</span><b>' + regBoxInner(d) + '</b></div>',
+           fld('ticketCode', 'رقم الأداء في التذكرة', d.ticketCode, ' inputmode="numeric"')) +
+    nvpair(fld('date', 'تاريخ الفاتورة', dateToInput(String(d.date || '').slice(0, 10)), ' inputmode="numeric"'),
+           fld('ticketDate', 'تاريخ التذكرة', d.ticketDate ? dateToInput(String(d.ticketDate).slice(0, 10)) : '', ' inputmode="numeric"')) +
+    nvpair(fld('share', 'النسبة %', Math.round(num(d.share) * 100), ' inputmode="numeric"'),
+           fld('ticketShare', 'نسبة التذكرة %', (d.ticketShare === '' || d.ticketShare == null) ? '' : Math.round(num(d.ticketShare) * 100), ' inputmode="numeric"')) +
+    nvpair('', fld('ticketRelation', 'صلة القرابة في التذكرة', d.ticketRelation, ' list="nv-rel-list"')) +
+    '<datalist id="nv-rel-list"><option value="الموظف"></option><option value="الابن"></option>' +
+      '<option value="الابنة"></option><option value="الزوجة"></option></datalist>' +
+    '<div class="nvfull"><label class="nvfld"><span>أصناف التذكرة (اسم الصنف والعدد في كل سطر)</span>' +
+      '<textarea data-nvfld="ticketItems" class="nvtxt nvtxtsm" dir="rtl" rows="2">' +
+        esc(ticketItemLines(d).join('\n')) + '</textarea></label></div>' +
+    '<div class="nvfull">' + fld('total', 'الإجمالي', d.total, ' inputmode="decimal"') + '</div>' +
+    '<div class="nvfull">' + fld('local', 'المحلي', d.local, ' inputmode="decimal"') + '</div>' +
+    '<div class="nvfull">' + fld('paid', 'المدفوع', d.paid, ' inputmode="decimal"') + '</div>' +
+    '</div>';
+}
 function renderImportReview(){
   const box = $('#notes-live');
   if(!box) return;
@@ -3046,38 +3156,18 @@ function renderImportReview(){
     const url = b64url(p.data, p.type); NV_URLS.push(url);
     return '<div class="nvph" data-nvimg="' + url + '"><img src="' + url + '" alt=""></div>';
   };
-  const fld = (k, label, val, extra) => '<label class="nvfld"><span>' + label + '</span>' +
-    '<input data-nvfld="' + k + '" value="' + esc(String(val == null ? '' : val)) + '"' + (extra || '') + '></label>';
   box.innerHTML =
     '<div class="nv-h"><b>مراجعة الاستيراد</b><span class="nvcnt">' + arDigits(pos) + ' من ' + arDigits(n) + '</span></div>' +
     '<p class="hint" style="margin:2px 0 6px">فاتورة من الملف — لسه مااتحفظتش. عدّل أي حاجة قبل الحفظ.</p>' +
-    /* كل خانة قصاد اللي بتقابلها: التذكرة شمال، الفاتورة/المسجل يمين — والمفقود بيسيب خانته فاضية */
-    '<div class="nvpaired">' +
-      nvpair(fld('name', 'الاسم في الفاتورة', d.name),
-             fld('ticketName', 'الاسم في التذكرة', d.ticketName)) +
-      nvpair('<div class="nvfld nvfldro"><span>رقم الأداء المسجل</span><b>' + regBoxInner(d) + '</b></div>',
-             fld('ticketCode', 'رقم الأداء في التذكرة', d.ticketCode, ' inputmode="numeric"')) +
-      nvpair(fld('date', 'تاريخ الفاتورة', dateToInput(String(d.date || '').slice(0, 10)), ' inputmode="numeric"'),
-             fld('ticketDate', 'تاريخ التذكرة', d.ticketDate ? dateToInput(String(d.ticketDate).slice(0, 10)) : '', ' inputmode="numeric"')) +
-      nvpair(fld('share', 'النسبة %', Math.round(num(d.share) * 100), ' inputmode="numeric"'),
-             fld('ticketShare', 'نسبة التذكرة %', (d.ticketShare === '' || d.ticketShare == null) ? '' : Math.round(num(d.ticketShare) * 100), ' inputmode="numeric"')) +
-      nvpair('', fld('ticketRelation', 'صلة القرابة في التذكرة', d.ticketRelation, ' list="nv-rel-list"')) +
-      '<datalist id="nv-rel-list"><option value="الموظف"></option><option value="الابن"></option>' +
-        '<option value="الابنة"></option><option value="الزوجة"></option></datalist>' +
-      '<div class="nvfull"><label class="nvfld"><span>أصناف التذكرة (اسم الصنف والعدد في كل سطر)</span>' +
-        '<textarea data-nvfld="ticketItems" class="nvtxt nvtxtsm" dir="rtl" rows="2">' +
-          esc(ticketItemLines(d).join('\n')) + '</textarea></label></div>' +
-      '<div class="nvfull">' + fld('total', 'الإجمالي', d.total, ' inputmode="decimal"') + '</div>' +
-      '<div class="nvfull">' + fld('local', 'المحلي', d.local, ' inputmode="decimal"') + '</div>' +
-      '<div class="nvfull">' + fld('paid', 'المدفوع', d.paid, ' inputmode="decimal"') + '</div>' +
-    '</div>' +
+    noteFieldsHTML(d) +
     '<div id="nv-table-wrap">' + noteErrBanner(d) + noteTableHTML(d, f, true, false) + '</div>' +
     '<p class="hint" style="margin:4px 0 0">الصف الأحمر غلط وبيتكبس يتأكد يدويًا (والكبس تاني يرجّعه) — والأصفر فرق بيبان والقرار ليك، بيتكبس هو كمان. ما عدا «رقم الأداء» بيفتح خانة تصحيح رقم التذكرة. وصف «تعديل بالقلم» بيتكبس يتبدّل.</p>' +
     (noteLines ? '<label class="nvfld" style="margin-top:8px"><span>ملاحظة — من نتيجة الفحص</span>' +
       '<textarea class="nvtxt nvtxtro" dir="rtl" rows="' + Math.min(8, noteLines.split('\n').length + 1) + '" readonly>' +
       esc(noteLines) + '</textarea></label>' : '') +
     '<div class="nvph2">' + ph('screen') + ph('ticket') + '</div>' +
-    (dup ? '<div class="nv-other"><span class="tri">⚠</span><span>نفس الكود والتاريخ والإجمالي موجودين قبل كده — لو حفظتها هتبقى مكررة</span></div>' : '') +
+    (d.dupOf ? '<div class="nv-other"><span class="tri">✓</span><span>الفاتورة دي محفوظة على الجهاز — الحفظ هيكمّل على نفس الفاتورة، مش هيعمل نسخة، وتعديلاتك اللي محفوظة هي اللي ظاهرة</span></div>'
+      : (dup ? '<div class="nv-other"><span class="tri">⚠</span><span>نفس الكود والتاريخ والإجمالي موجودين قبل كده — لو حفظتها هتبقى مكررة</span></div>' : '')) +
     '<div class="nvnav">' +
       '<button type="button" class="btn sm" id="nv-prev"' + (Q.i <= 0 ? ' disabled' : '') + '>السابق</button>' +
       '<span class="nvcnt">' + arDigits(pos) + ' من ' + arDigits(n) + '</span>' +
@@ -3155,6 +3245,45 @@ function renderImportReview(){
   const sa = $('#nv-saveall'); if(sa) sa.onclick = () => { importQueueSaveAll(); };
 }
 
+let SAVE_SOON = null;
+function scheduleSaveSoon(){
+  if(SAVE_SOON) clearTimeout(SAVE_SOON);
+  SAVE_SOON = setTimeout(() => { SAVE_SOON = null; try{ save(); }catch(e){} }, 350);
+}
+/* تعديل خانات الفاتورة المحفوظة بيتكتب في الفاتورة نفسها وبيتحفظ على الجهاز */
+function bindSavedCardFields(){
+  const cur = () => {
+    const id = ui.notesInv || ui.editId || '';
+    return id ? (state.invoices.find(i => i.id === id) || null) : null;
+  };
+  $$('#notes-live [data-nvfld]').forEach(el => {
+    const key = el.dataset.nvfld;
+    const isDate = (key === 'date' || key === 'ticketDate');
+    const isCode = (key === 'ticketCode');
+    const apply = () => {
+      const inv = cur();
+      if(!inv) return;
+      let v = el.value;
+      if(isDate){ const iso = inputToISO(v); if(iso) v = iso; }
+      if(isCode) v = ticketCodeVal(v);
+      if(key === 'share' || key === 'ticketShare') inv[key] = num(el.value) / 100;
+      else if(key === 'ticketItems') inv[key] = String(el.value).split('\n').map(x => x.trim()).filter(Boolean);
+      else if(key === 'total' || key === 'local' || key === 'paid') inv[key] = num(v);
+      else inv[key] = v;
+      const ro = document.querySelector('#notes-live .nvfldro b');
+      if(ro) ro.innerHTML = regBoxInner(inv);
+      scheduleSaveSoon();
+    };
+    el.oninput = apply;
+    el.onchange = () => {
+      apply();
+      if(isDate){ const iso = inputToISO(el.value); if(iso) el.value = dateToInput(iso); }
+      if(isCode) el.value = ticketCodeVal(el.value);
+      try{ save(); }catch(e){}
+      renderNotes();          /* الصفوف والملاحظة يتحدثوا من الفاتورة بعد التعديل */
+    };
+  });
+}
 function renderNotes(){
   const box = $('#notes-live');
   if(!box) return;
@@ -3167,6 +3296,11 @@ function renderNotes(){
   /* كل حاجة بتتقرا من الفاتورة المربوطة نفسها — خانات الفورم فوق مش مصدر للكارت */
   const notesId = ui.notesInv || ui.editId || '';
   const inv = notesId ? state.invoices.find(i => i.id === notesId) : null;
+  /* بنفتكر الفاتورة المفتوحة عشان الكارت يرجع زي ما هو بعد قفل التطبيق وفتحه */
+  if(inv){
+    state.meta = state.meta || {};
+    if(state.meta.notesInv !== inv.id){ state.meta.notesInv = inv.id; try{ save(); }catch(e){} }
+  }
   const f = (inv && inv.flags) ? inv.flags : {};
   const nm = inv ? String(inv.name || '').trim() : '';
   const cd = inv ? String(inv.code || '').trim() : '';
@@ -3179,8 +3313,8 @@ function renderNotes(){
       '</b><span>' + (inv ? (inv.review === 'ok' ? '✓ تم التأكد' : 'راجعها قبل الحفظ') : 'اختار فاتورة من تحت') + '</span></div>' +
     (inv ? '<div class="nv-invref"><b>الفاتورة (مرجع):</b> ' + esc(nm || 'بدون اسم') + ' · ' +
       esc(dateToInput(String(inv.date || '').slice(0, 10)) || '—') + '</div>' : '') +
-    noteErrBanner(inv || {}, !inv) +
-    noteTableHTML(inv || {}, f, true, !inv) +
+    (inv ? noteFieldsHTML(inv) : '') +
+    '<div id="nv-table-wrap">' + noteErrBanner(inv || {}, !inv) + noteTableHTML(inv || {}, f, true, !inv) + '</div>' +
     (inv && (inv.ticketDate || inv.ticketShare === 0 || inv.ticketShare || inv.ticketName || inv.ticketCode || inv.ticketRelation) ? '<div class="nv-other"><span class="tri">🎫</span><span>' +
       (inv.ticketName ? '<b>اسم التذكرة:</b> ' + esc(inv.ticketName) : '') +
       (inv.ticketName && inv.ticketCode ? ' · ' : '') +
@@ -3196,6 +3330,7 @@ function renderNotes(){
     (note ? '<div class="nv-other"><span class="tri">⚠</span><span><b>ملاحظات أخرى:</b> ' + esc(note) + '</span></div>' : '') +
     pickerHTML() +
     itemsRefHTML(inv || {});
+  bindSavedCardFields();
   $$('#notes-live [data-nvack]').forEach(tr => {
     tr.onclick = () => {
       const id = ui.notesInv || ui.editId || '';
@@ -6438,8 +6573,10 @@ function reviewOf(inv){ return inv && inv.review === 'ok' ? 'ok' : 'check'; }
 function reviewBadge(inv){
   if(!inv) return '';
   const ok = reviewOf(inv) === 'ok';
+  /* لو الفاتورة اتحفظت وفاضل فيها ملاحظات: العلامة تقول «محفوظة» مش «لسه محتاجة حفظ» */
+  const saved = !ok && !!inv.savedAt;
   return '<button type="button" class="rv ' + (ok ? 'ok' : 'chk') + '" data-review="' + inv.id + '" title="اضغط لتغيير الحالة">' +
-    '<span class="ri">' + (ok ? '✓' : '!') + '</span>' + (ok ? 'تم التأكد' : 'يجب مراجعته') + '</button>';
+    '<span class="ri">' + (ok ? '✓' : '!') + '</span>' + (ok ? 'تم التأكد' : (saved ? 'محفوظة · فيها ملاحظات' : 'يجب مراجعته')) + '</button>';
 }
 function reviewText(inv){ return reviewOf(inv) === 'ok' ? '✓ تم التأكد' : 'يجب مراجعته'; }
 
@@ -10770,6 +10907,7 @@ function startApp(fresh){
   setEntryMode('form');
   setCustTab('add');
   setPrintTab('stmt');
+  try{ if(state && state.meta && state.meta.notesInv) ui.notesInv = state.meta.notesInv; }catch(e){}
   cardsLoad().then(() => { renderCardsTab(); renderPrintCards(); });
   const bootHash = location.hash || '';
   const tab = routeFromHash();
