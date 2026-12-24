@@ -885,6 +885,14 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 .c2row.one .side{width:100%}
 </style>
 <style id="page-orient"></style>
+<style id="v61c-notes">
+/* كارت الملاحظات: بيوري المشاكل بس — والحالة النضيفة سطر واحد */
+.nvok{display:flex;flex-direction:column;gap:2px;border:1.5px solid #cfe3de;background:#f2f8f6;
+  border-radius:12px;padding:11px 12px;margin-top:8px;text-align:center}
+.nvok b{font-size:13.5px;color:#0f6b5f}
+.nvok span{font-size:11.5px;color:var(--muted);line-height:1.6}
+</style>
+
 <style id="v61a-fill">
 /* التابات التلاتة في سطر واحد على الموبايل — تصغير الخط بدل ما ينزلوا سطرين */
 #print-tabs{flex-wrap:nowrap;gap:6px}
@@ -1659,7 +1667,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 61b — استكمال كارنيهات (تلات نسب + مدى صفوف)، ومعاه تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 61c — كارت الملاحظات بيوري المشاكل بس، + استكمال كارنيهات (تلات نسب + مدى صفوف)، تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -2032,9 +2040,8 @@ function itemsRefHTML(d){
   const all = itemsArr(d);
   if(!all.length) return '';
   const list = all.filter(it => !refHasItem(it));
-  if(!list.length)
-    return '<div class="nvit"><div class="nvith">أصناف مش في القائمة المرجعية</div>' +
-      '<p class="nvitall">كل الأصناف في القائمة</p></div>';
+  /* كل الأصناف موجودة = مفيش حاجة تتعرض — الصندوق بيختفي بدل ما يقول «كل الأصناف في القائمة» */
+  if(!list.length) return '';
   return '<div class="nvit"><div class="nvith">أصناف مش في القائمة المرجعية' +
     '<span class="nvitc">' + arDigits(list.length) + '</span></div>' +
     list.map((it, i) => '<div class="nvitr">' +
@@ -2837,12 +2844,12 @@ function noteTableHTML(d, flags, tap, neutral){
     const soft = r.ok === 'warn';
     const tappable = act === 'fix' || ((!r.ok || soft) && key);
     if(neutral) return '<tr class="nu"><th>' + label + '</th><td>—</td></tr>';
+    /* الكارت بيوري اللي فيه مشكلة بس: المطابق والمؤكد يدويًا بيتشالوا خالص */
+    if(r.ok === true) return '';
+    if((!r.ok || soft) && key && ackOn(d, key)) return '';
     if(r.ok === null) return '<tr class="nu"' + (act === 'fix' ? ' data-nvcode="1" style="cursor:pointer"' : '') +
       '><th>' + label + '</th><td>' +
       (/^(مش متحقق|المفروض|محتاج)/.test(r.txt) ? esc(r.txt) : '— ' + esc(r.txt)) + '</td></tr>';
-    if((!r.ok || soft) && key && ackOn(d, key))
-      return '<tr class="ok ack"' + attr + ' style="cursor:pointer"><th>' + label + '</th>' +
-        '<td>✓ مؤكد يدويًا</td></tr>';
     const cls = soft ? 'warn' : (r.ok ? 'ok' : 'bad');
     const txt = (r.ok === true ? '✓ ' + r.txt : r.txt);
     if(tappable)
@@ -2852,22 +2859,27 @@ function noteTableHTML(d, flags, tap, neutral){
   };
   const frow = (k, label) => {
     const v = f[k];
+    if(v === false) return '';              /* متأكد منه = مش ملاحظة */
     const cls = v === true ? 'bad' : (v === false ? 'ok' : 'nu');
     const txt = v === true ? 'يجب مراجعته' : (v === false ? '✓ تم التأكيد' : '— مش متحدد');
     return '<tr class="' + cls + '"' + (tap ? ' data-nvf="' + k + '" style="cursor:pointer"' : '') +
       '><th>' + label + '</th><td>' + esc(txt) + '</td></tr>';
   };
-  return '<table class="nvtab"><tbody id="nv-check-rows">' +
-    nrow('اسم الشخص', c.name, 'name') +
-    nrow('رقم الأداء', c.code, 'code', 'fix') +
-    (NV_FIX ? codeFixRow(d) : '') +
-    nrow('نسبة التحمل', c.share, 'share') +
-    nrow('التاريخ', c.date, 'date') +
-    nrow('المدفوع = نسبة التحمل', c.paid, 'paid') +
-    nrow('مطابقة الأصناف للتذكرة', c.titems, 'items') +
-    frow('pen', 'تعديل بالقلم بدون ختم') +
-    nrow('مطابقة المحلي والمستورد بالجدول المرجعي', c.tref, 'ref') +
-    '</tbody></table>';
+  const rows = [];
+  const add = h => { if(h) rows.push(h); };
+  add(nrow('اسم الشخص', c.name, 'name'));
+  add(nrow('رقم الأداء', c.code, 'code', 'fix'));
+  if(NV_FIX) add(codeFixRow(d));
+  add(nrow('نسبة التحمل', c.share, 'share'));
+  add(nrow('التاريخ', c.date, 'date'));
+  add(nrow('المدفوع = نسبة التحمل', c.paid, 'paid'));
+  add(nrow('مطابقة الأصناف للتذكرة', c.titems, 'items'));
+  add(frow('pen', 'تعديل بالقلم بدون ختم'));
+  add(nrow('مطابقة المحلي والمستورد بالجدول المرجعي', c.tref, 'ref'));
+  if(!neutral && !rows.length)
+    return '<div class="nvok"><b>✓ مفيش ملاحظات</b>' +
+      '<span>كل الخانات مطابقة — مفيش حاجة محتاجة مراجعة في الفاتورة دي.</span></div>';
+  return '<table class="nvtab"><tbody id="nv-check-rows">' + rows.join('') + '</tbody></table>';
 }
 /* صف رقم الأداء: الكبس يفتح خانة تصحيح، والتأكيد يغيّر الرقم ويشغّل الفحص تاني */
 function bindNoteCodeFix(refresh, getCode, applyCode){
