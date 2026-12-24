@@ -890,6 +890,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 .nvok{display:flex;flex-direction:column;gap:2px;border:1.5px solid #cfe3de;background:#f2f8f6;
   border-radius:12px;padding:11px 12px;margin-top:8px;text-align:center}
 .nvok b{font-size:13.5px;color:#0f6b5f}
+.nvtxtro{background:#f8fafc;color:#41506a}
 .nvok span{font-size:11.5px;color:var(--muted);line-height:1.6}
 </style>
 
@@ -1667,7 +1668,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 61c — كارت الملاحظات بيوري المشاكل بس، + استكمال كارنيهات (تلات نسب + مدى صفوف)، تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 61f — نسبة التحمل من التذكرة (مقارنة بالفاتورة + المفروض يدفع مقابل المدفوع)، وصف كمية لوحده، والأصناف بالتركيز والشكل، والملاحظة بتتولد من الصفوف، وكارت الملاحظات بيوري المشاكل بس، + استكمال كارنيهات (تلات نسب + مدى صفوف)، تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1995,26 +1996,71 @@ function ticketItemLines(d){
 }
 function fmtQty(n){ return String(Math.round(Number(n) * 1000) / 1000); }
 /* الأصناف اللي في الفاتورة ضد اللي مكتوب على التذكرة */
+/* اسم الصنف الأساسي (من غير تركيز ولا شكل) — عشان نقارن التركيز والشكل لوحدهم */
+function itemBaseName(p){
+  const toks = String((p && p.name) || '').split(/\s+/).filter(Boolean);
+  const base = [];
+  for(const t of toks){ if(/[0-9]/.test(t)) break; base.push(t); }
+  return base.length ? base.join(' ') : String((p && p.name) || '');
+}
+/* التركيز والشكل: اللي بعد اسم الصنف — 9mg cap و4MG/2ML 6 AMP يبقوا مختلفين */
+function itemSpecTxt(p){
+  const nm = String((p && p.name) || '').trim();
+  const b = itemBaseName(p);
+  const rest = nm.slice(b.length).trim();
+  return rest;
+}
 function itemsTicketCheck(d){
   const invItems = itemsArr(d).map(parseItemLine).filter(Boolean);
   const tk = ticketItemLines(d).map(parseItemLine).filter(Boolean);
   if(!tk.length) return { ok: null, label: 'مطابقة الأصناف للتذكرة', txt: 'مفيش أصناف من التذكرة' };
   if(!invItems.length) return { ok: null, label: 'مطابقة الأصناف للتذكرة', txt: 'مفيش أصناف في الفاتورة دي' };
   const diffs = [];
+  const baseOf = p => refNorm(itemBaseName(p));
+  const specOf = p => refNorm(itemSpecTxt(p));
   tk.forEach(t => {
-    const hit = invItems.find(i => refNorm(i.name) === refNorm(t.name));
-    if(!hit){ diffs.push(t.name + ': في التذكرة · مش في الفاتورة'); return; }
-    if(t.qty != null && hit.qty != null && Math.abs(t.qty - hit.qty) > 1e-9)
-      diffs.push(t.name + ': التذكرة ' + fmtQty(t.qty) + ' · الفاتورة ' + fmtQty(hit.qty));
+    const hits = invItems.filter(i => baseOf(i) === baseOf(t));
+    if(!hits.length){ diffs.push(t.name + ': في التذكرة · مش في الفاتورة'); return; }
+    /* لو التركيز أو الشكل مختلف، الصف بيمسك الصنف كامل */
+    const same = hits.find(i => specOf(i) === specOf(t)) || hits[0];
+    if(specOf(same) !== specOf(t)){
+      diffs.push(itemBaseName(t) + ': الكارت ' + (itemSpecTxt(t) || 'بدون تركيز') +
+        ' · الفاتورة ' + (itemSpecTxt(same) || 'بدون تركيز'));
+      return;
+    }
+    /* فروق الكمية ليها صف لوحدها */
   });
   invItems.forEach(i => {
-    if(!tk.some(t => refNorm(t.name) === refNorm(i.name)))
+    if(!tk.some(t => baseOf(t) === baseOf(i)))
       diffs.push(i.name + ': في الفاتورة · مش في التذكرة');
   });
   if(!diffs.length) return { ok: true, label: 'مطابقة الأصناف للتذكرة', txt: 'مطابقة للتذكرة' };
   const txt = diffs.slice(0, 2).join(' — ') +
     (diffs.length > 2 ? ' — و' + arDigits(diffs.length - 2) + ' غيرهم' : '');
   return { ok: false, label: 'مطابقة الأصناف للتذكرة', er: txt, txt: txt };
+}
+/* الكمية: التذكرة مش أكتر من الفاتورة — الأقل بواحد أو اتنين مش خطأ */
+function itemsQtyCheck(d){
+  const label = 'الكمية';
+  const invItems = itemsArr(d).map(parseItemLine).filter(Boolean);
+  const tk = ticketItemLines(d).map(parseItemLine).filter(Boolean);
+  if(!tk.length) return { ok: null, label: label, txt: 'مفيش أصناف من التذكرة' };
+  if(!invItems.length) return { ok: null, label: label, txt: 'مفيش أصناف في الفاتورة دي' };
+  const baseOf = p => refNorm(itemBaseName(p));
+  const over = [], short = [];
+  tk.forEach(t => {
+    const hits = invItems.filter(i => baseOf(i) === baseOf(t));
+    if(!hits.length) return;                       /* مش في الفاتورة — دي شغل صف الأصناف */
+    const same = hits.find(i => refNorm(itemSpecTxt(i)) === refNorm(itemSpecTxt(t))) || hits[0];
+    if(t.qty == null || same.qty == null) return;
+    const line = itemBaseName(t) + ': التذكرة ' + fmtQty(t.qty) + ' · الفاتورة ' + fmtQty(same.qty);
+    if(t.qty > same.qty + 1e-9) over.push(line);
+    else if(same.qty - t.qty > 2) short.push(line);
+  });
+  const join = arr => arr.slice(0, 2).join(' — ') + (arr.length > 2 ? ' — و' + arDigits(arr.length - 2) + ' غيرهم' : '');
+  if(over.length) return { ok: false, label: label, er: join(over), txt: join(over) };
+  if(short.length) return { ok: 'warn', label: label, txt: 'الفاتورة أكتر من التذكرة بـ3 أو أكتر — ' + join(short) };
+  return { ok: true, label: label, txt: 'الكمية مطابقة أو أقل بواحد/اتنين' };
 }
 /* أصناف الفاتورة ضد القائمة المرجعية (محلي/مستورد) */
 function itemsRefCheck(d){
@@ -2707,7 +2753,11 @@ function noteChecks(d){
       if(!tName) return { ok: null, label: 'اسم الشخص', txt: 'محتاج اسم التذكرة' };
       /* الاسم هو المفتاح: بندوّر عليه في الشيت بكلمات التذكرة */
       const byName = nameRecords(d).list;
-      if(byName.length) return { ok: true, label: 'اسم الشخص', txt: 'مطابق للشيت' };
+      if(byName.length){
+        const who = String(byName[0].name || '').trim();
+        return { ok: true, label: 'اسم الشخص',
+          txt: (who && normName(who) !== normName(tName)) ? ('مطابق — التذكرة ' + tName + ' · المسجل ' + who) : ('مطابق — ' + tName) };
+      }
       /* مش موجود بالاسم — لو رقم التذكرة مسجل باسم تاني، قول الاسم اللي في الشيت */
       const byCode = tCode ? state.customers.filter(c => baseCode(c.code) === baseCode(tCode)) : [];
       if(byCode.length){
@@ -2728,56 +2778,36 @@ function noteChecks(d){
         txt: 'التذكرة ' + tCode + ' · المسجل ' + cs.join(' · ') };
     })(),
     /* النسبة: الموظف ١٠٪ مقفولة، وغيره من التذكرة — والصف بيقارن المكتوب بالنسبة المشتقة */
+    /* نسبة التحمل: اللي مكتوب بالإيد على التذكرة هو المرجع — بيتقارن بنسبة الفاتورة،
+       ومنه بنقول المفروض يدفع كام من إجمالي الفاتورة جنب اللي اتدفع فعلاً.
+       نسبة العميل المسجلة بتتعرض للمعلومة بس، مش هي الحكم. */
     share: (function(){
       const dv = derivedShare(d);
-      const ts = dv.tShare;
-      if(dv.rel === 'الموظف'){
-        if(ts === null) return { ok: true, label: 'نسبة التحمل', txt: 'الموظف دايمًا ' + pctTxt(0.1) };
-        if(Math.round(ts * 100) === 10)
-          return { ok: true, label: 'نسبة التحمل', txt: 'مطابقة — الموظف دايمًا ' + pctTxt(0.1) };
-        return { ok: 'warn', label: 'نسبة التحمل',
-          txt: 'التذكرة ' + pctTxt(ts) + ' — والموظف دايمًا ' + pctTxt(0.1) };
-      }
-      if(ts === null){
-        if(dv.share === null) return { ok: null, label: 'نسبة التحمل', txt: 'محتاج نسبة التذكرة' };
-        return { ok: null, label: 'نسبة التحمل',
-          txt: 'التذكرة مش كاتبة نسبة — الشيت ' + pctTxt(dv.share) };
-      }
-      if(dv.rel && Math.round(ts * 100) !== 20 && Math.round(ts * 100) !== 30)
-        return { ok: 'warn', label: 'نسبة التحمل',
-          txt: 'التذكرة ' + pctTxt(ts) + ' — و«' + dv.rel + '» المتوقع ' + pctTxt(0.2) + ' أو ' + pctTxt(0.3) };
-      if(!dv.rel){
-        /* من غير صلة قرابة: نقارن بسجل الشيت، ومفيش متوسط ولا اختيار صامت */
-        let cand = nameRecords(d).list;
-        if(!cand.length && tCode) cand = state.customers.filter(c => baseCode(c.code) === baseCode(tCode));
-        const sh = [];
-        cand.forEach(c => { const v = Math.round(num(c.share) * 100); if(sh.indexOf(v) < 0) sh.push(v); });
-        sh.sort((a, b) => a - b);
-        if(!sh.length) return { ok: null, label: 'نسبة التحمل', txt: 'مش متحقق — الاسم مش موجود في الشيت' };
-        if(sh.length > 1) return { ok: 'warn', label: 'نسبة التحمل',
-          txt: 'أكتر من سجل: ' + sh.map(v => pctTxt(v / 100)).join(' · ') + ' — النسبة مش مؤكدة' };
-        if(Math.abs(sh[0] / 100 - ts) > 1e-9) return { ok: 'warn', label: 'نسبة التحمل',
-          txt: 'الشيت ' + pctTxt(sh[0] / 100) + ' · التذكرة ' + pctTxt(ts) };
-      }
-      return { ok: true, label: 'نسبة التحمل', txt: 'مطابقة' };
+      const ts = dv.tShare;                  /* المكتوب بالإيد على التذكرة */
+      const isv = num(d.share);              /* نسبة الفاتورة (الكمبيوتر) */
+      const total = num(d.total);
+      const pvRaw = String(d.paid == null ? '' : d.paid).trim();
+      const paidN = pvRaw === '' ? null : Math.round(num(pvRaw) * 100) / 100;
+      const rs = [];                         /* نسب العميل المسجلة — للمعلومة */
+      let cand = nameRecords(d).list;
+      if(!cand.length && tCode) cand = state.customers.filter(c => baseCode(c.code) === baseCode(tCode));
+      cand.forEach(c => { const v = Math.round(num(c.share) * 100); if(rs.indexOf(v) < 0) rs.push(v); });
+      rs.sort((a, b) => a - b);
+      const info = 'التذكرة ' + (ts === null ? '—' : pctTxt(ts)) + ' · الفاتورة ' + pctTxt(isv) +
+        (rs.length ? ' · المسجل ' + rs.map(v => pctTxt(v / 100)).join(' · ') + ' (للمعلومة)' : '');
+      if(ts === null) return { ok: null, label: 'نسبة التحمل', txt: 'التذكرة مش كاتبة نسبة — ' + info };
+      const need = Math.round(total * ts * 100) / 100;
+      const payTxt = 'المفروض يدفع ' + fmt(need) + (paidN === null ? ' · الدفع مش مسجل' : ' · دفع ' + fmt(paidN));
+      const body = info + ' — ' + payTxt;
+      const pctOk = Math.round(ts * 100) === Math.round(isv * 100);
+      const payOk = paidN !== null && Math.abs(paidN - need) < 0.005;
+      if(pctOk && payOk) return { ok: true, label: 'نسبة التحمل', txt: 'مطابقة — ' + body };
+      if(pctOk && paidN === null) return { ok: null, label: 'نسبة التحمل', txt: body };
+      return { ok: false, label: 'نسبة التحمل', er: body, txt: body };
     })(),
     titems: itemsTicketCheck(d),
+    qty: itemsQtyCheck(d),
     tref: itemsRefCheck(d),
-    /* المدفوع = الإجمالي × النسبة (نفس مبلغ التحمل) — بالقرش */
-    paid: (function(){
-      const pv = String(d.paid == null ? '' : d.paid).trim();
-      const eff = derivedShare(d).share;
-      if(eff === null) return { ok: null, label: 'المدفوع = نسبة التحمل',
-        txt: 'محتاج نسبة التذكرة عشان تتحسب' };
-      const needN = Math.round(num(d.total) * eff * 100) / 100;
-      if(pv === '') return { ok: null, label: 'المدفوع = نسبة التحمل',
-        txt: 'المفروض يدفع ' + fmt(needN) + ' — راجع الشاشة' };
-      const paidN = Math.round(num(pv) * 100) / 100;
-      if(paidN === needN) return { ok: true, label: 'المدفوع = نسبة التحمل', txt: 'مطابق (' + fmt(needN) + ')' };
-      return { ok: false, label: 'المدفوع = نسبة التحمل',
-        er: 'دفع ' + fmt(paidN) + ' · التحمل ' + fmt(needN),
-        txt: (paidN < needN ? 'مدفوع أقل: دفع ' : 'مدفوع أكتر: دفع ') + fmt(paidN) + ' · التحمل ' + fmt(needN) };
-    })(),
     /* التاريخ: تاريخ التذكرة، والفرق عن تاريخ الفاتورة — الصف بيقول التاريخين بنفسه */
     date: (function(){
       const raw = String(d.ticketDate || '').trim();
@@ -2805,19 +2835,39 @@ function noteChecks(d){
 function noteErrBanner(d, neutral){
   if(neutral) return '';
   const c = noteChecks(d || {});
-  const BKEYS = ['name', 'code', 'share', 'paid', 'titems', 'tref'];
+  const BKEYS = ['name', 'code', 'share', 'date', 'qty', 'titems', 'tref'];
   const bad = BKEYS.map(k => c[k]).filter((r, i) => r && r.ok === false && !ackOn(d, BKEYS[i]));
   if(!bad.length) return '';
   return '<div class="nverr"><b>⚠ ' + arDigits(bad.length) + (bad.length === 1 ? ' فرق' : ' فروق') +
     ' — راجع الورقة</b>' +
     bad.map(r => {
-      if(r.er) return '<div class="er-line"><span class="er-k">' + esc(r.label || '') + '</span>' +
-        '<span class="er-v">' + esc(r.er) + '</span></div>';
+      /* الصف اللي معاه نص جاهز (التاريخ، النسبة، الأصناف) بيتطبع زي ما هو */
+      if(r.er || !r.inv) return '<div class="er-line"><span class="er-k">' + esc(r.label || '') + '</span>' +
+        '<span class="er-v">' + esc(r.er || r.txt || '') + '</span></div>';
       const both = r.sh && r.sh !== '—';
       return '<div class="er-line"><span class="er-k">' + esc(r.label || '') + '</span>' +
         '<span class="er-v">التذكرة: ' + esc(r.inv || '—') + (both ? ' · الشيت: ' + esc(r.sh) : ' — مش في الشيت') + '</span></div>';
     }).join('') +
     '</div>';
+}
+/* الملاحظة بتتولد من الصفوف اللي فيها مشكلة نفسها — عشان ما تقولش حاجة والصفوف تقول عكسها */
+function noteFromChecks(d){
+  d = d || {};
+  const c = noteChecks(d);
+  /* [مفتاح الفحص في noteChecks, مفتاح التأكيد اليدوي, العنوان] */
+  const ORDER = [['share', 'share', 'نسبة التحمل'], ['date', 'date', 'التاريخ'],
+    ['qty', 'qty', 'الكمية'], ['titems', 'items', 'مطابقة الأصناف للتذكرة'],
+    ['name', 'name', 'اسم الشخص'], ['code', 'code', 'رقم الأداء'],
+    ['tref', 'ref', 'مطابقة المحلي والمستورد بالجدول المرجعي']];
+  const out = [];
+  ORDER.forEach(row => {
+    const r = c[row[0]], ackKey = row[1], label = row[2];
+    if(!r) return;
+    if(!(r.ok === false || r.ok === 'warn')) return;
+    if(ackKey && ackOn(d, ackKey)) return;
+    out.push(label + ' — ' + String(r.er || r.txt || '').trim());
+  });
+  return out.join('\n');
 }
 /* صف تصحيح رقم الأداء جوه الجدول */
 function codeFixRow(d){
@@ -2872,9 +2922,9 @@ function noteTableHTML(d, flags, tap, neutral){
   if(NV_FIX) add(codeFixRow(d));
   add(nrow('نسبة التحمل', c.share, 'share'));
   add(nrow('التاريخ', c.date, 'date'));
-  add(nrow('المدفوع = نسبة التحمل', c.paid, 'paid'));
+  add(nrow('الكمية', c.qty, 'qty'));
   add(nrow('مطابقة الأصناف للتذكرة', c.titems, 'items'));
-  add(frow('pen', 'تعديل بالقلم بدون ختم'));
+  add(frow('pen', 'مفيش شق ولا تعديل في أي خانة'));
   add(nrow('مطابقة المحلي والمستورد بالجدول المرجعي', c.tref, 'ref'));
   if(!neutral && !rows.length)
     return '<div class="nvok"><b>✓ مفيش ملاحظات</b>' +
@@ -2982,6 +3032,9 @@ function renderImportReview(){
   if(Q.i < 0) Q.i = 0;
   if(Q.i >= Q.drafts.length) Q.i = Q.drafts.length - 1;
   const d = Q.drafts[Q.i], f = d.flags || {};
+  /* الملاحظة بتتحسب من الصفوف، وبتتخزن مع الفاتورة كمان عشان تفضل متطابقة بعد الحفظ */
+  const noteLines = noteFromChecks(d);
+  d.note = noteLines;
   const pos = Q.i + 1, n = Q.drafts.length;
   const dup = state.invoices.some(i => i.code === normCode(d.code) && String(i.date || '') === String(d.date || '').slice(0, 10) &&
     Math.abs(num(i.total) - num(d.total)) < 0.01 && Math.abs(num(i.local) - num(d.local)) < 0.01);
@@ -3020,8 +3073,9 @@ function renderImportReview(){
     '</div>' +
     '<div id="nv-table-wrap">' + noteErrBanner(d) + noteTableHTML(d, f, true, false) + '</div>' +
     '<p class="hint" style="margin:4px 0 0">الصف الأحمر غلط وبيتكبس يتأكد يدويًا (والكبس تاني يرجّعه) — والأصفر فرق بيبان والقرار ليك، بيتكبس هو كمان. ما عدا «رقم الأداء» بيفتح خانة تصحيح رقم التذكرة. وصف «تعديل بالقلم» بيتكبس يتبدّل.</p>' +
-    '<label class="nvfld" style="margin-top:8px"><span>ملاحظة</span>' +
-      '<textarea data-nvfld="note" class="nvtxt" dir="rtl" rows="2">' + esc(String(d.note || '')) + '</textarea></label>' +
+    (noteLines ? '<label class="nvfld" style="margin-top:8px"><span>ملاحظة — من نتيجة الفحص</span>' +
+      '<textarea class="nvtxt nvtxtro" dir="rtl" rows="' + Math.min(8, noteLines.split('\n').length + 1) + '" readonly>' +
+      esc(noteLines) + '</textarea></label>' : '') +
     '<div class="nvph2">' + ph('screen') + ph('ticket') + '</div>' +
     (dup ? '<div class="nv-other"><span class="tri">⚠</span><span>نفس الكود والتاريخ والإجمالي موجودين قبل كده — لو حفظتها هتبقى مكررة</span></div>' : '') +
     '<div class="nvnav">' +
