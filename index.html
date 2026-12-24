@@ -109,6 +109,9 @@ main{padding-top:14px}
 .nvlive .nvtab tr.bad th{background:#fdeceb;border-bottom-color:#f6c9c4}
 .nvlive .nvtab tr.bad th::before{content:"⚠ ";color:#b42318;font-weight:800}
 .nvlive .nvtab tr.bad td{background:#fff7f6;font-weight:800}
+.nvlive .nvtab tr.warn th{color:#8a5a00;background:#fff6e3;border-bottom-color:#f0dca8}
+.nvlive .nvtab tr.warn th::before{content:"\25CF ";color:#d08a00;font-weight:800}
+.nvlive .nvtab tr.warn td{color:#8a5a00;background:#fffbf1;font-weight:700}
 .nvlive .nverr{background:#fdeceb;border:1px solid #f3b8b1;border-radius:9px;padding:7px 9px;margin:0 0 7px;font-size:12px;color:#8f1d14;line-height:1.6}
 .nvlive .nverr b{display:block;font-size:12.5px;margin-bottom:3px}
 .nvlive .nverr .er-line{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-top:1px dashed #f0c3bd}
@@ -140,6 +143,8 @@ main{padding-top:14px}
 .nvlive .nv-other{display:flex;gap:6px;align-items:flex-start;margin-top:8px;background:#fff8e6;border:1px solid #f0dca8;
   border-radius:9px;padding:6px 9px;font-size:11.5px;color:#6b4d00;line-height:1.6}
 .nvlive .nv-other .tri{font-size:13px;line-height:1.5;flex:0 0 auto}
+.nvlive .nv-invref{font-size:11px;color:var(--muted);margin:0 0 7px;line-height:1.8}
+.nvlive .nv-invref b{color:#475569;font-weight:700}
 .nvlive.done .nvtab tr.bad th,.nvlive.done .nvtab tr.bad td{color:var(--muted);font-weight:400}
 .nvlive .nv-item{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:2px 0;border-bottom:1px dashed #e3ece9}
 .nvlive .nv-item:last-of-type{border-bottom:0}
@@ -427,6 +432,9 @@ table.pv tr.warn td{background:#fff7e6}
 .nvlive .nvtab tr.bad th{background:#fdeceb;border-bottom-color:#f6c9c4}
 .nvlive .nvtab tr.bad th::before{content:"⚠ ";color:#b42318;font-weight:800}
 .nvlive .nvtab tr.bad td{background:#fff7f6;font-weight:800}
+.nvlive .nvtab tr.warn th{color:#8a5a00;background:#fff6e3;border-bottom-color:#f0dca8}
+.nvlive .nvtab tr.warn th::before{content:"\25CF ";color:#d08a00;font-weight:800}
+.nvlive .nvtab tr.warn td{color:#8a5a00;background:#fffbf1;font-weight:700}
 .nvlive .nverr{background:#fdeceb;border:1px solid #f3b8b1;border-radius:9px;padding:7px 9px;margin:0 0 7px;font-size:12px;color:#8f1d14;line-height:1.6}
 .nvlive .nverr b{display:block;font-size:12.5px;margin-bottom:3px}
 .nvlive .nverr .er-line{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-top:1px dashed #f0c3bd}
@@ -458,6 +466,8 @@ table.pv tr.warn td{background:#fff7e6}
 .nvlive .nv-other{display:flex;gap:6px;align-items:flex-start;margin-top:8px;background:#fff8e6;border:1px solid #f0dca8;
   border-radius:9px;padding:6px 9px;font-size:11.5px;color:#6b4d00;line-height:1.6}
 .nvlive .nv-other .tri{font-size:13px;line-height:1.5;flex:0 0 auto}
+.nvlive .nv-invref{font-size:11px;color:var(--muted);margin:0 0 7px;line-height:1.8}
+.nvlive .nv-invref b{color:#475569;font-weight:700}
 .nvlive.done .nvtab tr.bad th,.nvlive.done .nvtab tr.bad td{color:var(--muted);font-weight:400}
 .nvlive .nv-item{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:2px 0;border-bottom:1px dashed #e3ece9}
 .nvlive .nv-item:last-of-type{border-bottom:0}
@@ -1610,7 +1620,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 60y — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 60z — تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1873,10 +1883,10 @@ function ackSigs(d){
   const code = String(d.code == null ? '' : d.code).trim();
   const share = num(d.share);
   return {
-    name: String(d.name == null ? '' : d.name).trim() + '§' + code + '§' + String(d.ticketName == null ? '' : d.ticketName).trim(),
-    code: code,
-    share: String(share) + '§' + code + '§' + String(d.ticketShare == null ? '' : d.ticketShare),
-    date: String(d.date == null ? '' : d.date).trim() + '§' + String(d.ticketDate == null ? '' : d.ticketDate).trim(),
+    name: String(d.ticketName == null ? '' : d.ticketName).trim() + '§' + ticketCodeVal(d.ticketCode),
+    code: ticketCodeVal(d.ticketCode),
+    share: String(d.ticketShare == null ? '' : d.ticketShare) + '§' + ticketCodeVal(d.ticketCode) + '§' + ticketRelationVal(d.ticketRelation),
+    date: String(d.ticketDate == null ? '' : d.ticketDate).trim() + '§' + String(d.date == null ? '' : d.date).trim(),
     paid: String(d.paid == null ? '' : d.paid).trim() + '§' + String(num(d.total)) + '§' + String(share),
     items: itemsArr(d).join('|') + '§' + ticketItemLines(d).join('|'),
     ref: itemsArr(d).join('|') + '§' + ((state.ref && state.ref.local) || []).length + '/' + ((state.ref && state.ref.imported) || []).length
@@ -2017,6 +2027,32 @@ function bindItemRefs(d, onChange){
 
 /* اسم التذكرة: النص اللي مكتوب بالإيد على التذكرة */
 function ticketNameVal(v){ return String(v == null ? '' : v).trim().slice(0, 80); }
+
+/* رقم الأداء اللي مكتوب بالإيد على التذكرة */
+function ticketCodeVal(v){ return normCode(String(v == null ? '' : v)).slice(0, 20); }
+
+/* الرقم الأساسي: الشيت والتذكرة بيكتبوا الرقم زي ما هو — بنشيل أي لاحقة «/1» لو ظهرت في بيانات قديمة */
+function baseCode(v){ return String(v == null ? '' : v).split('/')[0].trim(); }
+
+/* صلة القرابة: التذكرة بتكتبها بالكلام — الموظف / الابن / الابنة / الزوجة */
+function ticketRelationVal(v){
+  const raw = String(v == null ? '' : v).trim().slice(0, 40);
+  const n = raw.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+  if(!n) return '';
+  if(n.indexOf('موظف') >= 0) return 'الموظف';
+  if(n.indexOf('زوج') >= 0) return 'الزوجة';
+  if(n.indexOf('ابنه') >= 0 || n.indexOf('بنت') >= 0) return 'الابنة';
+  if(n.indexOf('ابن') >= 0) return 'الابن';
+  return raw;
+}
+/* هل النسبة دي متوقعة لصلة القرابة دي؟ */
+function relationShareOdd(rel, share){
+  if(!rel || share === null) return false;
+  const pc = Math.round(Number(share) * 100);
+  if(rel === 'الموظف') return pc > 10;
+  if(rel === 'الابن' || rel === 'الابنة' || rel === 'الزوجة') return pc <= 10;
+  return false;
+}
 
 /* نسبة التذكرة: فاضي = مش متسجلة، غير كده كسر (10 أو 0.1 يعني 10%) */
 function ticketShareVal(v){
@@ -2160,6 +2196,7 @@ function normalize(d){
       ticketDate: (function(){ const t = String(i.ticketDate || '').trim();
         return inputToISO(t) || (/^\d{4}-\d{2}-\d{2}$/.test(t) ? t : ''); })(),
       ticketShare: ticketShareVal(i.ticketShare), ticketName: ticketNameVal(i.ticketName),
+      ticketCode: ticketCodeVal(i.ticketCode), ticketRelation: ticketRelationVal(i.ticketRelation),
       items: itemsArr(i), ticketItems: ticketItemLines(i),
       paid: paidVal(i.paid), ack: normAck(i.ack),
       total: num(i.total), local: num(i.local),
@@ -2461,6 +2498,7 @@ function importQueueStart(d, jobs){
     const ticketDate = inputToISO(tkRaw) || (/^\d{4}-\d{2}-\d{2}$/.test(tkRaw) ? tkRaw : '');
     const dr = { code: code, name: String(i.name || '').trim(), share: num(i.share), date: date,
       ticketDate: ticketDate, ticketShare: ticketShareVal(i.ticketShare), ticketName: ticketNameVal(i.ticketName),
+      ticketCode: ticketCodeVal(i.ticketCode), ticketRelation: ticketRelationVal(i.ticketRelation),
       items: itemsArr(i), ticketItems: ticketItemLines(i),
       paid: paidVal(i.paid), ack: normAck(i.ack),
       total: num(i.total), local: num(i.local), review: i.review === 'ok' ? 'ok' : 'check',
@@ -2494,7 +2532,9 @@ async function importQueueSaveOne(){
   const ticketDate = inputToISO(tkRaw2) || (/^\d{4}-\d{2}-\d{2}$/.test(tkRaw2) ? tkRaw2 : '');
   const inv = { id: uid(), code: code, name: String(d.name || '').trim(), share: num(d.share),
     date: String(date).slice(0, 10), ticketDate: ticketDate, ticketShare: ticketShareVal(d.ticketShare),
-    ticketName: ticketNameVal(d.ticketName), items: itemsArr(d), ticketItems: ticketItemLines(d),
+    ticketName: ticketNameVal(d.ticketName), ticketCode: ticketCodeVal(d.ticketCode),
+    ticketRelation: ticketRelationVal(d.ticketRelation),
+    items: itemsArr(d), ticketItems: ticketItemLines(d),
     paid: paidVal(d.paid), ack: normAck(d.ack),
     total: num(d.total), local: num(d.local),
     review: d.review === 'ok' ? 'ok' : 'check', note: String(d.note || '').slice(0, 2000),
@@ -2534,93 +2574,98 @@ function dayDiff(a, b){
 /* الأربعة الأولى: مقارنة حقيقية مع شيت العملاء (الكود + النسبة + الاسم + التاريخ) */
 function noteChecks(d){
   d = d || {};
-  const code = normCode(d.code || '');
-  const custs = code ? state.customers.filter(c => c.code === code) : [];
-  const share = num(d.share);
-  /* المطابقة على الرقم + النسبة مع بعض — مفيش رجوع لصف بنسبة تانية لما مفيش صف بالنسبة دي */
-  const exact = custs.filter(c => Math.abs(num(c.share) - share) < 1e-9);
+  /* الخانات اللي بتتفحص بتيجي من التذكرة المكتوبة بالإيد، والفاتورة (الكمبيوتر) مرجع تحت */
+  const tCode = ticketCodeVal(d.ticketCode);
+  const iCode = normCode(d.code || '');
+  const tName = ticketNameVal(d.ticketName);
+  const tRel = ticketRelationVal(d.ticketRelation);
   const invName = String(d.name == null ? '' : d.name).trim();
-  const rawCode = String(d.code == null ? '' : d.code).trim();
-  const nm = normName(d.name || '');
-  const hit = nm ? exact.find(c => normName(c.name) === nm) : null;
-  const sheet = exact[0] || null;
+  /* المقارنة على الرقم زي ما هو، مع تطبيع أي لاحقة «/» لو موجودة في بيانات قديمة */
+  const tBase = baseCode(tCode);
+  const custs = tBase ? state.customers.filter(c => baseCode(c.code) === tBase) : [];
+  const iShare = num(d.share);
+  const tsRaw = String(d.ticketShare == null ? '' : d.ticketShare).trim();
+  const tShare = tsRaw === '' ? null : num(tsRaw);
+  /* النسبة المرجعية للصف: نسبة التذكرة لو مكتوبة، وإلا نسبة الفاتورة */
+  const refShare = tShare === null ? iShare : tShare;
+  const exact = custs.filter(c => Math.abs(num(c.share) - refShare) < 1e-9);
+  const sheet = exact[0] || custs[0] || null;
   const sheetName = sheet ? String(sheet.name || '').trim() : '';
   const seenShares = [];
   custs.forEach(c => { const v = num(c.share); if(!seenShares.some(x => Math.abs(x - v) < 1e-9)) seenShares.push(v); });
   seenShares.sort((a, b) => a - b);
   const shareList = seenShares.map(pctTxt).join('\u060C ');
-  const raw = String(d.date || '').trim();
-  const iso = inputToISO(raw) || '';
-  const valid = /^\d{4}-\d{2}-\d{2}$/.test(iso);
-  const future = valid && iso > todayISO();
-  const okFmt = /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(raw) || /^\d{4}-\d{2}-\d{2}$/.test(raw);
   return {
-    /* الرقم مش في الشيت → مفيش حاجة نقارن بيها، فالاسم والنسبة بيبقوا «مش متحقق» مش غلط */
+    /* الاسم: من التذكرة، ومقارنته بالشيت على نفس رقم الأداء */
     name: (function(){
-      /* اسم التذكرة (لو متسجل) بيتقارن بالاسم اللي في الفاتورة الأول */
-      const tn = ticketNameVal(d.ticketName);
-      if(tn){
-        if(normName(tn) === nm) return { ok: true, label: 'اسم الشخص', txt: 'الاسم مطابق للتذكرة' };
-        const txt = 'التذكرة: ' + tn + ' · الفاتورة: ' + (invName || 'بدون اسم');
-        return { ok: false, label: 'اسم الشخص', inv: invName || 'بدون اسم', sh: tn, er: txt, txt: txt };
-      }
-      return !code
-      ? { ok: false, label: 'اسم الشخص', inv: invName || '—', sh: '—', txt: 'مفيش رقم أداء في الفاتورة' }
-      : (!custs.length
-          ? { ok: null, label: 'اسم الشخص', txt: 'مش متحقق — الرقم مش في الشيت' }
-          : (!exact.length
-              ? { ok: null, label: 'اسم الشخص', txt: 'مش متحقق — مفيش صف بالنسبة دي' }
-              : (hit ? { ok: true, label: 'اسم الشخص', txt: 'مطابق للشيت' }
-                     : { ok: false, label: 'اسم الشخص', inv: invName || 'بدون اسم', sh: sheetName || 'بدون اسم',
-                         txt: 'الفاتورة: ' + (invName || 'بدون اسم') + ' — الشيت: ' + (sheetName || 'بدون اسم') })));
+      if(!tName) return { ok: null, label: 'اسم الشخص', txt: 'محتاج اسم التذكرة' };
+      if(!tCode) return { ok: null, label: 'اسم الشخص', txt: 'مش متحقق — مفيش رقم أداء على التذكرة' };
+      if(!custs.length) return { ok: null, label: 'اسم الشخص', txt: 'مش متحقق — الرقم مش في الشيت' };
+      if(!exact.length) return { ok: null, label: 'اسم الشخص', txt: 'مش متحقق — مفيش صف بالنسبة دي' };
+      if(normName(tName) === normName(sheetName)) return { ok: true, label: 'اسم الشخص', txt: 'مطابق للشيت' };
+      const txt = 'التذكرة: ' + tName + ' — الشيت: ' + (sheetName || 'بدون اسم');
+      return { ok: false, label: 'اسم الشخص', inv: tName, sh: sheetName || 'بدون اسم', er: txt, txt: txt };
     })(),
-    code: custs.length
-      ? { ok: true, label: 'رقم الأداء', txt: 'موجود في شيت البيانات' }
-      : (rawCode
-          ? { ok: false, label: 'رقم الأداء', inv: rawCode, sh: '—',
-              txt: 'رقم الأداء ' + rawCode + ' مش في الشيت' }
-          : { ok: false, label: 'رقم الأداء', inv: '—', sh: '—', txt: 'مفيش رقم أداء في الفاتورة' }),
+    /* رقم الأداء: من التذكرة، وموجود في الشيت ولا لأ */
+    code: (function(){
+      if(!tCode) return { ok: null, label: 'رقم الأداء', txt: 'محتاج رقم الأداء من التذكرة' };
+      if(custs.length) return { ok: true, label: 'رقم الأداء', txt: 'موجود في شيت البيانات' };
+      return { ok: false, label: 'رقم الأداء', inv: tCode, sh: '—',
+        txt: 'رقم الأداء ' + tCode + ' مش في الشيت' };
+    })(),
+    /* النسبة: اللي مكتوبة على التذكرة، والفرق مع الشيت بيبان للعين — القرار للمستخدم */
     share: (function(){
-      /* الأول: نسبة التذكرة ضد الفاتورة (لو نسبة التذكرة متسجلة) */
-      const tsRaw = String(d.ticketShare == null ? '' : d.ticketShare).trim();
-      const ts = tsRaw === '' ? null : num(tsRaw);
-      if(ts !== null && Math.round(ts * 100) !== Math.round(share * 100)){
-        const txt = 'التذكرة ' + pctTxt(ts) + ' · الفاتورة ' + pctTxt(share);
-        return { ok: false, label: 'نسبة التحمل', inv: pctTxt(share), sh: pctTxt(ts), er: txt, txt: txt };
+      if(tShare === null) return { ok: null, label: 'نسبة التحمل', txt: 'محتاج نسبة التذكرة' };
+      const parts = [];
+      const odd = relationShareOdd(tRel, tShare);
+      if(odd){
+        const pc = Math.round(tShare * 100);
+        if(tRel === 'الموظف') parts.push('صلة القرابة «الموظف» — والموظف بيدفع ' + pctTxt(0.1) + ' مش ' + pctTxt(tShare));
+        else parts.push('صلة القرابة «' + tRel + '» — المتوقع ' + pctTxt(0.2) + ' أو ' + pctTxt(0.3) + ' مش ' + pctTxt(tShare));
       }
-      if(!custs.length) return { ok: null, label: 'نسبة التحمل', txt: 'مش متحقق — الرقم مش في الشيت' };
-      if(!exact.length) return { ok: false, label: 'نسبة التحمل', inv: pctTxt(share), sh: shareList,
-        txt: 'الرقم ' + (rawCode || '—') + ' مش مسجل بنسبة ' + pctTxt(share) + ' — الموجود ' + shareList };
-      return { ok: true, label: 'نسبة التحمل', txt: (ts !== null ? 'مطابقة للتذكرة' : 'مطابقة للشيت') };
+      if(!tCode) return odd ? { ok: 'warn', label: 'نسبة التحمل', txt: parts.join(' — ') }
+        : { ok: null, label: 'نسبة التحمل', txt: 'مش متحقق — مفيش رقم أداء على التذكرة' };
+      if(!custs.length){
+        return parts.length ? { ok: 'warn', label: 'نسبة التحمل', txt: parts.join(' — ') }
+          : { ok: null, label: 'نسبة التحمل', txt: 'مش متحقق — الرقم مش في الشيت' };
+      }
+      if(!exact.length) parts.unshift('الشيت ' + shareList + ' · التذكرة ' + pctTxt(tShare));
+      if(parts.length) return { ok: 'warn', label: 'نسبة التحمل', txt: parts.join(' — ') };
+      return { ok: true, label: 'نسبة التحمل', txt: 'مطابقة للشيت' };
     })(),
     titems: itemsTicketCheck(d),
     tref: itemsRefCheck(d),
-    /* المدفوع = الإجمالي × النسبة (نفس مبلغ التحمل) — بسماحية نص جنيه للتقريب */
+    /* المدفوع = الإجمالي × النسبة (نفس مبلغ التحمل) — بالقرش */
     paid: (function(){
       const pv = String(d.paid == null ? '' : d.paid).trim();
-      /* المفروض يدفع = الإجمالي × النسبة، بالقرش */
-      const needN = Math.round(num(d.total) * num(d.share) * 100) / 100;
+      if(tShare === null) return { ok: null, label: 'المدفوع = نسبة التحمل',
+        txt: 'محتاج نسبة التذكرة عشان تتحسب' };
+      const needN = Math.round(num(d.total) * tShare * 100) / 100;
       if(pv === '') return { ok: null, label: 'المدفوع = نسبة التحمل',
         txt: 'المفروض يدفع ' + fmt(needN) + ' — راجع الشاشة' };
-      /* مقارنة بالقرش بالظبط — مفيش سماحية ولا تقريب */
       const paidN = Math.round(num(pv) * 100) / 100;
       if(paidN === needN) return { ok: true, label: 'المدفوع = نسبة التحمل', txt: 'مطابق (' + fmt(needN) + ')' };
       return { ok: false, label: 'المدفوع = نسبة التحمل',
         er: 'دفع ' + fmt(paidN) + ' · التحمل ' + fmt(needN),
         txt: (paidN < needN ? 'مدفوع أقل: دفع ' : 'مدفوع أكتر: دفع ') + fmt(paidN) + ' · التحمل ' + fmt(needN) };
     })(),
+    /* التاريخ: تاريخ التذكرة، والفرق عن تاريخ الفاتورة */
     date: (function(){
-      if(!valid) return { ok: false, txt: 'تاريخ غلط' };
-      if(future) return { ok: false, txt: 'تاريخ في المستقبل' };
-      if(!okFmt) return { ok: false, txt: 'صيغة التاريخ مش زي الشيت (يوم/شهر/سنة)' };
-      const tk = String(d.ticketDate || '').trim();
-      const tkIso = inputToISO(tk) || (/^\d{4}-\d{2}-\d{2}$/.test(tk) ? tk : '');
-      if(!tkIso) return { ok: null, txt: 'محتاج تاريخ التذكرة' };
-      const n = dayDiff(iso, tkIso);
-      if(n === null) return { ok: null, txt: 'محتاج تاريخ التذكرة' };
-      if(n < 0) return { ok: false, txt: 'تاريخ الفاتورة قبل التذكرة' };
-      if(n > 7) return { ok: false, txt: 'الفرق ' + n + ' يوم — أكتر من أسبوع' };
-      return { ok: true, txt: 'في خلال أسبوع من التذكرة' + (n > 0 ? ' (الفرق ' + n + ' يوم)' : '') };
+      const raw = String(d.ticketDate || '').trim();
+      if(!raw) return { ok: false, label: 'التاريخ', txt: 'مفيش تاريخ على التذكرة' };
+      const tkIso = inputToISO(raw) || (/^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : '');
+      if(!tkIso) return { ok: false, label: 'التاريخ', txt: 'تاريخ التذكرة مش مقروء' };
+      if(tkIso > todayISO()) return { ok: false, label: 'التاريخ', txt: 'تاريخ التذكرة في المستقبل' };
+      const invRaw = String(d.date || '').trim();
+      const invIso = inputToISO(invRaw) || (/^\d{4}-\d{2}-\d{2}$/.test(invRaw) ? invRaw : '');
+      if(!invIso) return { ok: null, label: 'التاريخ', txt: 'تاريخ الفاتورة مش متسجل — مفيش مقارنة' };
+      const n = dayDiff(invIso, tkIso);
+      if(n === null) return { ok: null, label: 'التاريخ', txt: 'مفيش مقارنة' };
+      const ad = Math.abs(n);
+      if(ad > 7) return { ok: false, label: 'التاريخ',
+        txt: 'الفرق ' + arDigits(ad) + ' يوم — أكتر من أسبوع' };
+      return { ok: true, label: 'التاريخ',
+        txt: 'في خلال أسبوع من الفاتورة' + (ad ? ' (الفرق ' + arDigits(ad) + ' يوم)' : '') };
     })()
   };
 }
@@ -2631,7 +2676,7 @@ function noteErrBanner(d, neutral){
   const BKEYS = ['name', 'code', 'share', 'paid', 'titems', 'tref'];
   const bad = BKEYS.map(k => c[k]).filter((r, i) => r && r.ok === false && !ackOn(d, BKEYS[i]));
   if(!bad.length) return '';
-  return '<div class="nverr"><b>⚠ ' + arDigits(bad.length) + (bad.length === 1 ? ' غلط في التذكرة' : ' أخطاء في التذكرة') +
+  return '<div class="nverr"><b>⚠ ' + arDigits(bad.length) + (bad.length === 1 ? ' فرق' : ' فروق') +
     ' — راجع الورقة</b>' +
     bad.map(r => {
       if(r.er) return '<div class="er-line"><span class="er-k">' + esc(r.label || '') + '</span>' +
@@ -2648,7 +2693,7 @@ function codeFixRow(d){
   const opts = (state.customers || []).filter(c => c.code && !seen[c.code] && (seen[c.code] = 1))
     .slice(0, 300).map(c => '<option value="' + esc(c.code) + '">' + esc(String(c.name || '')) + '</option>').join('');
   return '<tr class="nvfixrow"><td colspan="2"><div class="nvfixb">' +
-    '<span class="nvfixl">صحّح رقم الأداء</span>' +
+    '<span class="nvfixl">صحّح رقم الأداء في التذكرة</span>' +
     '<div class="nvfixr">' +
       '<input class="nvfixi" data-nvfixinp list="nv-code-list" inputmode="numeric" placeholder="اكتب الرقم الصح" value="' +
         esc(String(NV_FIX.value == null ? '' : NV_FIX.value)) + '">' +
@@ -2664,19 +2709,21 @@ function noteTableHTML(d, flags, tap, neutral){
   const c = noteChecks(d);
   const nrow = (label, r, key, act) => {
     const attr = act === 'fix' ? ' data-nvcode="1"' : (key ? ' data-nvack="' + key + '"' : '');
-    const tappable = act === 'fix' || (!r.ok && key);
+    const soft = r.ok === 'warn';
+    const tappable = act === 'fix' || ((!r.ok || soft) && key);
     if(neutral) return '<tr class="nu"><th>' + label + '</th><td>—</td></tr>';
     if(r.ok === null) return '<tr class="nu"' + (act === 'fix' ? ' data-nvcode="1" style="cursor:pointer"' : '') +
       '><th>' + label + '</th><td>' +
-      (/^(مش متحقق|المفروض)/.test(r.txt) ? esc(r.txt) : '— ' + esc(r.txt)) + '</td></tr>';
-    if(!r.ok && key && ackOn(d, key))
+      (/^(مش متحقق|المفروض|محتاج)/.test(r.txt) ? esc(r.txt) : '— ' + esc(r.txt)) + '</td></tr>';
+    if((!r.ok || soft) && key && ackOn(d, key))
       return '<tr class="ok ack"' + attr + ' style="cursor:pointer"><th>' + label + '</th>' +
         '<td>✓ مؤكد يدويًا</td></tr>';
+    const cls = soft ? 'warn' : (r.ok ? 'ok' : 'bad');
+    const txt = (r.ok === true ? '✓ ' + r.txt : r.txt);
     if(tappable)
-      return '<tr class="' + (r.ok ? 'ok' : 'bad') + '"' + attr + ' style="cursor:pointer"><th>' + label + '</th>' +
-        '<td>' + esc(r.ok ? '✓ ' + r.txt : r.txt) + (act === 'fix' && !r.ok ? ' <span class="nvfixtag">· اضغط لتصحيح الرقم</span>' : '') + '</td></tr>';
-    return '<tr class="' + (r.ok ? 'ok' : 'bad') + '"><th>' + label + '</th><td>' +
-      esc(r.ok ? '✓ ' + r.txt : r.txt) + '</td></tr>';
+      return '<tr class="' + cls + '"' + attr + ' style="cursor:pointer"><th>' + label + '</th>' +
+        '<td>' + esc(txt) + (act === 'fix' && !r.ok ? ' <span class="nvfixtag">· اضغط لتصحيح الرقم</span>' : '') + '</td></tr>';
+    return '<tr class="' + cls + '"><th>' + label + '</th><td>' + esc(txt) + '</td></tr>';
   };
   const frow = (k, label) => {
     const v = f[k];
@@ -2810,11 +2857,15 @@ function renderImportReview(){
     '<div class="nv-h"><b>مراجعة الاستيراد</b><span class="nvcnt">' + arDigits(pos) + ' من ' + arDigits(n) + '</span></div>' +
     '<p class="hint" style="margin:2px 0 6px">فاتورة من الملف — لسه مااتحفظتش. عدّل أي حاجة قبل الحفظ.</p>' +
     '<div class="nvgrid">' +
-      fld('name', 'الاسم', d.name) +
-      fld('code', 'رقم الأداء', d.code, ' inputmode="numeric"') +
-      fld('date', 'التاريخ', dateToInput(String(d.date || '').slice(0, 10)), ' inputmode="numeric"') +
+      fld('ticketName', 'الاسم في التذكرة', d.ticketName) +
+      fld('ticketCode', 'رقم الأداء في التذكرة', d.ticketCode, ' inputmode="numeric"') +
+      fld('ticketRelation', 'صلة القرابة في التذكرة', d.ticketRelation, ' list="nv-rel-list"') +
+      '<datalist id="nv-rel-list"><option value="الموظف"></option><option value="الابن"></option>' +
+        '<option value="الابنة"></option><option value="الزوجة"></option></datalist>' +
       fld('ticketDate', 'تاريخ التذكرة', d.ticketDate ? dateToInput(String(d.ticketDate).slice(0, 10)) : '', ' inputmode="numeric"') +
-      fld('ticketName', 'اسم التذكرة', d.ticketName) +
+      fld('name', 'الاسم في الفاتورة', d.name) +
+      fld('code', 'رقم الأداء في الفاتورة', d.code, ' inputmode="numeric"') +
+      fld('date', 'تاريخ الفاتورة', dateToInput(String(d.date || '').slice(0, 10)), ' inputmode="numeric"') +
       '<label class="nvfld" style="grid-column:1 / -1"><span>أصناف التذكرة (اسم الصنف والعدد في كل سطر)</span>' +
         '<textarea data-nvfld="ticketItems" class="nvtxt nvtxtsm" dir="rtl" rows="2">' +
           esc(ticketItemLines(d).join('\n')) + '</textarea></label>' +
@@ -2825,7 +2876,7 @@ function renderImportReview(){
       fld('paid', 'المدفوع', d.paid, ' inputmode="decimal"') +
     '</div>' +
     '<div id="nv-table-wrap">' + noteErrBanner(d) + noteTableHTML(d, f, true, false) + '</div>' +
-    '<p class="hint" style="margin:4px 0 0">الصف الأحمر بيتكبس يتأكد يدويًا (والكبس تاني يرجّعه) — ما عدا «رقم الأداء» بيفتح خانة تصحيح الرقم. وصف «تعديل بالقلم» بيتكبس يتبدّل.</p>' +
+    '<p class="hint" style="margin:4px 0 0">الصف الأحمر غلط وبيتكبس يتأكد يدويًا (والكبس تاني يرجّعه) — والأصفر فرق بيبان والقرار ليك، بيتكبس هو كمان. ما عدا «رقم الأداء» بيفتح خانة تصحيح رقم التذكرة. وصف «تعديل بالقلم» بيتكبس يتبدّل.</p>' +
     '<label class="nvfld" style="margin-top:8px"><span>ملاحظة</span>' +
       '<textarea data-nvfld="note" class="nvtxt" dir="rtl" rows="2">' + esc(String(d.note || '')) + '</textarea></label>' +
     '<div class="nvph2">' + ph('screen') + ph('ticket') + '</div>' +
@@ -2849,11 +2900,11 @@ function renderImportReview(){
     bindNoteFlagRows(refreshTable);
     bindNoteAckRows(refreshTable);
     bindNoteCodeFix(refreshTable,
-      () => (IMPORT_Q && IMPORT_Q.drafts[IMPORT_Q.i] ? IMPORT_Q.drafts[IMPORT_Q.i].code : ''),
+      () => (IMPORT_Q && IMPORT_Q.drafts[IMPORT_Q.i] ? IMPORT_Q.drafts[IMPORT_Q.i].ticketCode : ''),
       v => {
         const d0 = IMPORT_Q && IMPORT_Q.drafts[IMPORT_Q.i];
         if(!d0) return;
-        d0.code = normCode(v);
+        d0.ticketCode = ticketCodeVal(v);
         if(d0.ack) delete d0.ack.code;
         refreshTable();
       });
@@ -2874,11 +2925,11 @@ function renderImportReview(){
   bindNoteFlagRows(refreshTable);
   bindNoteAckRows(refreshTable);
   bindNoteCodeFix(refreshTable,
-    () => (IMPORT_Q && IMPORT_Q.drafts[IMPORT_Q.i] ? IMPORT_Q.drafts[IMPORT_Q.i].code : ''),
+    () => (IMPORT_Q && IMPORT_Q.drafts[IMPORT_Q.i] ? IMPORT_Q.drafts[IMPORT_Q.i].ticketCode : ''),
     v => {
       const d0 = IMPORT_Q && IMPORT_Q.drafts[IMPORT_Q.i];
       if(!d0) return;
-      d0.code = normCode(v);
+      d0.ticketCode = ticketCodeVal(v);
       if(d0.ack) delete d0.ack.code;
       refreshTable();
     });
@@ -2907,17 +2958,27 @@ function renderNotes(){
   const f = (inv && inv.flags) ? inv.flags : {};
   const nm = inv ? String(inv.name || '').trim() : '';
   const cd = inv ? String(inv.code || '').trim() : '';
+  const tnm = inv ? ticketNameVal(inv.ticketName) : '';
+  const tcd = inv ? ticketCodeVal(inv.ticketCode) : '';
+  const trel = inv ? ticketRelationVal(inv.ticketRelation) : '';
   const note = (inv && inv.note) ? String(inv.note) : '';
   box.innerHTML =
-    '<div class="nv-h"><b>' + (inv ? ('فاتورة · ' + esc(nm || 'بدون اسم') + ' · ' + esc(cd)) : 'مفيش فاتورة مربوطة') +
+    '<div class="nv-h"><b>' + (inv ? ('فاتورة · ' + esc(tnm || nm || 'بدون اسم') + ' · ' + esc(tcd || cd || '—')) : 'مفيش فاتورة مربوطة') +
       '</b><span>' + (inv ? (inv.review === 'ok' ? '✓ تم التأكد' : 'راجعها قبل الحفظ') : 'اختار فاتورة من تحت') + '</span></div>' +
+    (inv ? '<div class="nv-invref"><b>الفاتورة (مرجع):</b> ' + esc(nm || 'بدون اسم') + ' · ' +
+      esc(cd || '—') + ' · ' + esc(dateToInput(String(inv.date || '').slice(0, 10)) || '—') + '</div>' : '') +
     noteErrBanner(inv || {}, !inv) +
     noteTableHTML(inv || {}, f, true, !inv) +
-    (inv && (inv.ticketDate || inv.ticketShare === 0 || inv.ticketShare || inv.ticketName) ? '<div class="nv-other"><span class="tri">🎫</span><span>' +
+    (inv && (inv.ticketDate || inv.ticketShare === 0 || inv.ticketShare || inv.ticketName || inv.ticketCode || inv.ticketRelation) ? '<div class="nv-other"><span class="tri">🎫</span><span>' +
+      (inv.ticketName ? '<b>اسم التذكرة:</b> ' + esc(inv.ticketName) : '') +
+      (inv.ticketName && inv.ticketCode ? ' · ' : '') +
+      (inv.ticketCode ? '<b>رقم التذكرة:</b> ' + esc(inv.ticketCode) : '') +
+      ((inv.ticketName || inv.ticketCode) && inv.ticketRelation ? ' · ' : '') +
+      (inv.ticketRelation ? '<b>صلة القرابة:</b> ' + esc(inv.ticketRelation) : '') +
+      ((inv.ticketName || inv.ticketCode || inv.ticketRelation) && inv.ticketDate ? ' · ' : '') +
       (inv.ticketDate ? '<b>تاريخ التذكرة:</b> ' + esc(dateToInput(String(inv.ticketDate).slice(0, 10))) : '') +
       (inv.ticketDate && (inv.ticketShare === 0 || inv.ticketShare) ? ' · ' : '') +
       ((inv.ticketShare === 0 || inv.ticketShare) ? '<b>نسبة التذكرة:</b> ' + esc(pctTxt(inv.ticketShare)) : '') +
-      (inv.ticketName ? ' · <b>اسم التذكرة:</b> ' + esc(inv.ticketName) : '') +
       '</span></div>' : '') +
     (note ? '<div class="nv-other"><span class="tri">⚠</span><span><b>ملاحظات أخرى:</b> ' + esc(note) + '</span></div>' : '') +
     pickerHTML() +
@@ -2953,12 +3014,12 @@ function renderNotes(){
   });
   bindItemRefs(inv || {}, () => renderNotes());
   bindNoteCodeFix(renderNotes,
-    () => { const id0 = ui.notesInv || ui.editId || ''; const iv0 = state.invoices.find(i => i.id === id0); return iv0 ? iv0.code : ''; },
+    () => { const id0 = ui.notesInv || ui.editId || ''; const iv0 = state.invoices.find(i => i.id === id0); return iv0 ? iv0.ticketCode : ''; },
     v => {
       const id0 = ui.notesInv || ui.editId || '';
       const iv0 = state.invoices.find(i => i.id === id0);
       if(!iv0) return;
-      iv0.code = normCode(v);
+      iv0.ticketCode = ticketCodeVal(v);
       if(iv0.ack) delete iv0.ack.code;
       save();
       renderNotes();
