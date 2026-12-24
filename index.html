@@ -212,6 +212,13 @@ main{padding-top:14px}
 #rv-lb .lb-btn{width:46px;height:46px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.62);color:#fff;font-size:20px;font-weight:800;cursor:pointer;font-family:inherit;line-height:1;display:flex;align-items:center;justify-content:center}
 #rv-lb .lb-x{margin-inline-start:auto}
 #rv-lb .lb-hint{flex:1 1 auto;font-size:12px;opacity:.85;font-family:Tahoma,Arial,sans-serif}
+#rv-lb .lb-nav{position:absolute;top:calc(10px + env(safe-area-inset-top));left:0;right:0;z-index:4;
+  display:flex;align-items:center;justify-content:center;gap:10px}
+#rv-lb .lb-nav[hidden]{display:none}
+#rv-lb .lb-btn[disabled]{opacity:.38}
+#rv-lb #rv-lb-img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+#rv-lb .lb-count{color:#fff;font-size:12.5px;font-weight:800;font-family:Tahoma,Arial,sans-serif;
+  background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 10px;direction:ltr}
 #rv-lb-x{position:relative;z-index:3;width:46px;height:46px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.62);color:#fff;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.45)}
 #rv-lb-img{max-width:100%;max-height:100%;object-fit:contain;touch-action:none;user-select:none;-webkit-user-drag:none;transform-origin:center center;will-change:transform}
 .rvb.nu{background:#eef1f5;color:#6b7787}
@@ -891,6 +898,32 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 .nvlive .nvfld textarea,.nvlive .nvfld input{-webkit-user-select:text;user-select:text;-webkit-text-size-adjust:100%}
 .nvlive .nvfld textarea{scroll-margin:90px}
 </style>
+<style id="v61i-items">
+/* الأصناف: صندوق في الكارت، ومنه شيت محرر سطر لكل صنف */
+.nvlive .itbox{display:flex;align-items:center;gap:8px;width:100%;border:1px solid #cfd4f2;border-radius:8px;
+  background:#fff;padding:7px 9px;font-family:inherit;cursor:pointer;text-align:start}
+.nvlive .itbox:active{background:#f3f5ff}
+.nvlive .itlines{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nvlive .itl{display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:700;color:#0a4f46;line-height:1.65}
+.nvlive .itl i{font-style:normal;font-size:10.5px;font-weight:800;color:#8a94a6;min-width:13px;text-align:center}
+.nvlive .itl b{font-weight:700;white-space:pre-wrap;word-break:break-word}
+.nvlive .itlempty{font-size:13px;font-weight:700;color:#8a94a6}
+.nvlive .itgo{flex:0 0 auto;font-size:12px;font-weight:800;color:#2a2f8f;border:1px solid #cfd4f2;
+  border-radius:999px;padding:4px 9px;background:#eef0ff;white-space:nowrap}
+#items-sheet .sheet{max-height:86vh}
+#items-sheet .itbody{display:flex;flex-direction:column;gap:6px;padding:2px 0 6px}
+.itline{display:flex;align-items:stretch;gap:6px;border:1px solid #dbe1e9;border-radius:10px;background:#fff;padding:3px 6px}
+.itline:focus-within{border-color:#2a2f8f;box-shadow:0 0 0 2px #e3e6ff}
+.itline .itn{flex:0 0 18px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#8a94a6}
+.itline textarea{flex:1 1 auto;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;
+  font-size:16px;font-weight:700;color:#0a4f46;line-height:1.6;resize:none;padding:8px 2px;
+  min-height:40px;max-height:120px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;
+  -webkit-user-select:text;user-select:text;scroll-margin:120px}
+.itline .itd{flex:0 0 30px;border:0;background:transparent;color:#c4736b;font-size:14px;font-weight:800;cursor:pointer;opacity:.75}
+.itcount{font-size:11.5px;font-weight:800;color:#8a94a6}
+.itfoot{display:flex;gap:8px;margin-top:10px}
+.itfoot .btn{flex:1 1 0}
+</style>
 <style id="page-orient"></style>
 <style id="v61c-notes">
 /* كارت الملاحظات: بيوري المشاكل بس — والحالة النضيفة سطر واحد */
@@ -1048,7 +1081,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
             <span>الاسم ورقم الأداء</span>
             <div class="coderow">
               <button type="button" class="codepick" id="f-code-pick" title="اختار الاسم والرقم">☰</button>
-              <input id="f-combined" placeholder="مثال: اسم العميل - 12345" autocomplete="off">
+              <input id="f-combined" placeholder="مثال: اسم العميل - 00000" autocomplete="off">
             </div>
             <input id="f-code" type="hidden">
             <select id="f-name" hidden></select>
@@ -1094,7 +1127,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
           <button type="button" class="btn sm primary" id="paste-preview-btn">معاينة</button>
           <button type="button" class="btn sm" id="paste-clear-btn">تفريغ</button>
         </div>
-        <textarea id="paste-in" dir="auto" rows="5" spellcheck="false" placeholder="12345|2026-12-19|1500|1000|10"></textarea>
+        <textarea id="paste-in" dir="auto" rows="5" spellcheck="false" placeholder="00000|2026-12-19|1500|1000|10"></textarea>
         <p class="hint" style="margin:8px 0 0">كل سطر فاتورة: <b>رقم الأداء | التاريخ | الإجمالي | المحلي | النسبة (اختياري)</b>،
           والاسم في أي خانة زيادة، وحالة المراجعة <b>ok</b> أو <b>check</b>. وحقل مش متأكد منه حط قبله <b>?</b>،
           وأي ملاحظة ابدأها بـ<b>#</b>.</p>
@@ -1283,7 +1316,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
         <div class="card-head"><h2 id="cust-form-title">إضافة عميل جديد</h2><span class="hint">رقم الأداء + الاسم + نسبة التحمل</span></div>
         <form id="cust-form" autocomplete="off" novalidate>
           <div class="grid2">
-            <label class="field"><span>رقم الأداء</span><input id="c-code" inputmode="numeric" placeholder="مثال: 12345"></label>
+            <label class="field"><span>رقم الأداء</span><input id="c-code" inputmode="numeric" placeholder="مثال: 00000"></label>
             <label class="field"><span>نسبة التحمل</span>
               <select id="c-share"><option value="0.1">10%</option><option value="0.2">20%</option><option value="0.3">30%</option></select>
             </label>
@@ -1675,7 +1708,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 61h — تعديلات الكارت بتتحفظ على الفاتورة وترجع بعد القفل، والاستيراد بيكمّل على المحفوظ، والكمية زي بزي، وصف كمية لوحده، والأصناف بالتركيز والشكل، والملاحظة بتتولد من الصفوف، وكارت الملاحظات بيوري المشاكل بس، + استكمال كارنيهات (تلات نسب + مدى صفوف)، تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 61j — الأصناف ليها محرر لوحده سطر لكل صنف، وصور الفاتورة بتتقلّب بالسحب، وتعديلات الكارت بتتحفظ على الفاتورة وترجع بعد القفل، والاستيراد بيكمّل على المحفوظ، والكمية زي بزي، وصف كمية لوحده، والأصناف بالتركيز والشكل، والملاحظة بتتولد من الصفوف، وكارت الملاحظات بيوري المشاكل بس، + استكمال كارنيهات (تلات نسب + مدى صفوف)، تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1863,6 +1896,25 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
     </div>
   </div>
 </div>
+<div class="sheet-wrap" id="items-sheet" hidden>
+  <div class="sheet-bg" data-iclose="1"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="it-title">
+    <div class="sheet-head">
+      <div>
+        <h3 id="it-title">أصناف التذكرة</h3>
+        <p class="hint" id="it-sub">سطر لكل صنف — دوس على السطر اللي عايز تعدّله.</p>
+      </div>
+      <button type="button" class="iconbtn" data-iclose="1" title="إغلاق">✕</button>
+    </div>
+    <div class="itbody" id="it-lines"></div>
+    <button type="button" class="btn sm wide" id="it-add">+ سطر جديد</button>
+    <div class="itfoot">
+      <button type="button" class="btn primary" id="it-done">تم</button>
+      <button type="button" class="btn" id="it-cancel">إلغاء</button>
+    </div>
+    <p class="hint" id="it-count" style="margin:8px 0 0;text-align:center"></p>
+  </div>
+</div>
 <input type="file" accept="image/*" capture="environment" class="pickinput" id="pick-cam">
 <input type="file" accept="image/*" class="pickinput" id="pick-lib">
 
@@ -1875,10 +1927,15 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 <div id="print-root"></div>
 <div id="rv-lb" hidden>
   <img id="rv-lb-img" alt="">
+  <div class="lb-nav" id="rv-lb-nav" hidden dir="ltr">
+    <button type="button" class="lb-btn" id="rv-lb-prev" aria-label="الصورة السابقة">‹</button>
+    <span class="lb-count" id="rv-lb-count">1 / 2</span>
+    <button type="button" class="lb-btn" id="rv-lb-next" aria-label="الصورة التالية">›</button>
+  </div>
   <div class="lb-bar">
     <button type="button" class="lb-btn" id="rv-lb-out" aria-label="تصغير">−</button>
     <button type="button" class="lb-btn" id="rv-lb-in" aria-label="تكبير">+</button>
-    <span class="lb-hint">دوس مرتين للتكبير · اسحب بإصبعك</span>
+    <span class="lb-hint" id="rv-lb-hint">دوس مرتين للتكبير · اسحب بإصبعك</span>
     <button type="button" class="lb-btn lb-x" id="rv-lb-x" aria-label="إغلاق">✕</button>
   </div>
 </div>
@@ -2187,7 +2244,7 @@ function nameMatchScore(ticketName, sheetName){
   return i >= a.length ? (b.length - a.length) : -1;
 }
 function nameMatches(ticketName, sheetName){ return nameMatchScore(ticketName, sheetName) >= 0; }
-/* أفضل السجلات للاسم: الأقل كلمات زيادة (الاسم نفسه يكسب على «سيف حسن عبده») */
+/* أفضل السجلات للاسم: الأقل كلمات زيادة (الاسم نفسه يكسب على اللي فيه كلمات زيادة) */
 function nameRecords(d){
   const n = ticketNameVal((d || {}).ticketName);
   if(!nameWords(n).length) return { list: [], exact: false };
@@ -2540,7 +2597,7 @@ function parseCombined(v){
   /* رقم الأول — للتوافق مع اللي بيتكتب رقم لوحده أو بالطريقة القديمة */
   let m = v.match(/^([0-9\u0660-\u0669]{3,})\s*[-–—:]?\s*(.*)$/);
   if(m) return { code: normCode(m[1]), name: (m[2] || '').trim() };
-  /* الاسم الأول وبعده الرقم — «اسم العميل - 12345» */
+  /* الاسم الأول وبعده الرقم — «اسم - 00000» (مثال وهمي) */
   m = v.match(/^(.*?)\s*[-–—:]\s*([0-9\u0660-\u0669]{3,})\s*$/);
   if(m) return { code: normCode(m[2]), name: m[1].trim() };
   /* اسم وبعده رقم بمسافة بس */
@@ -3119,13 +3176,157 @@ function noteFieldsHTML(d){
     nvpair('', fld('ticketRelation', 'صلة القرابة في التذكرة', d.ticketRelation, ' list="nv-rel-list"')) +
     '<datalist id="nv-rel-list"><option value="الموظف"></option><option value="الابن"></option>' +
       '<option value="الابنة"></option><option value="الزوجة"></option></datalist>' +
-    '<div class="nvfull"><label class="nvfld"><span>أصناف التذكرة (اسم الصنف والعدد في كل سطر)</span>' +
-      '<textarea data-nvfld="ticketItems" class="nvtxt nvtxtsm" dir="rtl" rows="2">' +
-        esc(ticketItemLines(d).join('\n')) + '</textarea></label></div>' +
+    '<div class="nvfull"><div class="nvfld nvflditems"><span>أصناف التذكرة — سطر لكل صنف</span>' +
+      itemsBoxHTML(d) + '</div></div>' +
     '<div class="nvfull">' + fld('total', 'الإجمالي', d.total, ' inputmode="decimal"') + '</div>' +
     '<div class="nvfull">' + fld('local', 'المحلي', d.local, ' inputmode="decimal"') + '</div>' +
     '<div class="nvfull">' + fld('paid', 'المدفوع', d.paid, ' inputmode="decimal"') + '</div>' +
     '</div>';
+}
+/* صندوق الأصناف في الكارت: كل صنف في سطر لوحده، والكبس على أي سطر يفتح المحرر عليه */
+function itemsBoxHTML(d){
+  const lines = ticketItemLines(d);
+  const rows = lines.length
+    ? lines.map((t, i) => '<span class="itl" data-itl="' + i + '"><i>' + (i + 1) + '</i><b>' + esc(t) + '</b></span>').join('')
+    : '<span class="itlempty">مفيش أصناف — دوس تضيف سطر</span>';
+  return '<button type="button" class="itbox" data-items-open="1">' +
+    '<span class="itlines">' + rows + '</span>' +
+    '<span class="itgo">تعديل ✎</span></button>';
+}
+/* ===== محرر الأصناف: شيت لوحده — سطر لكل صنف، والتعديل على سطر واحد ===== */
+let IT_EDIT = null;
+function itemsEditorOpen(lines, focusIdx, apply){
+  const sh = $('#items-sheet');
+  if(!sh) return;
+  IT_EDIT = { lines: (lines || []).map(x => String(x == null ? '' : x)), apply: apply || null };
+  if(!IT_EDIT.lines.length) IT_EDIT.lines = [''];
+  itemsEditorRender();
+  sh.hidden = false;
+  try{ document.body.style.overflow = 'hidden'; }catch(e){}
+  const addB = $('#it-add');
+  if(addB) addB.onclick = () => { if(!IT_EDIT) return; IT_EDIT.lines.push(''); itemsEditorRender(); itemsEditorFocus(IT_EDIT.lines.length - 1); };
+  const doneB = $('#it-done'); if(doneB) doneB.onclick = itemsEditorDone;
+  const cancelB = $('#it-cancel'); if(cancelB) cancelB.onclick = itemsEditorClose;
+  $$('#items-sheet [data-iclose]').forEach(el => { el.onclick = itemsEditorClose; });
+  itemsEditorFitKb();
+  if(focusIdx != null && focusIdx >= 0) setTimeout(() => itemsEditorFocus(focusIdx), 40);
+}
+/* الآيفون بيسيب الشيت تحت الكيبورد — بنرفعه بقدر الكيبورد */
+function itemsEditorFitKb(){
+  const sh = $('#items-sheet');
+  if(!sh || sh.hidden) return;
+  const box = sh.querySelector('.sheet');
+  if(!box) return;
+  const vv = window.visualViewport;
+  if(!vv){ box.style.maxHeight = ''; box.style.marginBottom = ''; return; }
+  const kb = Math.max(0, Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0)));
+  box.style.maxHeight = Math.max(260, Math.round(vv.height - 24)) + 'px';
+  box.style.marginBottom = kb > 40 ? kb + 'px' : '';
+}
+try{
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', itemsEditorFitKb);
+    window.visualViewport.addEventListener('scroll', itemsEditorFitKb);
+  }
+}catch(e){}
+function itemsEditorClose(){
+  const sh = $('#items-sheet');
+  if(sh){
+    sh.hidden = true;
+    const bx = sh.querySelector('.sheet');
+    if(bx){ bx.style.maxHeight = ''; bx.style.marginBottom = ''; }
+  }
+  IT_EDIT = null;
+  try{ document.body.style.overflow = ($('#photo-sheet') && !$('#photo-sheet').hidden) ? 'hidden' : ''; }catch(e){}
+}
+function itemsEditorGrow(el){
+  if(!el) return;
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight + 2, 120) + 'px';
+}
+function itemsEditorRender(){
+  const box = $('#it-lines');
+  if(!box || !IT_EDIT) return;
+  box.innerHTML = IT_EDIT.lines.map((t, i) =>
+    '<div class="itline"><span class="itn">' + (i + 1) + '</span>' +
+      '<textarea rows="1" data-ili="' + i + '" dir="rtl" spellcheck="false" autocapitalize="off" autocorrect="off" ' +
+      'enterkeyhint="next" placeholder="اسم الصنف والعدد">' + esc(t) + '</textarea>' +
+      '<button type="button" class="itd" data-ildel="' + i + '" title="حذف السطر">✕</button></div>').join('');
+  const cnt = $('#it-count');
+  if(cnt) cnt.textContent = IT_EDIT.lines.length + ' سطر · كل صنف في سطر';
+  $$('#it-lines textarea[data-ili]').forEach(el => {
+    el.oninput = () => {
+      if(!IT_EDIT) return;
+      IT_EDIT.lines[Number(el.dataset.ili)] = el.value;
+      itemsEditorGrow(el);
+    };
+    el.onkeydown = e => {
+      if(e.key !== 'Enter' || e.shiftKey) return;
+      e.preventDefault();
+      if(!IT_EDIT) return;
+      const i = Number(el.dataset.ili);
+      IT_EDIT.lines.splice(i + 1, 0, '');
+      itemsEditorRender();
+      itemsEditorFocus(i + 1);
+    };
+    el.onpaste = e => {
+      const cd = e.clipboardData || window.clipboardData;
+      const txt = cd && cd.getData ? String(cd.getData('text') || '') : '';
+      if(!txt || txt.indexOf('\n') < 0) return;
+      e.preventDefault();
+      if(!IT_EDIT) return;
+      const i = Number(el.dataset.ili);
+      const parts = txt.replace(/\r/g, '').split('\n').map(x => x.trim()).filter(Boolean);
+      if(!parts.length) return;
+      IT_EDIT.lines.splice.apply(IT_EDIT.lines, [i, 1].concat(parts));
+      itemsEditorRender();
+      itemsEditorFocus(i + parts.length - 1);
+    };
+    itemsEditorGrow(el);
+  });
+  $$('#it-lines [data-ildel]').forEach(b => {
+    b.onclick = () => {
+      if(!IT_EDIT) return;
+      const i = Number(b.dataset.ildel);
+      IT_EDIT.lines.splice(i, 1);
+      if(!IT_EDIT.lines.length) IT_EDIT.lines = [''];
+      itemsEditorRender();
+      const nxt = Math.max(0, i - 1);
+      itemsEditorFocus(nxt);
+    };
+  });
+}
+function itemsEditorFocus(i){
+  const el = document.querySelector('#it-lines textarea[data-ili="' + i + '"]');
+  if(!el) return;
+  try{
+    el.focus();
+    const n = el.value.length;
+    el.setSelectionRange(n, n);   /* المؤشر في آخر السطر — مش تحديد لكل النص */
+    el.scrollIntoView({ block:'center' });
+  }catch(e){}
+}
+function itemsEditorDone(){
+  if(!IT_EDIT) return;
+  const lines = IT_EDIT.lines.map(x => String(x || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const fn = IT_EDIT.apply;
+  itemsEditorClose();
+  if(fn){ try{ fn(lines); }catch(e){} }
+}
+/* ربط الصندوق في الكارت (المراجعة والفاتورة المحفوظة بنفس الشكل) */
+function bindItemsBox(getObj, after){
+  $$('#notes-live [data-items-open]').forEach(btn => {
+    btn.onclick = e => {
+      const obj = getObj();
+      if(!obj) return;
+      const hit = (e.target && e.target.closest) ? e.target.closest('[data-itl]') : null;
+      const idx = hit ? Number(hit.dataset.itl) : -1;
+      itemsEditorOpen(ticketItemLines(obj), idx, ls => {
+        obj.ticketItems = ls;
+        if(after) after();
+      });
+    };
+  });
 }
 function renderImportReview(){
   const box = $('#notes-live');
@@ -3237,7 +3438,12 @@ function renderImportReview(){
     });
   bindItemRefs(d, () => renderImportReview());
   bindPhotoSlots();
-  $$('#notes-live [data-nvimg]').forEach(el => { el.onclick = () => rvLbOpen(el.dataset.nvimg); });
+  bindItemsBox(
+    () => (IMPORT_Q && IMPORT_Q.drafts[IMPORT_Q.i]) ? IMPORT_Q.drafts[IMPORT_Q.i] : null,
+    () => renderImportReview());
+  /* الصورتين بيتقلّبوا بالسحب — من غير ما تقفل وتفتح */
+  const nvList = $$('#notes-live [data-nvimg]').map(el => el.dataset.nvimg);
+  $$('#notes-live [data-nvimg]').forEach((el, i) => { el.onclick = () => rvLbOpenList(nvList, i); });
   noteAutoGrow();
   const pv = $('#nv-prev'); if(pv) pv.onclick = () => { NV_FIX = null; IMPORT_Q.i--; renderImportReview(); };
   const nx = $('#nv-next'); if(nx) nx.onclick = () => { NV_FIX = null; IMPORT_Q.i++; renderImportReview(); };
@@ -3331,6 +3537,9 @@ function renderNotes(){
     pickerHTML() +
     itemsRefHTML(inv || {});
   bindSavedCardFields();
+  bindItemsBox(
+    () => { const id = ui.notesInv || ui.editId || ''; return id ? (state.invoices.find(i => i.id === id) || null) : null; },
+    () => { try{ save(); }catch(e){} renderNotes(); });
   $$('#notes-live [data-nvack]').forEach(tr => {
     tr.onclick = () => {
       const id = ui.notesInv || ui.editId || '';
@@ -5430,29 +5639,59 @@ function ppReviewMode(mode){
   }
 }
 /* ===== معاينة الصورة كبيرة من شاشة المراجعة ===== */
-const RVLB = { open:false, scale:1, tx:0, ty:0, drag:false, start:null, pinch:null, lastTap:0 };
+const RVLB = { open:false, scale:1, tx:0, ty:0, drag:false, start:null, pinch:null, lastTap:0,
+  list:[], idx:0, d0:null, swipe:null };
 const RVLB_PTRS = new Map();
 function rvLbApply(){
   const img = $('#rv-lb-img');
   if(img) img.style.transform = 'translate(' + RVLB.tx + 'px,' + RVLB.ty + 'px) scale(' + RVLB.scale + ')';
 }
 function rvLbReset(){ RVLB.scale = 1; RVLB.tx = 0; RVLB.ty = 0; rvLbApply(); }
-function rvLbOpen(url){
+function rvLbOpen(url){ rvLbOpenList([url], 0); }
+/* قائمة صور: السحب يمين/شمال بيقلّب بينهم، والزرارين فوق بيقولوا انت في أنهي صورة */
+function rvLbOpenList(urls, idx){
   const box = $('#rv-lb'), img = $('#rv-lb-img');
-  if(!box || !img || !url) return;
-  rvLbReset();
-  img.src = url;
+  const list = (urls || []).filter(Boolean);
+  if(!box || !img || !list.length) return;
+  RVLB.list = list;
+  RVLB.idx = Math.max(0, Math.min(list.length - 1, Number(idx) || 0));
+  rvLbSet(RVLB.idx);
   box.hidden = false;
   RVLB.open = true;
   try{ document.body.style.overflow = 'hidden'; }catch(e){}
+}
+function rvLbSet(i){
+  const img = $('#rv-lb-img');
+  const n = (RVLB.list || []).length;
+  if(!img || !n) return;
+  RVLB.idx = Math.max(0, Math.min(n - 1, i));
+  rvLbReset();
+  img.src = RVLB.list[RVLB.idx];
+  const cnt = $('#rv-lb-count'); if(cnt) cnt.textContent = (RVLB.idx + 1) + ' / ' + n;
+  const nav = $('#rv-lb-nav'); if(nav) nav.hidden = n < 2;
+  const pv = $('#rv-lb-prev'), nx2 = $('#rv-lb-next');
+  if(pv) pv.disabled = RVLB.idx <= 0;
+  if(nx2) nx2.disabled = RVLB.idx >= n - 1;
+  const hint = $('#rv-lb-hint');
+  if(hint) hint.textContent = n > 1
+    ? 'دوس مرتين للتكبير · اسحب بين الصورتين'
+    : 'دوس مرتين للتكبير · اسحب بإصبعك';
+}
+function rvLbStep(d){
+  const n = (RVLB.list || []).length;
+  if(n < 2) return;
+  const i = RVLB.idx + d;
+  if(i < 0 || i >= n) return;   /* أول صورة / آخر صورة — مفيش لف */
+  rvLbSet(i);
 }
 function rvLbClose(){
   const box = $('#rv-lb'), img = $('#rv-lb-img');
   if(box) box.hidden = true;
   if(img){ img.removeAttribute('src'); img.style.transform = ''; }
   RVLB.open = false; RVLB.drag = false; RVLB.start = null; RVLB.pinch = null; RVLB.lastTap = 0;
+  RVLB.list = []; RVLB.idx = 0; RVLB.d0 = null; RVLB.swipe = null;
   RVLB_PTRS.clear();
-  try{ document.body.style.overflow = ''; }catch(e){}
+  try{ document.body.style.overflow = ($('#photo-sheet') && !$('#photo-sheet').hidden) ? 'hidden' : ''; }catch(e){}
 }
 function rvLbDown(e){
   const img = e.currentTarget;
@@ -5460,13 +5699,9 @@ function rvLbDown(e){
   RVLB_PTRS.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if(RVLB_PTRS.size === 1){
     RVLB.drag = true;
+    RVLB.d0 = { x: e.clientX, y: e.clientY };
+    RVLB.swipe = null;
     RVLB.start = { x: e.clientX - RVLB.tx, y: e.clientY - RVLB.ty };
-    const now = Date.now();
-    if(now - RVLB.lastTap < 320){
-      if(RVLB.scale > 1) rvLbReset();
-      else { RVLB.scale = 2.5; rvLbApply(); }
-      RVLB.lastTap = 0;
-    }else{ RVLB.lastTap = now; }
   }else if(RVLB_PTRS.size === 2){
     const p = Array.from(RVLB_PTRS.values());
     RVLB.pinch = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, s: RVLB.scale };
@@ -5486,12 +5721,48 @@ function rvLbMove(e){
     RVLB.tx = e.clientX - RVLB.start.x;
     RVLB.ty = e.clientY - RVLB.start.y;
     rvLbApply();
+  }else if(RVLB.drag && RVLB.d0 && (RVLB.list || []).length > 1){
+    /* على الحجم الطبيعي: السحب الأفقي بيقلّب الصورة */
+    const dx = e.clientX - RVLB.d0.x, dy = e.clientY - RVLB.d0.y;
+    RVLB.swipe = { dx: dx, dy: dy };
+    if(Math.abs(dx) > Math.abs(dy)){
+      RVLB.tx = Math.max(-90, Math.min(90, dx * 0.35));
+      rvLbApply();
+    }
   }
 }
 function rvLbUp(e){
   RVLB_PTRS.delete(e.pointerId);
   if(RVLB_PTRS.size < 2) RVLB.pinch = null;
-  if(!RVLB_PTRS.size) RVLB.drag = false;
+  if(RVLB_PTRS.size) return;
+  RVLB.drag = false;
+  const sw = RVLB.swipe, d0 = RVLB.d0;
+  RVLB.swipe = null;
+  RVLB.d0 = null;
+  const dist = (d0 && e && typeof e.clientX === 'number') ? Math.hypot(e.clientX - d0.x, e.clientY - d0.y) : 999;
+  const now = Date.now();
+  if(RVLB.scale > 1){
+    /* مكبّرة: الدوسة المزدوجة بترجّع الحجم، والسحب بيحرّك الصورة */
+    if(dist < 12){
+      if(now - RVLB.lastTap < 320){ RVLB.lastTap = 0; rvLbReset(); }
+      else RVLB.lastTap = now;
+    }else RVLB.lastTap = 0;
+    return;
+  }
+  /* على الحجم الطبيعي: سحب أفقي واضح = الصورة التانية */
+  if(sw && Math.abs(sw.dx) > 46 && Math.abs(sw.dx) > Math.abs(sw.dy) * 1.2){
+    RVLB.lastTap = 0;
+    RVLB.tx = 0; RVLB.ty = 0; rvLbApply();
+    rvLbStep(sw.dx < 0 ? 1 : -1);
+    return;
+  }
+  RVLB.tx = 0; RVLB.ty = 0; rvLbApply();
+  if(dist < 12){
+    if(now - RVLB.lastTap < 320){
+      RVLB.lastTap = 0;
+      RVLB.scale = 2.5; RVLB.tx = 0; RVLB.ty = 0; rvLbApply();
+    }else RVLB.lastTap = now;
+  }else RVLB.lastTap = 0;
 }
 function rvLbZoom(f){
   RVLB.scale = Math.min(6, Math.max(1, RVLB.scale * f));
@@ -7486,6 +7757,7 @@ async function openPhotos(id){
 }
 
 function closePhotos(){
+  try{ rvLbClose(); }catch(e){}
   const w = $('#photo-sheet');
   if(w) w.hidden = true;
   (ui.sheetUrls || []).forEach(u => { try{ URL.revokeObjectURL(u); }catch(e){} });
@@ -7560,10 +7832,11 @@ function renderSheet(){
   (ui.sheetUrls || []).forEach(u => { try{ URL.revokeObjectURL(u); }catch(e){} });
   ui.sheetUrls = [];
 
+  const psUrl = {};
   $('#ps-slots').innerHTML = PHOTO_KINDS.map(k => {
     const ph = ui.sheetPhotos[k.k];
     let thumb = '';
-    if(ph){ const u = URL.createObjectURL(ph.blob); ui.sheetUrls.push(u); thumb = '<img src="' + u + '" alt="">'; }
+    if(ph){ const u = URL.createObjectURL(ph.blob); ui.sheetUrls.push(u); psUrl[k.k] = u; thumb = '<img src="' + u + '" alt="">'; }
     return '<div class="pslot' + (ph ? ' has' : '') + '">' +
       '<div class="ph"><span>' + k.label + '</span><span class="st">' +
         (ph ? 'متصورة · ' + Math.round((ph.bytes || 0) / 1024) + ' ك.ب' : 'مش متصورة') + '</span></div>' +
@@ -7608,6 +7881,14 @@ function renderSheet(){
     b.onclick = () => openPicker('lib', b.dataset.lib);
   });
   $$('#ps-slots [data-delp]').forEach(b => { b.onclick = () => removePhoto(b.dataset.delp); });
+  /* دوس على الصورة تفتحها كبيرة — واسحب يمين/شمال بين الصورتين */
+  const psList = PHOTO_KINDS.map(k => psUrl[k.k]).filter(Boolean);
+  $$('#ps-slots .pslot').forEach((slot, i) => {
+    const k = PHOTO_KINDS[i];
+    const th = slot.querySelector('.pthumb');
+    if(!k || !th || !psUrl[k.k]) return;
+    th.onclick = () => rvLbOpenList(psList, psList.indexOf(psUrl[k.k]));
+  });
 
   const has = k => !!ui.sheetPhotos[k];
   const nDocs = (ui.sheetDocs || []).length;
@@ -10021,6 +10302,9 @@ function bind(){
   const lbIn = $('#rv-lb-in'), lbOut = $('#rv-lb-out');
   if(lbIn) lbIn.onclick = () => rvLbZoom(1.4);
   if(lbOut) lbOut.onclick = () => rvLbZoom(1 / 1.4);
+  const lbPrev = $('#rv-lb-prev'), lbNext = $('#rv-lb-next');
+  if(lbPrev) lbPrev.onclick = () => rvLbStep(-1);
+  if(lbNext) lbNext.onclick = () => rvLbStep(1);
   if(lbBox) lbBox.addEventListener('click', e => { if(e.target === lbBox) rvLbClose(); });
   if(lbImg){
     lbImg.addEventListener('pointerdown', rvLbDown);
@@ -10030,7 +10314,12 @@ function bind(){
     lbImg.addEventListener('wheel', rvLbWheel, { passive: false });
     lbImg.addEventListener('dblclick', () => { if(RVLB.scale > 1) rvLbReset(); else { RVLB.scale = 2.5; rvLbApply(); } });
   }
-  document.addEventListener('keydown', e => { if(RVLB.open && (e.key === 'Escape' || e.key === 'Esc')) rvLbClose(); });
+  document.addEventListener('keydown', e => {
+    if(!RVLB.open) return;
+    if(e.key === 'Escape' || e.key === 'Esc'){ rvLbClose(); return; }
+    if(e.key === 'ArrowLeft'){ rvLbStep(1); return; }
+    if(e.key === 'ArrowRight'){ rvLbStep(-1); return; }
+  });
   if(rvSave) rvSave.onclick = () => { ppReviewCommit(PP_REVIEW ? (PP_REVIEW.mode || 'add') : 'add'); };
   if(ppSkip) ppSkip.onclick = () => { pphotosClose(); setEntryMode('paste'); toast('تقدر تضيف الصور بعدين من زرار 📷 جنب الفاتورة في تاب «كشوفات»'); };
   if(ppSave) ppSave.onclick = pphotosSave;
