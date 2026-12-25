@@ -898,29 +898,40 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
 .nvlive .nvfld textarea,.nvlive .nvfld input{-webkit-user-select:text;user-select:text;-webkit-text-size-adjust:100%}
 .nvlive .nvfld textarea{scroll-margin:90px}
 </style>
-<style id="v61i-items">
-/* الأصناف: صندوق في الكارت، ومنه شيت محرر سطر لكل صنف */
+<style id="v61k-items">
+/* الأصناف: صندوق في الكارت (اسم + كمية + وحدة)، ومنه شيت محرر */
 .nvlive .itbox{display:flex;align-items:center;gap:8px;width:100%;border:1px solid #cfd4f2;border-radius:8px;
   background:#fff;padding:7px 9px;font-family:inherit;cursor:pointer;text-align:start}
 .nvlive .itbox:active{background:#f3f5ff}
-.nvlive .itlines{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
-.nvlive .itl{display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:700;color:#0a4f46;line-height:1.65}
+.nvlive .itlines{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.nvlive .itl{display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:700;color:#0a4f46;line-height:1.6}
 .nvlive .itl i{font-style:normal;font-size:10.5px;font-weight:800;color:#8a94a6;min-width:13px;text-align:center}
-.nvlive .itl b{font-weight:700;white-space:pre-wrap;word-break:break-word}
+.nvlive .itl b{font-weight:700;white-space:pre-wrap;word-break:break-word;flex:1 1 auto}
+.nvlive .itl em{font-style:normal;flex:0 0 auto;font-size:11.5px;font-weight:800;color:#2a2f8f;background:#eef0ff;
+  border:1px solid #cfd4f2;border-radius:999px;padding:1px 7px;white-space:nowrap}
 .nvlive .itlempty{font-size:13px;font-weight:700;color:#8a94a6}
 .nvlive .itgo{flex:0 0 auto;font-size:12px;font-weight:800;color:#2a2f8f;border:1px solid #cfd4f2;
   border-radius:999px;padding:4px 9px;background:#eef0ff;white-space:nowrap}
 #items-sheet .sheet{max-height:86vh}
-#items-sheet .itbody{display:flex;flex-direction:column;gap:6px;padding:2px 0 6px}
-.itline{display:flex;align-items:stretch;gap:6px;border:1px solid #dbe1e9;border-radius:10px;background:#fff;padding:3px 6px}
+#it-switch{display:flex;gap:6px;margin:0 0 10px}
+#it-switch button{flex:1 1 0;border:1px solid #cfd4f2;background:#fff;color:#2a2f8f;font-family:inherit;
+  font-weight:800;font-size:13px;border-radius:10px;padding:8px 6px;cursor:pointer}
+#it-switch button.on{background:#2a2f8f;color:#fff;border-color:#2a2f8f}
+#items-sheet .itbody{display:flex;flex-direction:column;gap:8px;padding:2px 0 6px}
+.itline{border:1px solid #dbe1e9;border-radius:11px;background:#fff;padding:6px 7px;display:flex;flex-direction:column;gap:5px}
 .itline:focus-within{border-color:#2a2f8f;box-shadow:0 0 0 2px #e3e6ff}
-.itline .itn{flex:0 0 18px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#8a94a6}
-.itline textarea{flex:1 1 auto;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;
-  font-size:16px;font-weight:700;color:#0a4f46;line-height:1.6;resize:none;padding:8px 2px;
-  min-height:40px;max-height:120px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;
-  -webkit-user-select:text;user-select:text;scroll-margin:120px}
-.itline .itd{flex:0 0 30px;border:0;background:transparent;color:#c4736b;font-size:14px;font-weight:800;cursor:pointer;opacity:.75}
-.itcount{font-size:11.5px;font-weight:800;color:#8a94a6}
+.itr1{display:flex;align-items:stretch;gap:6px}
+.itr1 .itn{flex:0 0 16px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#8a94a6}
+.itr1 textarea{flex:1 1 auto;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;
+  font-size:16px;font-weight:700;color:#0a4f46;line-height:1.6;resize:none;padding:6px 2px;min-height:38px;max-height:110px;
+  overflow-y:auto;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;scroll-margin:120px}
+.itr1 .itd{flex:0 0 28px;border:0;background:transparent;color:#c4736b;font-size:14px;font-weight:800;cursor:pointer;opacity:.75}
+.itr2{display:flex;gap:8px;align-items:flex-end}
+.itr2 .itf{display:flex;flex-direction:column;gap:2px;font-size:11px;font-weight:800;color:#5a6180}
+.itr2 .itf.itfq{flex:0 0 86px}
+.itr2 .itf.itfu{flex:1 1 auto;min-width:0}
+.itr2 input,.itr2 select{border:1px solid #cfd4f2;border-radius:8px;padding:7px 8px;font-family:inherit;
+  font-size:16px;font-weight:800;color:#0a4f46;background:#fff;width:100%;box-sizing:border-box}
 .itfoot{display:flex;gap:8px;margin-top:10px}
 .itfoot .btn{flex:1 1 0}
 </style>
@@ -1708,7 +1719,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 61j — الأصناف ليها محرر لوحده سطر لكل صنف، وصور الفاتورة بتتقلّب بالسحب، وتعديلات الكارت بتتحفظ على الفاتورة وترجع بعد القفل، والاستيراد بيكمّل على المحفوظ، والكمية زي بزي، وصف كمية لوحده، والأصناف بالتركيز والشكل، والملاحظة بتتولد من الصفوف، وكارت الملاحظات بيوري المشاكل بس، + استكمال كارنيهات (تلات نسب + مدى صفوف)، تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 61k — الكمية بقت خانة لوحدها مع الوحدة (بتتخمّن من اسم الصنف) والتاريخ بيتختار من منتقي، والأصناف ليها محرر لوحده سطر لكل صنف، وصور الفاتورة بتتقلّب بالسحب، وتعديلات الكارت بتتحفظ على الفاتورة وترجع بعد القفل، والاستيراد بيكمّل على المحفوظ، والكمية زي بزي، وصف كمية لوحده، والأصناف بالتركيز والشكل، والملاحظة بتتولد من الصفوف، وكارت الملاحظات بيوري المشاكل بس، + استكمال كارنيهات (تلات نسب + مدى صفوف)، تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -1902,9 +1913,13 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
     <div class="sheet-head">
       <div>
         <h3 id="it-title">أصناف التذكرة</h3>
-        <p class="hint" id="it-sub">سطر لكل صنف — دوس على السطر اللي عايز تعدّله.</p>
+        <p class="hint" id="it-sub">اسم الصنف، والكمية، والوحدة — الوحدة بتتخمّن من اسم الصنف وتقدر تغيّرها.</p>
       </div>
       <button type="button" class="iconbtn" data-iclose="1" title="إغلاق">✕</button>
+    </div>
+    <div id="it-switch">
+      <button type="button" data-itside="ticket" class="on">التذكرة</button>
+      <button type="button" data-itside="inv">الفاتورة</button>
     </div>
     <div class="itbody" id="it-lines"></div>
     <button type="button" class="btn sm wide" id="it-add">+ سطر جديد</button>
@@ -2106,15 +2121,24 @@ function itemsTicketCheck(d){
 /* الوحدة المكتوبة في نص الصنف: شريط/علبة/قرص/أمبول… — مش مكتوبة = null */
 const QTY_UNITS = [
   [/^(شريط|شرايط|شرائط|strip|strips)$/i, 'شريط'],
-  [/^(علبة|علب|box|boxes|pack|packs)$/i, 'علبة'],
+  [/^(علبة|علب|box|boxes|pack|packs|packet|packets)$/i, 'علبة'],
   [/^(قرص|اقراص|أقراص|tab|tabs|tablet|tablets)$/i, 'قرص'],
   [/^(كبسولة|كبسولات|cap|caps|capsule|capsules)$/i, 'كبسولة'],
   [/^(امبول|أمبول|امبولات|amp|amps|ampoule|ampoules)$/i, 'أمبول'],
   [/^(فيال|فيالات|vial|vials)$/i, 'فيال'],
-  [/^(زجاجة|زجاجات|bottle|bottles)$/i, 'زجاجة'],
-  [/^(انبوبة|أنبوبة|انابيب|tubes?|tube)$/i, 'أنبوبة'],
-  [/^(ساشيه|sachet|sachets|sach)$/i, 'ساشيه']
+  [/^(زجاجة|زجاجات|bottle|bottles|susp|suspension|syr|syrup|solution|sol|elixir)$/i, 'زجاجة'],
+  [/^(انبوبة|أنبوبة|انابيب|أنابيب|tube|tubes|cream|oint|ointment|gel)$/i, 'أنبوبة'],
+  [/^(ساشيه|sachet|sachets|sach|كيس|اكياس|أكياس)$/i, 'كيس'],
+  [/^(لبوس|لبوسة|تحاميل|supp|supps|suppository|suppositories)$/i, 'لبوس'],
+  [/^(قطارة|قطارات|قطرة|قطرات|نقطة|نقط|dropper|drop|drops)$/i, 'قطارة'],
+  [/^(بخاخة|بخاخ|spray|sprays|inhaler)$/i, 'بخاخة']
 ];
+const QTY_UNIT_LIST = ['أمبول', 'فيال', 'قرص', 'كبسولة', 'شريط', 'علبة', 'زجاجة', 'أنبوبة', 'كيس', 'لبوس', 'قطارة', 'بخاخة'];
+function qtyUnitOptions(cur){
+  const c = String(cur || '');
+  return '<option value="">—</option>' + QTY_UNIT_LIST.map(u =>
+    '<option value="' + u + '"' + (u === c ? ' selected' : '') + '>' + u + '</option>').join('');
+}
 function itemUnit(p){
   const toks = String((p && p.name) || '').replace(/[.,]/g, ' ').split(/\s+/).filter(Boolean);
   for(let i = toks.length - 1; i >= 0; i--){
@@ -2122,38 +2146,85 @@ function itemUnit(p){
   }
   return null;
 }
-/* الكمية: بنقارن زي بزي. لو الوحدة مختلفة (أو الرقم مضاعف بالظبط) دي مش غلطة كمية */
+/* صفوف الأصناف: اسم + كمية + وحدة. الكمية بقت خانة لوحدها — مش رقم جوّه الاسم */
+function rowsFromLines(lines){
+  return (lines || []).map(l => {
+    const p = parseItemLine(l) || { name: String(l || ''), qty: null };
+    return { name: String(p.name || ''), qty: (p.qty == null ? '' : p.qty),
+      unit: itemUnit(p) || '', unitAuto: true };
+  }).filter(r => r.name);
+}
+function itemRows(d, side){
+  const key = side === 'inv' ? 'invRows' : 'ticketRows';
+  const rows = (d && Array.isArray(d[key])) ? d[key] : null;
+  if(rows && rows.length){
+    return rows.map(r => {
+      const nm = String((r && r.name) || '');
+      const q = (r && r.qty !== '' && r.qty != null && isFinite(num(r.qty))) ? num(r.qty) : '';
+      const given = String((r && r.unit) || '');
+      return { name: nm, qty: q, unit: given || (itemUnit({ name: nm }) || ''),
+        unitAuto: (r && typeof r.unitAuto === 'boolean') ? r.unitAuto : !given };
+    }).filter(r => r.name);
+  }
+  return rowsFromLines(side === 'inv' ? itemsArr(d) : ticketItemLines(d));
+}
+function setItemRows(d, side, rows){
+  if(!d) return;
+  const clean = (rows || []).map(r => ({
+    name: String((r && r.name) || '').replace(/\s+/g, ' ').trim(),
+    qty: (r && r.qty !== '' && r.qty != null && isFinite(num(r.qty))) ? num(r.qty) : '',
+    unit: String((r && r.unit) || ''),
+    unitAuto: !(r && r.unitAuto === false)
+  })).filter(r => r.name);
+  d[side === 'inv' ? 'invRows' : 'ticketRows'] = clean;
+  const lines = clean.map(r => (r.qty === '' ? r.name : (r.name + ' ' + fmtQty(r.qty))));
+  if(side === 'inv') d.items = lines; else d.ticketItems = lines;
+}
+function itemQtyTxt(r){
+  const q = (r && r.qty !== '' && r.qty != null) ? fmtQty(r.qty) : '';
+  const u = (r && r.unit) ? String(r.unit) : '';
+  if(q && u) return q + ' ' + u;
+  if(q) return q;
+  return u ? '— ' + u : '—';
+}
+/* الكمية: بنقارن الرقم والوحدة مع بعض. الوحدة اللي اتحددت بإيد المستخدم على الجهتين = مقارنة مباشرة */
 function itemsQtyCheck(d){
   const label = 'الكمية';
-  const invItems = itemsArr(d).map(parseItemLine).filter(Boolean);
-  const tk = ticketItemLines(d).map(parseItemLine).filter(Boolean);
+  const inv = itemRows(d, 'inv'), tk = itemRows(d, 'ticket');
   if(!tk.length) return { ok: null, label: label, txt: 'مفيش أصناف من التذكرة' };
-  if(!invItems.length) return { ok: null, label: label, txt: 'مفيش أصناف في الفاتورة دي' };
-  const baseOf = p => refNorm(itemBaseName(p));
-  const over = [], short = [], unitDiff = [];
+  if(!inv.length) return { ok: null, label: label, txt: 'مفيش أصناف في الفاتورة دي' };
+  const baseOf = r => refNorm(itemBaseName({ name: r.name }));
+  const specOf = r => refNorm(itemSpecTxt({ name: r.name }));
+  const over = [], short = [], unitDiff = [], noQ = [];
   tk.forEach(t => {
-    const hits = invItems.filter(i => baseOf(i) === baseOf(t));
+    const hits = inv.filter(i => baseOf(i) === baseOf(t));
     if(!hits.length) return;                       /* مش في الفاتورة — دي شغل صف الأصناف */
-    const same = hits.find(i => refNorm(itemSpecTxt(i)) === refNorm(itemSpecTxt(t))) || hits[0];
-    if(t.qty == null || same.qty == null) return;
-    const tu = itemUnit(t), iu = itemUnit(same);
-    const line = itemBaseName(t) + ': التذكرة ' + fmtQty(t.qty) + (tu ? ' ' + tu : '') +
-      ' · الفاتورة ' + fmtQty(same.qty) + (iu ? ' ' + iu : '');
-    /* وحدة مكتوبة ومختلفة = مش خطأ كمية، بنوري الاتنين وخلاص */
+    const same = hits.find(i => specOf(i) === specOf(t)) || hits[0];
+    const tq = t.qty, iq = same.qty;
+    const tu = t.unit || itemUnit({ name: t.name }) || '';
+    const iu = same.unit || itemUnit({ name: same.name }) || '';
+    const line = itemBaseName({ name: t.name }) + ': التذكرة ' + itemQtyTxt({ qty: tq, unit: tu }) +
+      ' · الفاتورة ' + itemQtyTxt({ qty: iq, unit: iu });
+    if(tq === '' || iq === ''){ noQ.push(line); return; }
+    /* وحدتين مختلفين = مش خطأ كمية، بنوري الاتنين وخلاص */
     if(tu && iu && tu !== iu){ unitDiff.push(line); return; }
-    /* الرقم مضاعف بالظبط: 36 = 6 × 6 — غالبًا وحدة مختلفة (قرص/شريط) مش كمية زيادة */
-    const big = Math.max(t.qty, same.qty), small = Math.min(t.qty, same.qty);
-    if(small > 0 && big > small && Math.abs(big / small - Math.round(big / small)) < 1e-9 && Math.round(big / small) >= 2){
-      unitDiff.push(line + ' — ' + fmtQty(big) + ' = ' + fmtQty(small) + ' × ' + arDigits(Math.round(big / small)) + '، غالبًا الوحدة مختلفة');
-      return;
+    /* لو الوحدة متخمّنة (مش متأكد منها) والرقم مضاعف بالظبط — مش غلطة كمية */
+    const sure = (!t.unitAuto && !same.unitAuto && tu && iu && tu === iu);
+    if(!sure){
+      const big = Math.max(tq, iq), small = Math.min(tq, iq);
+      if(small > 0 && big > small && Math.abs(big / small - Math.round(big / small)) < 1e-9 && Math.round(big / small) >= 2){
+        unitDiff.push(line + ' (×' + arDigits(Math.round(big / small)) + ')');
+        return;
+      }
     }
-    if(t.qty > same.qty + 1e-9) over.push(line);
-    else if(same.qty - t.qty > 2) short.push(line);
+    if(tq > iq + 1e-9) over.push(line);
+    else if(iq - tq > 2) short.push(line);
   });
   const join = arr => arr.join(' — ');
   if(over.length) return { ok: false, label: label, er: join(over), txt: join(over) };
   if(short.length) return { ok: 'warn', label: label, txt: 'الفاتورة أكتر من التذكرة بـ3 أو أكتر — ' + join(short) };
   if(unitDiff.length) return { ok: null, label: label, txt: 'الوحدة مختلفة — مش كمية ناقصة: ' + join(unitDiff) };
+  if(noQ.length) return { ok: null, label: label, txt: 'مفيش كمية متسجلة على طرف — ' + join(noQ) };
   return { ok: true, label: label, txt: 'الكمية مطابقة أو أقل بواحد/اتنين' };
 }
 /* أصناف الفاتورة ضد القائمة المرجعية (محلي/مستورد) */
@@ -2444,6 +2515,7 @@ function normalize(d){
       ticketShare: ticketShareVal(i.ticketShare), ticketName: ticketNameVal(i.ticketName),
       ticketCode: ticketCodeVal(i.ticketCode), ticketRelation: ticketRelationVal(i.ticketRelation),
       items: itemsArr(i), ticketItems: ticketItemLines(i),
+      invRows: itemRows(i, 'inv'), ticketRows: itemRows(i, 'ticket'),
       paid: paidVal(i.paid), ack: normAck(i.ack),
       total: num(i.total), local: num(i.local),
       review: i.review === 'ok' ? 'ok' : 'check',
@@ -2753,6 +2825,7 @@ function importQueueStart(d, jobs){
       ticketDate: ticketDate, ticketShare: ticketShareVal(i.ticketShare), ticketName: ticketNameVal(i.ticketName),
       ticketCode: ticketCodeVal(i.ticketCode), ticketRelation: ticketRelationVal(i.ticketRelation),
       items: itemsArr(i), ticketItems: ticketItemLines(i),
+      invRows: itemRows(i, 'inv'), ticketRows: itemRows(i, 'ticket'),
       paid: paidVal(i.paid), ack: normAck(i.ack),
       total: num(i.total), local: num(i.local), review: i.review === 'ok' ? 'ok' : 'check',
       note: String(i.note || '').slice(0, 2000), flags: normFlags(i.flags) || {}, photos: [] };
@@ -2809,6 +2882,7 @@ async function importQueueSaveOne(){
     ticketName: ticketNameVal(d.ticketName), ticketCode: ticketCodeVal(d.ticketCode),
     ticketRelation: ticketRelationVal(d.ticketRelation),
     items: itemsArr(d), ticketItems: ticketItemLines(d),
+    invRows: itemRows(d, 'inv'), ticketRows: itemRows(d, 'ticket'),
     paid: paidVal(d.paid), ack: normAck(d.ack),
     total: num(d.total), local: num(d.local),
     note: String(d.note || '').slice(0, 2000), flags: normFlags(d.flags) };
@@ -2928,8 +3002,6 @@ function noteChecks(d){
       const ts = dv.tShare;                  /* المكتوب بالإيد على التذكرة */
       const isv = num(d.share);              /* نسبة الفاتورة (الكمبيوتر) */
       const total = num(d.total);
-      const pvRaw = String(d.paid == null ? '' : d.paid).trim();
-      const paidN = pvRaw === '' ? null : Math.round(num(pvRaw) * 100) / 100;
       const rs = [];                         /* نسب العميل المسجلة — للمعلومة */
       let cand = nameRecords(d).list;
       if(!cand.length && tCode) cand = state.customers.filter(c => baseCode(c.code) === baseCode(tCode));
@@ -2939,13 +3011,25 @@ function noteChecks(d){
         (rs.length ? ' · المسجل ' + rs.map(v => pctTxt(v / 100)).join(' · ') + ' (للمعلومة)' : '');
       if(ts === null) return { ok: null, label: 'نسبة التحمل', txt: 'التذكرة مش كاتبة نسبة — ' + info };
       const need = Math.round(total * ts * 100) / 100;
-      const payTxt = 'المفروض يدفع ' + fmt(need) + (paidN === null ? ' · الدفع مش مسجل' : ' · دفع ' + fmt(paidN));
-      const body = info + ' — ' + payTxt;
+      const body = info + ' — المفروض يدفع ' + fmt(need);
       const pctOk = Math.round(ts * 100) === Math.round(isv * 100);
-      const payOk = paidN !== null && Math.abs(paidN - need) < 0.005;
-      if(pctOk && payOk) return { ok: true, label: 'نسبة التحمل', txt: 'مطابقة — ' + body };
-      if(pctOk && paidN === null) return { ok: null, label: 'نسبة التحمل', txt: body };
+      if(pctOk) return { ok: true, label: 'نسبة التحمل', txt: 'مطابقة — ' + body };
       return { ok: false, label: 'نسبة التحمل', er: body, txt: body };
+    })(),
+    /* المدفوع: صف لوحده — اللي اتدفع فعلاً جنب مبلغ التحمل اللي المفروض يتدفع */
+    paid: (function(){
+      const dv = derivedShare(d);
+      const ts = dv.tShare;
+      const isv = num(d.share);
+      const sh = (ts === null) ? isv : ts;
+      const need = Math.round(num(d.total) * sh * 100) / 100;
+      const pvRaw = String(d.paid == null ? '' : d.paid).trim();
+      const paidN = pvRaw === '' ? null : Math.round(num(pvRaw) * 100) / 100;
+      if(paidN === null) return { ok: null, label: 'المدفوع = نسبة التحمل',
+        txt: 'المفروض يدفع ' + fmt(need) + ' — الدفع مش مسجل' };
+      const body = 'المفروض يدفع ' + fmt(need) + ' · دفع ' + fmt(paidN);
+      if(Math.abs(paidN - need) < 0.005) return { ok: true, label: 'المدفوع = نسبة التحمل', txt: 'مطابق — ' + body };
+      return { ok: false, label: 'المدفوع = نسبة التحمل', er: body, txt: body };
     })(),
     titems: itemsTicketCheck(d),
     qty: itemsQtyCheck(d),
@@ -2977,7 +3061,7 @@ function noteChecks(d){
 function noteErrBanner(d, neutral){
   if(neutral) return '';
   const c = noteChecks(d || {});
-  const BKEYS = ['name', 'code', 'share', 'date', 'qty', 'titems', 'tref'];
+  const BKEYS = ['name', 'code', 'share', 'paid', 'date', 'qty', 'titems', 'tref'];
   const bad = BKEYS.map(k => c[k]).filter((r, i) => r && r.ok === false && !ackOn(d, BKEYS[i]));
   if(!bad.length) return '';
   return '<div class="nverr"><b>⚠ ' + arDigits(bad.length) + (bad.length === 1 ? ' فرق' : ' فروق') +
@@ -2997,7 +3081,8 @@ function noteFromChecks(d){
   d = d || {};
   const c = noteChecks(d);
   /* [مفتاح الفحص في noteChecks, مفتاح التأكيد اليدوي, العنوان] */
-  const ORDER = [['share', 'share', 'نسبة التحمل'], ['date', 'date', 'التاريخ'],
+  const ORDER = [['share', 'share', 'نسبة التحمل'], ['paid', 'paid', 'المدفوع = نسبة التحمل'],
+    ['date', 'date', 'التاريخ'],
     ['qty', 'qty', 'الكمية'], ['titems', 'items', 'مطابقة الأصناف للتذكرة'],
     ['name', 'name', 'اسم الشخص'], ['code', 'code', 'رقم الأداء'],
     ['tref', 'ref', 'مطابقة المحلي والمستورد بالجدول المرجعي']];
@@ -3063,6 +3148,7 @@ function noteTableHTML(d, flags, tap, neutral){
   add(nrow('رقم الأداء', c.code, 'code', 'fix'));
   if(NV_FIX) add(codeFixRow(d));
   add(nrow('نسبة التحمل', c.share, 'share'));
+  add(nrow('المدفوع = نسبة التحمل', c.paid, 'paid'));
   add(nrow('التاريخ', c.date, 'date'));
   add(nrow('الكمية', c.qty, 'qty'));
   add(nrow('مطابقة الأصناف للتذكرة', c.titems, 'items'));
@@ -3164,50 +3250,73 @@ function noteFieldsHTML(d){
   d = d || {};
   const fld = (k, label, val, extra) => '<label class="nvfld"><span>' + label + '</span>' +
     '<input data-nvfld="' + k + '" value="' + esc(String(val == null ? '' : val)) + '"' + (extra || '') + '></label>';
+  /* التاريخ بيكتبش — بيتختار من منتقي التاريخ بتاع الجهاز */
+  const dateField = (k, label, iso) => '<label class="nvfld"><span>' + label + '</span>' +
+    '<input type="date" data-nvfld="' + k + '" value="' + esc(String(iso || '').slice(0, 10)) + '"></label>';
   return '<div class="nvpaired">' +
     nvpair(fld('name', 'الاسم في الفاتورة', d.name),
            fld('ticketName', 'الاسم في التذكرة', d.ticketName)) +
     nvpair('<div class="nvfld nvfldro"><span>رقم الأداء المسجل</span><b>' + regBoxInner(d) + '</b></div>',
            fld('ticketCode', 'رقم الأداء في التذكرة', d.ticketCode, ' inputmode="numeric"')) +
-    nvpair(fld('date', 'تاريخ الفاتورة', dateToInput(String(d.date || '').slice(0, 10)), ' inputmode="numeric"'),
-           fld('ticketDate', 'تاريخ التذكرة', d.ticketDate ? dateToInput(String(d.ticketDate).slice(0, 10)) : '', ' inputmode="numeric"')) +
+    nvpair(dateField('date', 'تاريخ الفاتورة', String(d.date || '').slice(0, 10)),
+           dateField('ticketDate', 'تاريخ التذكرة', d.ticketDate ? String(d.ticketDate).slice(0, 10) : '')) +
     nvpair(fld('share', 'النسبة %', Math.round(num(d.share) * 100), ' inputmode="numeric"'),
            fld('ticketShare', 'نسبة التذكرة %', (d.ticketShare === '' || d.ticketShare == null) ? '' : Math.round(num(d.ticketShare) * 100), ' inputmode="numeric"')) +
     nvpair('', fld('ticketRelation', 'صلة القرابة في التذكرة', d.ticketRelation, ' list="nv-rel-list"')) +
     '<datalist id="nv-rel-list"><option value="الموظف"></option><option value="الابن"></option>' +
       '<option value="الابنة"></option><option value="الزوجة"></option></datalist>' +
-    '<div class="nvfull"><div class="nvfld nvflditems"><span>أصناف التذكرة — سطر لكل صنف</span>' +
-      itemsBoxHTML(d) + '</div></div>' +
+    '<div class="nvfull"><div class="nvfld nvflditems"><span>أصناف الفاتورة — الكمية والوحدة مع كل صنف</span>' +
+      itemsBoxHTML(d, 'inv') + '</div></div>' +
+    '<div class="nvfull"><div class="nvfld nvflditems"><span>أصناف التذكرة — الكمية والوحدة مع كل صنف</span>' +
+      itemsBoxHTML(d, 'ticket') + '</div></div>' +
     '<div class="nvfull">' + fld('total', 'الإجمالي', d.total, ' inputmode="decimal"') + '</div>' +
     '<div class="nvfull">' + fld('local', 'المحلي', d.local, ' inputmode="decimal"') + '</div>' +
     '<div class="nvfull">' + fld('paid', 'المدفوع', d.paid, ' inputmode="decimal"') + '</div>' +
     '</div>';
 }
-/* صندوق الأصناف في الكارت: كل صنف في سطر لوحده، والكبس على أي سطر يفتح المحرر عليه */
-function itemsBoxHTML(d){
-  const lines = ticketItemLines(d);
-  const rows = lines.length
-    ? lines.map((t, i) => '<span class="itl" data-itl="' + i + '"><i>' + (i + 1) + '</i><b>' + esc(t) + '</b></span>').join('')
+/* صندوق الأصناف في الكارت: كل صنف في سطر، والكمية والوحدة جنبه، والكبس يفتح المحرر */
+function itemsBoxHTML(d, side){
+  const rows = itemRows(d, side);
+  const rowsHtml = rows.length
+    ? rows.map((r, i) => '<span class="itl" data-itl="' + i + '">' +
+        '<i>' + (i + 1) + '</i><b>' + esc(r.name) + '</b>' +
+        '<em>' + esc(itemQtyTxt(r)) + '</em></span>').join('')
     : '<span class="itlempty">مفيش أصناف — دوس تضيف سطر</span>';
-  return '<button type="button" class="itbox" data-items-open="1">' +
-    '<span class="itlines">' + rows + '</span>' +
+  return '<button type="button" class="itbox" data-items-open="' + side + '">' +
+    '<span class="itlines">' + rowsHtml + '</span>' +
     '<span class="itgo">تعديل ✎</span></button>';
 }
-/* ===== محرر الأصناف: شيت لوحده — سطر لكل صنف، والتعديل على سطر واحد ===== */
+/* ===== محرر الأصناف: شيت لوحده — اسم + كمية + وحدة، والوحدة بتتخمّن لوحدها ===== */
 let IT_EDIT = null;
-function itemsEditorOpen(lines, focusIdx, apply){
+function itemsEditorOpen(obj, side, focusIdx, apply){
   const sh = $('#items-sheet');
   if(!sh) return;
-  IT_EDIT = { lines: (lines || []).map(x => String(x == null ? '' : x)), apply: apply || null };
-  if(!IT_EDIT.lines.length) IT_EDIT.lines = [''];
+  IT_EDIT = { obj: obj, side: side === 'inv' ? 'inv' : 'ticket', apply: apply || null,
+    rows: { ticket: itemRows(obj, 'ticket').map(r => Object.assign({}, r)),
+            inv: itemRows(obj, 'inv').map(r => Object.assign({}, r)) } };
+  if(!IT_EDIT.rows[IT_EDIT.side].length) IT_EDIT.rows[IT_EDIT.side] = [{ name: '', qty: '', unit: '', unitAuto: true }];
   itemsEditorRender();
   sh.hidden = false;
   try{ document.body.style.overflow = 'hidden'; }catch(e){}
   const addB = $('#it-add');
-  if(addB) addB.onclick = () => { if(!IT_EDIT) return; IT_EDIT.lines.push(''); itemsEditorRender(); itemsEditorFocus(IT_EDIT.lines.length - 1); };
+  if(addB) addB.onclick = () => {
+    if(!IT_EDIT) return;
+    const arr = IT_EDIT.rows[IT_EDIT.side];
+    arr.push({ name: '', qty: '', unit: '', unitAuto: true });
+    itemsEditorRender();
+    itemsEditorFocus(arr.length - 1);
+  };
   const doneB = $('#it-done'); if(doneB) doneB.onclick = itemsEditorDone;
   const cancelB = $('#it-cancel'); if(cancelB) cancelB.onclick = itemsEditorClose;
   $$('#items-sheet [data-iclose]').forEach(el => { el.onclick = itemsEditorClose; });
+  $$('#it-switch [data-itside]').forEach(b => {
+    b.onclick = () => {
+      if(!IT_EDIT) return;
+      IT_EDIT.side = b.dataset.itside === 'inv' ? 'inv' : 'ticket';
+      if(!IT_EDIT.rows[IT_EDIT.side].length) IT_EDIT.rows[IT_EDIT.side] = [{ name: '', qty: '', unit: '', unitAuto: true }];
+      itemsEditorRender();
+    };
+  });
   itemsEditorFitKb();
   if(focusIdx != null && focusIdx >= 0) setTimeout(() => itemsEditorFocus(focusIdx), 40);
 }
@@ -3242,30 +3351,50 @@ function itemsEditorClose(){
 function itemsEditorGrow(el){
   if(!el) return;
   el.style.height = 'auto';
-  el.style.height = Math.min(el.scrollHeight + 2, 120) + 'px';
+  el.style.height = Math.min(el.scrollHeight + 2, 110) + 'px';
 }
 function itemsEditorRender(){
   const box = $('#it-lines');
   if(!box || !IT_EDIT) return;
-  box.innerHTML = IT_EDIT.lines.map((t, i) =>
-    '<div class="itline"><span class="itn">' + (i + 1) + '</span>' +
-      '<textarea rows="1" data-ili="' + i + '" dir="rtl" spellcheck="false" autocapitalize="off" autocorrect="off" ' +
-      'enterkeyhint="next" placeholder="اسم الصنف والعدد">' + esc(t) + '</textarea>' +
-      '<button type="button" class="itd" data-ildel="' + i + '" title="حذف السطر">✕</button></div>').join('');
+  const side = IT_EDIT.side, arr = IT_EDIT.rows[side];
+  const title = $('#it-title');
+  if(title) title.textContent = side === 'inv' ? 'أصناف الفاتورة' : 'أصناف التذكرة';
+  $$('#it-switch [data-itside]').forEach(b => b.classList.toggle('on', b.dataset.itside === side));
+  box.innerHTML = arr.map((r, i) =>
+    '<div class="itline">' +
+      '<div class="itr1"><span class="itn">' + (i + 1) + '</span>' +
+        '<textarea rows="1" data-ilname="' + i + '" dir="rtl" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="اسم الصنف">' + esc(r.name) + '</textarea>' +
+        '<button type="button" class="itd" data-ildel="' + i + '" title="حذف السطر">✕</button></div>' +
+      '<div class="itr2">' +
+        '<label class="itf itfq"><span>الكمية</span>' +
+          '<input data-ilqty="' + i + '" inputmode="decimal" value="' + esc(r.qty === '' || r.qty == null ? '' : fmtQty(r.qty)) + '" placeholder="—"></label>' +
+        '<label class="itf itfu"><span>الوحدة' + (r.unitAuto ? ' (تلقائي)' : '') + '</span>' +
+          '<select data-ilunit="' + i + '">' + qtyUnitOptions(r.unit) + '</select></label>' +
+      '</div>' +
+    '</div>').join('');
   const cnt = $('#it-count');
-  if(cnt) cnt.textContent = IT_EDIT.lines.length + ' سطر · كل صنف في سطر';
-  $$('#it-lines textarea[data-ili]').forEach(el => {
+  if(cnt) cnt.textContent = arr.length + ' سطر · ' + (side === 'inv' ? 'الفاتورة' : 'التذكرة');
+  $$('#it-lines textarea[data-ilname]').forEach(el => {
+    const i = Number(el.dataset.ilname);
     el.oninput = () => {
       if(!IT_EDIT) return;
-      IT_EDIT.lines[Number(el.dataset.ili)] = el.value;
+      const r = IT_EDIT.rows[IT_EDIT.side][i];
+      if(!r) return;
+      r.name = el.value;
+      if(r.unitAuto){
+        const u = itemUnit({ name: r.name }) || '';
+        r.unit = u;
+        const sel = box.querySelector('select[data-ilunit="' + i + '"]');
+        if(sel) sel.value = u;
+      }
       itemsEditorGrow(el);
     };
     el.onkeydown = e => {
       if(e.key !== 'Enter' || e.shiftKey) return;
       e.preventDefault();
       if(!IT_EDIT) return;
-      const i = Number(el.dataset.ili);
-      IT_EDIT.lines.splice(i + 1, 0, '');
+      const arr2 = IT_EDIT.rows[IT_EDIT.side];
+      arr2.splice(i + 1, 0, { name: '', qty: '', unit: '', unitAuto: true });
       itemsEditorRender();
       itemsEditorFocus(i + 1);
     };
@@ -3275,56 +3404,77 @@ function itemsEditorRender(){
       if(!txt || txt.indexOf('\n') < 0) return;
       e.preventDefault();
       if(!IT_EDIT) return;
-      const i = Number(el.dataset.ili);
+      const arr2 = IT_EDIT.rows[IT_EDIT.side];
       const parts = txt.replace(/\r/g, '').split('\n').map(x => x.trim()).filter(Boolean);
       if(!parts.length) return;
-      IT_EDIT.lines.splice.apply(IT_EDIT.lines, [i, 1].concat(parts));
+      const add = parts.map(t => { const p = parseItemLine(t) || { name: t, qty: null };
+        return { name: String(p.name || ''), qty: (p.qty == null ? '' : p.qty), unit: itemUnit(p) || '', unitAuto: true }; });
+      arr2.splice.apply(arr2, [i, 1].concat(add));
       itemsEditorRender();
-      itemsEditorFocus(i + parts.length - 1);
+      itemsEditorFocus(i + add.length - 1);
     };
     itemsEditorGrow(el);
+  });
+  $$('#it-lines input[data-ilqty]').forEach(el => {
+    el.oninput = () => {
+      if(!IT_EDIT) return;
+      const r = IT_EDIT.rows[IT_EDIT.side][Number(el.dataset.ilqty)];
+      if(r) r.qty = String(el.value).replace(/[^\d.]/g, '');
+    };
+  });
+  $$('#it-lines select[data-ilunit]').forEach(el => {
+    el.onchange = () => {
+      if(!IT_EDIT) return;
+      const r = IT_EDIT.rows[IT_EDIT.side][Number(el.dataset.ilunit)];
+      if(!r) return;
+      r.unit = el.value;
+      r.unitAuto = false;      /* اختيار بإيده = مش تخمين */
+      const lb = el.parentNode.querySelector('span');
+      if(lb) lb.textContent = 'الوحدة';
+    };
   });
   $$('#it-lines [data-ildel]').forEach(b => {
     b.onclick = () => {
       if(!IT_EDIT) return;
+      const arr2 = IT_EDIT.rows[IT_EDIT.side];
       const i = Number(b.dataset.ildel);
-      IT_EDIT.lines.splice(i, 1);
-      if(!IT_EDIT.lines.length) IT_EDIT.lines = [''];
+      arr2.splice(i, 1);
+      if(!arr2.length) arr2.push({ name: '', qty: '', unit: '', unitAuto: true });
       itemsEditorRender();
-      const nxt = Math.max(0, i - 1);
-      itemsEditorFocus(nxt);
+      itemsEditorFocus(Math.max(0, i - 1));
     };
   });
 }
 function itemsEditorFocus(i){
-  const el = document.querySelector('#it-lines textarea[data-ili="' + i + '"]');
+  const el = document.querySelector('#it-lines textarea[data-ilname="' + i + '"]');
   if(!el) return;
   try{
     el.focus();
     const n = el.value.length;
     el.setSelectionRange(n, n);   /* المؤشر في آخر السطر — مش تحديد لكل النص */
-    el.scrollIntoView({ block:'center' });
+    el.scrollIntoView({ block: 'center' });
   }catch(e){}
 }
 function itemsEditorDone(){
   if(!IT_EDIT) return;
-  const lines = IT_EDIT.lines.map(x => String(x || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const fn = IT_EDIT.apply;
+  const obj = IT_EDIT.obj, rows = IT_EDIT.rows, fn = IT_EDIT.apply;
   itemsEditorClose();
-  if(fn){ try{ fn(lines); }catch(e){} }
+  if(obj){
+    try{ setItemRows(obj, 'ticket', rows.ticket); }catch(e){}
+    try{ setItemRows(obj, 'inv', rows.inv); }catch(e){}
+  }
+  if(fn){ try{ fn(); }catch(e){} }
 }
-/* ربط الصندوق في الكارت (المراجعة والفاتورة المحفوظة بنفس الشكل) */
+/* ربط الصندوقين في الكارت (المراجعة والفاتورة المحفوظة بنفس الشكل) */
 function bindItemsBox(getObj, after){
   $$('#notes-live [data-items-open]').forEach(btn => {
     btn.onclick = e => {
       const obj = getObj();
       if(!obj) return;
+      const side = btn.dataset.itemsOpen === 'inv' ? 'inv' : 'ticket';
       const hit = (e.target && e.target.closest) ? e.target.closest('[data-itl]') : null;
       const idx = hit ? Number(hit.dataset.itl) : -1;
-      itemsEditorOpen(ticketItemLines(obj), idx, ls => {
-        obj.ticketItems = ls;
-        if(after) after();
-      });
+      itemsEditorOpen(obj, side, idx, after);
     };
   });
 }
@@ -3421,7 +3571,7 @@ function renderImportReview(){
     el.oninput = store;
     el.onchange = () => {
       store();
-      if(isDate){ const iso = inputToISO(el.value); if(iso) el.value = dateToInput(iso); }
+      if(isDate && el.type !== 'date'){ const iso = inputToISO(el.value); if(iso) el.value = dateToInput(iso); }
       if(isCode) el.value = ticketCodeVal(el.value);
     };
   });
@@ -3483,7 +3633,7 @@ function bindSavedCardFields(){
     el.oninput = apply;
     el.onchange = () => {
       apply();
-      if(isDate){ const iso = inputToISO(el.value); if(iso) el.value = dateToInput(iso); }
+      if(isDate && el.type !== 'date'){ const iso = inputToISO(el.value); if(iso) el.value = dateToInput(iso); }
       if(isCode) el.value = ticketCodeVal(el.value);
       try{ save(); }catch(e){}
       renderNotes();          /* الصفوف والملاحظة يتحدثوا من الفاتورة بعد التعديل */
