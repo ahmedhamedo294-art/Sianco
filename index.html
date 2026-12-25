@@ -1769,7 +1769,7 @@ textarea.refin{width:100%;padding:10px 12px;border:1.5px solid var(--line);borde
       <div class="card">
         <div class="card-head"><h2>حالة البيانات</h2></div>
         <div id="storage-info" class="hint"></div>
-        <p class="hint" style="margin-top:10px">الإصدار 61n — التاريخ بيتقرا يوم/شهر/سنة بالأرقام مع منتقي الجهاز بكبسة، والأصناف بتتعدّل كل صنف مع اللي يقابله، وخانة المستورد في فاتورة الإدخال، والكمية بقت خانة لوحدها مع الوحدة (بتتخمّن من اسم الصنف) والتاريخ بيتختار من منتقي، والأصناف ليها محرر لوحده سطر لكل صنف، وصور الفاتورة بتتقلّب بالسحب، وتعديلات الكارت بتتحفظ على الفاتورة وترجع بعد القفل، والاستيراد بيكمّل على المحفوظ، والكمية زي بزي، وصف كمية لوحده، والأصناف بالتركيز والشكل، والملاحظة بتتولد من الصفوف، وكارت الملاحظات بيوري المشاكل بس، + استكمال كارنيهات (تلات نسب + مدى صفوف)، تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
+        <p class="hint" style="margin-top:10px">الإصدار 61o — تعديل الأرقام مش بيغيّر العميل، ومنتقي الاسم بيوري كل العملاء على نفس رقم الأداء بنسبهم، والأصناف بتتعدّل كل صنف مع اللي يقابله، وخانة المستورد في فاتورة الإدخال، والكمية بقت خانة لوحدها مع الوحدة (بتتخمّن من اسم الصنف) والتاريخ بيتختار من منتقي، والأصناف ليها محرر لوحده سطر لكل صنف، وصور الفاتورة بتتقلّب بالسحب، وتعديلات الكارت بتتحفظ على الفاتورة وترجع بعد القفل، والاستيراد بيكمّل على المحفوظ، والكمية زي بزي، وصف كمية لوحده، والأصناف بالتركيز والشكل، والملاحظة بتتولد من الصفوف، وكارت الملاحظات بيوري المشاكل بس، + استكمال كارنيهات (تلات نسب + مدى صفوف)، تشفير البيانات بكلمة سر، التواريخ بالأرقام، الكارنيهات، طباعة الكارنيهات، كارنيهات من PDF، حزمة التثبيت</p>
       </div>
       <div class="card">
         <div class="card-head"><h2>فحص صور الكارنيهات</h2><span class="hint" id="card-health-hint"></span></div>
@@ -2741,19 +2741,29 @@ function pickedCustomer(){
   return c;
 }
 
-function renderNameBox(){
+function renderNameBox(forceId){
   const sel = $('#f-name');
   const add = $('#name-add');
   if(!sel) return;
-  const list = nameOptions(ui.entryShare);
   const code = normCode($('#f-code').value);
+  const same = nameOptions(ui.entryShare);
+  const keep = forceId || sel.value || '';
+  const keepC = keep ? state.customers.find(c => c.id === keep) : null;
+  /* المختار حاليًا يفضل في القايمة حتى لو نسبته مختلفة عن النسبة اللي فوق */
+  const list = (keepC && !same.some(c => c.id === keepC.id)) ? [keepC].concat(same) : same;
   const byCode = code ? list.filter(c => c.code === code) : [];
-  const keep = sel.value;
   sel.innerHTML = '<option value="">— اختار الاسم —</option>' +
     list.map(c => '<option value="' + esc(c.id) + '">' + esc(c.name) + ' — ' + esc(c.code) + '</option>').join('');
+  /* مفيش اختيار عشوائي: الاسم المختار يفضل زي ما هو. الاختيار التلقائي بس لو فيه عميل واحد على الرقم،
+     ولو فيه أكتر من واحد نختار عميل الفاتورة نفسها لو موجود، وإلا نسيبها للمستخدم */
   let pick = '';
-  if(byCode.length) pick = byCode[0].id;
-  else if(keep && list.some(c => c.id === keep)) pick = keep;
+  if(keepC && list.some(c => c.id === keepC.id)) pick = keepC.id;
+  else if(byCode.length === 1) pick = byCode[0].id;
+  else if(byCode.length > 1){
+    const own = ui.editId ? (state.invoices.find(i => i.id === ui.editId) || null) : null;
+    const hit = own ? byCode.find(c => String(c.name) === String(own.name)) : null;
+    pick = hit ? hit.id : '';
+  }
   sel.value = pick;
   const txt = $('#f-combined');
   if(txt && pick && !String(txt.value || '').trim()){
@@ -4023,19 +4033,29 @@ function openCodePicker(mode){
   const ccMode = false;
   const inp = $('#f-code');
   const cur = (cardMode || ccMode) ? 0 : (Number(pasteDigits((inp && inp.value) || '').replace(/\D/g, '')) || ui.lastCode || 0);
-  const seen = {}, rows = [];
-  state.customers.forEach(c => {
-    if(cardMode || ccMode){ rows.push(c); return; }   /* الكارنيهات: كل العملاء، ممكن اتنين بنفس الرقم */
-    const k = String(c.code); if(seen[k]) return; seen[k] = 1; rows.push(c);
+  let rows = [];
+  /* صاحب الفاتورة اللي بنعدّلها (أو المختار حاليًا) — يفضل فوق في كل الحالات */
+  const own = (function(){
+    if(cardMode || ccMode) return null;
+    if(ui.editId){
+      const iv = state.invoices.find(i => i.id === ui.editId);
+      if(iv) return { code: String(iv.code), name: String(iv.name || '') };
+    }
+    const selEl = $('#f-name');
+    const id = selEl ? selEl.value : '';
+    const c = id ? state.customers.find(x => x.id === id) : null;
+    return c ? { code: String(c.code), name: String(c.name) } : null;
+  })();
+  const isOwn = c => !!(own && String(c.code) === own.code && String(c.name) === own.name);
+  /* القايمة بتتبع النسبة المختارة فوق: اللي على نفس النسبة بس، + عميل الفاتورة نفسه دايمًا */
+  rows = state.customers.filter(c => (cardMode || ccMode) ? true : (sameShare(c.share, ui.entryShare) || isOwn(c)));
+  rows.sort((a, b) => {
+    const oa = isOwn(a) ? 0 : 1, ob = isOwn(b) ? 0 : 1;
+    if(oa !== ob) return oa - ob;
+    if(cardMode || ccMode) return String(a.name).localeCompare(String(b.name), 'ar') || (Number(a.code) - Number(b.code));
+    const da = Math.abs(Number(a.code) - cur), db = Math.abs(Number(b.code) - cur);
+    return da - db || (Number(a.code) - Number(b.code)) || String(a.name).localeCompare(String(b.name), 'ar');
   });
-  if(cardMode || ccMode){
-    rows.sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar') || (Number(a.code) - Number(b.code)));
-  } else {
-    rows.sort((a, b) => {
-      const da = Math.abs(Number(a.code) - cur), db = Math.abs(Number(b.code) - cur);
-      return da - db || (Number(a.code) - Number(b.code));
-    });
-  }
   const h3 = $('#code-sheet .sheet-head h3');
   if(h3) h3.textContent = (cardMode || ccMode) ? 'اختار العميل' : 'الاسم ورقم الأداء';
   const sub = $('#code-sub');
@@ -4048,7 +4068,13 @@ function openCodePicker(mode){
   const norm = v => String(v || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[\u0649]/g, '\u064A').replace(/\u0629/g, '\u0647').replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\s+/g, ' ').trim().toLowerCase();
   const paint = q => {
     const nq = norm(q);
-    const shown = nq ? rows.filter(c => norm(c.name).indexOf(nq) >= 0 || String(c.code).indexOf(nq) >= 0) : rows;
+    let shown = nq ? rows.filter(c => norm(c.name).indexOf(nq) >= 0 || String(c.code).indexOf(nq) >= 0) : rows.slice();
+    /* صاحب الفاتورة يفضل ظاهر فوق حتى لو البحث مش لاقيه */
+    if(own){
+      const oc = rows.find(isOwn);
+      if(oc && shown.indexOf(oc) < 0) shown = [oc].concat(shown);
+      else if(oc && shown[0] !== oc) shown = [oc].concat(shown.filter(c => c !== oc));
+    }
     list.innerHTML = shown.length ? shown.map(c => '<button type="button" class="coderow2" data-code="' + esc(c.code) + '" data-name="' + esc(c.name) + '" data-id="' + esc(c.id) + '">' +
       '<span class="cn">' + esc(c.code) + '</span>' +
       '<span class="nm">' + esc(c.name) + '</span>' +
@@ -4070,11 +4096,12 @@ function openCodePicker(mode){
       const nm = b.dataset.name || '';
       if(inp){ inp.value = code; inp.dispatchEvent(new Event('input', { bubbles: true })); }
       syncCombined(code, nm);
-      const selEl = $('#f-name');
-      if(selEl){ const hit = nameOptions(ui.entryShare).find(x => x.code === code && x.name === nm); selEl.value = hit ? hit.id : ''; }
+      const pickedId = b.dataset.id || '';
       ui.lastCode = Number(code);
       closeCodePicker();
-      renderNameBox();
+      renderNameBox(pickedId);
+      const selEl = $('#f-name');
+      if(selEl && pickedId) selEl.value = pickedId;
       renderCalc();
   };
   if(sb) sb.oninput = () => paint(sb.value);
@@ -4181,7 +4208,11 @@ async function submitEntry(e){
   const list = customersFor(code, share);
   if(!list.length){ toast('رقم الأداء مش موجود في بيانات العملاء — ضيف العميل الأول', 'err'); renderNameBox(); return; }
   const selCust = pickedCustomer();
-  let name = (selCust && selCust.code === code) ? selCust.name : list[0].name;
+  const curInv = ui.editId ? state.invoices.find(i => i.id === ui.editId) : null;
+  /* الاسم ما يتغيّرش لوحده: المختار صريحًا، وإلا اسم الفاتورة اللي بنعدّلها، وإلا أول عميل على الرقم */
+  let name = (selCust && selCust.code === code) ? selCust.name
+    : ((curInv && String(curInv.name || '').trim() && normCode(curInv.code) === code)
+        ? String(curInv.name).trim() : list[0].name);
   const dateTxt = $('#f-date').value.trim();
   const date = inputToISO(dateTxt) || (dateTxt ? '' : todayISO());
   if(!date){ toast('التاريخ مش واضح — اكتبه زي 20/12/2026', 'err'); $('#f-date').focus(); return; }
