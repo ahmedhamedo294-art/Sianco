@@ -1,5 +1,5 @@
 /* برنامج الفواتير — خدمة العمل أوفلاين */
-const CACHE = 'sianco-v61n';
+const CACHE = 'sianco-v61o';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png', './vendor/pdf.min.js', './vendor/pdf.worker.min.js'];
 
 self.addEventListener('install', e => {
